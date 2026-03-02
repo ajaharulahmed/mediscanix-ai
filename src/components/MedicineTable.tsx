@@ -1,29 +1,56 @@
-import { Volume2 } from "lucide-react";
+import { Volume2, Star, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import type { MedicineResult } from "@/hooks/useMedicineSearch";
 
 interface MedicineTableProps {
   medicineName: string;
+  result: MedicineResult;
+  loading?: boolean;
 }
 
-const MOCK_DATA: Record<string, { dosage: string; timing: string; method: string; meal: string; tips: string }> = {
-  default: {
-    dosage: "500mg — 1 tablet",
-    timing: "Morning & Evening",
-    method: "With lukewarm water",
-    meal: "After food",
-    tips: "Stay hydrated & get adequate rest",
-  },
-};
-
-const MedicineTable = ({ medicineName }: MedicineTableProps) => {
-  const data = MOCK_DATA.default;
-
+const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) => {
   const rows = [
-    { label: "Dosage (मात्रा)", value: data.dosage },
-    { label: "Timing (समय)", value: data.timing },
-    { label: "Method (तरीका)", value: data.method },
-    { label: "Meal Relation", value: data.meal },
-    { label: "Recovery Tips", value: data.tips },
+    { label: "Dosage (मात्रा)", value: result.dosage },
+    { label: "Timing (समय)", value: result.timing },
+    { label: "Method (तरीका)", value: result.method },
+    { label: "Meal Relation", value: result.meal_relation },
+    { label: "Recovery Tips", value: result.recovery_tips },
   ];
+
+  const handleSpeak = () => {
+    const text = rows.map(r => `${r.label}: ${r.value}`).join(". ");
+    const utterance = new SpeechSynthesisUtterance(text);
+    speechSynthesis.speak(utterance);
+    toast.success("Reading aloud...");
+  };
+
+  const handleFavorite = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      toast.error("Please sign in to save favorites");
+      return;
+    }
+    const { error } = await supabase.from("favorites").upsert({
+      user_id: user.id,
+      medicine_name: medicineName,
+      ai_result: result as any,
+    }, { onConflict: "user_id,medicine_name" });
+
+    if (error) toast.error("Failed to save");
+    else toast.success("Saved to favorites!");
+  };
+
+  if (loading) {
+    return (
+      <section className="max-w-2xl mx-auto mb-12">
+        <div className="neu-card flex flex-col items-center gap-4 py-12">
+          <Loader2 className="w-10 h-10 text-primary animate-spin" />
+          <p className="text-muted-foreground">Analyzing {medicineName}...</p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="max-w-2xl mx-auto mb-12 animate-fade-in">
@@ -31,14 +58,18 @@ const MedicineTable = ({ medicineName }: MedicineTableProps) => {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h3 className="font-display text-xl font-bold text-foreground">{medicineName}</h3>
-            <p className="text-sm text-muted-foreground">AI-generated guidance</p>
+            {result.description && (
+              <p className="text-sm text-muted-foreground mt-1">{result.description}</p>
+            )}
           </div>
-          <button
-            className="capsule-btn p-3 group"
-            aria-label="Read aloud"
-          >
-            <Volume2 className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
-          </button>
+          <div className="flex gap-2">
+            <button onClick={handleFavorite} className="capsule-btn p-3 group" aria-label="Save">
+              <Star className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
+            </button>
+            <button onClick={handleSpeak} className="capsule-btn p-3 group" aria-label="Read aloud">
+              <Volume2 className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
+            </button>
+          </div>
         </div>
 
         <div className="space-y-3">
@@ -55,6 +86,12 @@ const MedicineTable = ({ medicineName }: MedicineTableProps) => {
             </div>
           ))}
         </div>
+
+        {result.warnings && (
+          <div className="mt-4 p-3 rounded-2xl bg-destructive/10 text-sm text-destructive">
+            ⚠️ {result.warnings}
+          </div>
+        )}
 
         <p className="text-xs text-muted-foreground mt-6 text-center">
           ⚠️ This is AI-generated guidance. Always consult your doctor for medical advice.

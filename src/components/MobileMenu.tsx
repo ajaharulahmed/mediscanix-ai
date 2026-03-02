@@ -1,32 +1,48 @@
-import { X, User, History, Star, Globe, Share2, MessageSquare } from "lucide-react";
+import { X, User, History, Star, Globe, Share2, MessageSquare, LogOut, LogIn } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import type { User as AuthUser } from "@supabase/supabase-js";
 
 interface MobileMenuProps {
   open: boolean;
   onClose: () => void;
+  onAction: (action: string) => void;
+  user: AuthUser | null;
 }
 
-const menuItems = [
-  { icon: User, label: "View Profile" },
-  { icon: History, label: "Search History" },
-  { icon: Star, label: "Saved / Favorites" },
-  { icon: Globe, label: "Language Settings" },
-  { icon: Share2, label: "Share Website" },
-  { icon: MessageSquare, label: "Reviews & Feedback" },
-];
+const MobileMenu = ({ open, onClose, onAction, user }: MobileMenuProps) => {
+  const { signOut } = useAuth();
 
-const MobileMenu = ({ open, onClose }: MobileMenuProps) => {
   if (!open) return null;
+
+  const menuItems = [
+    ...(user ? [
+      { icon: User, label: "View Profile", action: "profile" },
+      { icon: History, label: "Search History", action: "history" },
+      { icon: Star, label: "Saved / Favorites", action: "favorites" },
+    ] : [
+      { icon: LogIn, label: "Login / Sign Up", action: "login" },
+    ]),
+    { icon: Globe, label: "Language Settings", action: "language" },
+    { icon: Share2, label: "Share Website", action: "share" },
+    { icon: MessageSquare, label: "Reviews & Feedback", action: "reviews" },
+  ];
+
+  const handleAction = (action: string) => {
+    if (action === "login") {
+      onClose();
+      onAction("profile"); // triggers auth modal for non-logged users
+      return;
+    }
+    onAction(action);
+  };
 
   return (
     <div className="fixed inset-0 z-[100]">
-      {/* Backdrop */}
       <div className="absolute inset-0 bg-foreground/20 backdrop-blur-sm" onClick={onClose} />
-
-      {/* Panel */}
-      <div className="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-background shadow-2xl animate-slide-in-right p-6 flex flex-col" style={{ animationDirection: "reverse", transform: "translateX(0)" }}>
+      <div className="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-background shadow-2xl p-6 flex flex-col animate-fade-in">
         <div className="flex items-center justify-between mb-8">
           <h2 className="font-display text-lg font-bold text-foreground">Menu</h2>
-          <button onClick={onClose} className="capsule-btn p-2" aria-label="Close menu">
+          <button onClick={onClose} className="capsule-btn p-2" aria-label="Close">
             <X className="w-5 h-5 text-foreground" />
           </button>
         </div>
@@ -35,6 +51,7 @@ const MobileMenu = ({ open, onClose }: MobileMenuProps) => {
           {menuItems.map(item => (
             <button
               key={item.label}
+              onClick={() => handleAction(item.action)}
               className="w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-left text-foreground hover:bg-accent transition-colors"
             >
               <div className="capsule-btn p-2.5">
@@ -45,7 +62,19 @@ const MobileMenu = ({ open, onClose }: MobileMenuProps) => {
           ))}
         </nav>
 
-        <div className="pt-4 border-t border-border">
+        {user && (
+          <button
+            onClick={async () => { await signOut(); onClose(); }}
+            className="w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-left text-destructive hover:bg-destructive/10 transition-colors mt-4"
+          >
+            <div className="capsule-btn p-2.5">
+              <LogOut className="w-4 h-4 text-destructive" />
+            </div>
+            <span className="text-sm font-medium">Sign Out</span>
+          </button>
+        )}
+
+        <div className="pt-4 border-t border-border mt-4">
           <p className="text-xs text-muted-foreground text-center">MediSearch v1.0</p>
         </div>
       </div>
