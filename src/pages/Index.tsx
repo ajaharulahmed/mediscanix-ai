@@ -1,12 +1,29 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState } from "react";
+import Header from "@/components/Header";
+import HeroSection from "@/components/HeroSection";
+import SearchModule from "@/components/SearchModule";
+import MedicineTable from "@/components/MedicineTable";
+import Footer from "@/components/Footer";
+import MobileMenu from "@/components/MobileMenu";
 
 const Index = () => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchResult, setSearchResult] = useState<string | null>(null);
+
+  const handleSearch = (medicine: string) => {
+    setSearchResult(medicine);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      <Header onMenuToggle={() => setMenuOpen(true)} />
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <main className="container mx-auto px-4 pb-20">
+        <HeroSection />
+        <SearchModule onSearch={handleSearch} />
+        {searchResult && <MedicineTable medicineName={searchResult} />}
+      </main>
+      <Footer />
     </div>
   );
 };
