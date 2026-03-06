@@ -221,4 +221,9 @@
   .text-glow {
     text-shadow: 0 0 20px hsl(var(--cyan-glow) / 0.3);
   }
+
+  /* Safe area for notched devices */
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
 }
