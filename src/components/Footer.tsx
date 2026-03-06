@@ -2,9 +2,12 @@ const Footer = () => {
   return (
     <footer className="border-t border-border py-8 mt-12">
       <div className="container mx-auto px-4">
+        <p className="text-center text-xs text-muted-foreground mb-4 font-semibold">
+          Version 0.2
+        </p>
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} All Rights Reserved — <span className="font-semibold text-foreground">MediSearch</span>
+            © {new Date().getFullYear()} All Rights Reserved — <span className="font-semibold text-foreground">MediScanix AI</span>
           </p>
           <nav className="flex items-center gap-6">
             {["Privacy Policy", "Terms of Service", "Contact Us"].map(link => (
@@ -14,6 +17,9 @@ const Footer = () => {
             ))}
           </nav>
         </div>
+        <p className="text-xs text-muted-foreground text-center mt-4 max-w-xl mx-auto">
+          Your Name, DOB, Blood Group, and physical stats are stored securely for personalized health tracking. We never share your data with third parties.
+        </p>
       </div>
     </footer>
   );

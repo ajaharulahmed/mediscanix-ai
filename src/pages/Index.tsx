@@ -10,11 +10,18 @@ import HistoryPanel from "@/components/HistoryPanel";
 import FavoritesPanel from "@/components/FavoritesPanel";
 import ProfileCard from "@/components/ProfileCard";
 import LanguageSelector from "@/components/LanguageSelector";
+import OnboardingForm from "@/components/OnboardingForm";
+import AdminPanel from "@/components/AdminPanel";
 import { useAuth } from "@/hooks/useAuth";
+import { useAdmin } from "@/hooks/useAdmin";
+import { useOnboarding } from "@/hooks/useOnboarding";
 import { useMedicineSearch } from "@/hooks/useMedicineSearch";
+import { supabase } from "@/integrations/supabase/client";
 
 const Index = () => {
   const { user } = useAuth();
+  const isAdmin = useAdmin(user?.id);
+  const { needsOnboarding, markComplete } = useOnboarding(user?.id);
   const { result, medicineName, loading, search } = useMedicineSearch();
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -23,10 +30,20 @@ const Index = () => {
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
   const [language, setLanguage] = useState("en");
 
-  const handleSearch = (name: string) => {
+  const handleSearch = async (name: string) => {
     search(name, language);
+    // Log search activity
+    const { data: { user: u } } = await supabase.auth.getUser();
+    if (u) {
+      await supabase.from("search_logs").insert({
+        user_id: u.id,
+        search_type: "text",
+        query: name,
+      });
+    }
   };
 
   const handleMenuAction = (action: string) => {
@@ -40,8 +57,9 @@ const Index = () => {
       case "history": setHistoryOpen(true); break;
       case "favorites": setFavoritesOpen(true); break;
       case "language": setLangOpen(true); break;
+      case "admin": setAdminOpen(true); break;
       case "share":
-        navigator.share?.({ title: "MediSearch", url: window.location.href }).catch(() => {
+        navigator.share?.({ title: "MediScanix AI", url: window.location.href }).catch(() => {
           navigator.clipboard.writeText(window.location.href);
         });
         break;
@@ -50,13 +68,23 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header onMenuToggle={() => setMenuOpen(true)} user={user} onAuthClick={() => setAuthOpen(true)} />
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} onAction={handleMenuAction} user={user} />
+      <Header
+        onMenuToggle={() => setMenuOpen(true)}
+        user={user}
+        onAuthClick={() => setAuthOpen(true)}
+        onProfileClick={() => user ? setProfileOpen(true) : setAuthOpen(true)}
+      />
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} onAction={handleMenuAction} user={user} isAdmin={isAdmin} />
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
       <ProfileCard open={profileOpen} onClose={() => setProfileOpen(false)} />
       <HistoryPanel open={historyOpen} onClose={() => setHistoryOpen(false)} onRegenerate={handleSearch} />
       <FavoritesPanel open={favoritesOpen} onClose={() => setFavoritesOpen(false)} onSelect={handleSearch} />
       <LanguageSelector open={langOpen} onClose={() => setLangOpen(false)} currentLanguage={language} onSelect={setLanguage} />
+      <AdminPanel open={adminOpen} onClose={() => setAdminOpen(false)} />
+
+      {user && needsOnboarding && (
+        <OnboardingForm userId={user.id} onComplete={markComplete} />
+      )}
 
       <main className="container mx-auto px-4 pb-20">
         <HeroSection />
