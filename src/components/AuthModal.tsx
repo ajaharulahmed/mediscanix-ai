@@ -54,7 +54,7 @@ const AuthModal = ({ open, onClose }: AuthModalProps) => {
           {mode === "login" ? "Welcome Back" : "Create Account"}
         </h2>
         <p className="text-sm text-muted-foreground mb-6">
-          {mode === "login" ? "Sign in to access your health data" : "Join MediSearch for personalized health tracking"}
+          {mode === "login" ? "Sign in to access your health data" : "Join MediScanix AI for personalized health tracking"}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">

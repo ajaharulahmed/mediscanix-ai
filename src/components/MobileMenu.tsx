@@ -1,4 +1,4 @@
-import { X, User, History, Star, Globe, Share2, MessageSquare, LogOut, LogIn } from "lucide-react";
+import { X, User, History, Star, Globe, Share2, MessageSquare, LogOut, LogIn, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import type { User as AuthUser } from "@supabase/supabase-js";
 
@@ -7,9 +7,10 @@ interface MobileMenuProps {
   onClose: () => void;
   onAction: (action: string) => void;
   user: AuthUser | null;
+  isAdmin?: boolean;
 }
 
-const MobileMenu = ({ open, onClose, onAction, user }: MobileMenuProps) => {
+const MobileMenu = ({ open, onClose, onAction, user, isAdmin }: MobileMenuProps) => {
   const { signOut } = useAuth();
 
   if (!open) return null;
@@ -25,12 +26,15 @@ const MobileMenu = ({ open, onClose, onAction, user }: MobileMenuProps) => {
     { icon: Globe, label: "Language Settings", action: "language" },
     { icon: Share2, label: "Share Website", action: "share" },
     { icon: MessageSquare, label: "Reviews & Feedback", action: "reviews" },
+    ...(isAdmin ? [
+      { icon: Shield, label: "Admin Panel", action: "admin" },
+    ] : []),
   ];
 
   const handleAction = (action: string) => {
     if (action === "login") {
       onClose();
-      onAction("profile"); // triggers auth modal for non-logged users
+      onAction("profile");
       return;
     }
     onAction(action);
@@ -40,7 +44,7 @@ const MobileMenu = ({ open, onClose, onAction, user }: MobileMenuProps) => {
     <div className="fixed inset-0 z-[100]">
       <div className="absolute inset-0 bg-foreground/20 backdrop-blur-sm" onClick={onClose} />
       <div className="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-background shadow-2xl p-6 flex flex-col animate-fade-in">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-8 mt-2">
           <h2 className="font-display text-lg font-bold text-foreground">Menu</h2>
           <button onClick={onClose} className="capsule-btn p-2" aria-label="Close">
             <X className="w-5 h-5 text-foreground" />
@@ -75,7 +79,7 @@ const MobileMenu = ({ open, onClose, onAction, user }: MobileMenuProps) => {
         )}
 
         <div className="pt-4 border-t border-border mt-4">
-          <p className="text-xs text-muted-foreground text-center">MediSearch v1.0</p>
+          <p className="text-xs text-muted-foreground text-center">MediScanix AI v0.2</p>
         </div>
       </div>
     </div>
