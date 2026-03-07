@@ -89,6 +89,30 @@ export type Database = {
         }
         Relationships: []
       }
+      rate_limits: {
+        Row: {
+          call_count: number
+          function_name: string
+          id: string
+          user_id: string
+          window_start: string
+        }
+        Insert: {
+          call_count?: number
+          function_name: string
+          id?: string
+          user_id: string
+          window_start?: string
+        }
+        Update: {
+          call_count?: number
+          function_name?: string
+          id?: string
+          user_id?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       search_history: {
         Row: {
           ai_result: Json | null
