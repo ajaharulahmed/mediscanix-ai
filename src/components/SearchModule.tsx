@@ -1,10 +1,11 @@
 import { useState, useRef } from "react";
-import { Camera, ImagePlus, Search, ScanLine, Loader2 } from "lucide-react";
+import { Camera, ImagePlus, Search, ScanLine, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 interface SearchModuleProps {
   onSearch: (medicine: string) => void;
-  onImageSearch?: (file: File) => void;
+  onImageAnalyze?: (file: File) => void;
+  loading?: boolean;
 }
 
 const SUGGESTIONS = [
@@ -12,12 +13,14 @@ const SUGGESTIONS = [
   "Metformin", "Omeprazole", "Azithromycin", "Pantoprazole",
 ];
 
-const SearchModule = ({ onSearch, onImageSearch }: SearchModuleProps) => {
+const SearchModule = ({ onSearch, onImageAnalyze, loading }: SearchModuleProps) => {
   const [activeTab, setActiveTab] = useState<"camera" | "upload" | "text">("text");
   const [query, setQuery] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
   const [capturing, setCapturing] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -36,18 +39,32 @@ const SearchModule = ({ onSearch, onImageSearch }: SearchModuleProps) => {
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (onImageSearch) {
-        onImageSearch(file);
-      } else {
-        toast.info("Image recognition coming soon! Please use text search for now.");
-      }
+      const url = URL.createObjectURL(file);
+      setPreviewUrl(url);
+      setPendingFile(file);
     }
+  };
+
+  const handleAnalyze = () => {
+    if (pendingFile && onImageAnalyze) {
+      onImageAnalyze(pendingFile);
+      // Don't clear preview so user can see what was analyzed
+    } else if (pendingFile) {
+      toast.info("Please log in to analyze images.");
+    }
+  };
+
+  const clearPreview = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl(null);
+    setPendingFile(null);
   };
 
   const openCamera = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" },
+        video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false,
       });
       setCameraStream(stream);
       setCapturing(true);
@@ -57,8 +74,10 @@ const SearchModule = ({ onSearch, onImageSearch }: SearchModuleProps) => {
           videoRef.current.play();
         }
       }, 100);
-    } catch {
-      toast.error("Camera access denied. Please allow camera permissions.");
+    } catch (err) {
+      console.error("Camera error:", err);
+      // Fallback to file input with capture attribute
+      cameraInputRef.current?.click();
     }
   };
 
@@ -69,13 +88,14 @@ const SearchModule = ({ onSearch, onImageSearch }: SearchModuleProps) => {
     canvas.height = videoRef.current.videoHeight;
     canvas.getContext("2d")?.drawImage(videoRef.current, 0, 0);
     canvas.toBlob((blob) => {
-      if (blob && onImageSearch) {
-        onImageSearch(new File([blob], "capture.jpg", { type: "image/jpeg" }));
-      } else {
-        toast.info("Image recognition coming soon! Please use text search for now.");
+      if (blob) {
+        const file = new File([blob], "capture.jpg", { type: "image/jpeg" });
+        const url = URL.createObjectURL(blob);
+        setPreviewUrl(url);
+        setPendingFile(file);
       }
       stopCamera();
-    }, "image/jpeg");
+    }, "image/jpeg", 0.9);
   };
 
   const stopCamera = () => {
@@ -96,7 +116,11 @@ const SearchModule = ({ onSearch, onImageSearch }: SearchModuleProps) => {
         {tabs.map(tab => (
           <button
             key={tab.id}
-            onClick={() => { setActiveTab(tab.id); if (tab.id !== "camera") stopCamera(); }}
+            onClick={() => {
+              setActiveTab(tab.id);
+              if (tab.id !== "camera") stopCamera();
+              if (tab.id === "text") clearPreview();
+            }}
             className={`capsule-btn px-6 py-3 flex items-center gap-2 text-sm font-semibold transition-all duration-200 ${
               activeTab === tab.id ? "capsule-btn-primary" : "text-muted-foreground"
             }`}
@@ -110,7 +134,24 @@ const SearchModule = ({ onSearch, onImageSearch }: SearchModuleProps) => {
       <div className="neu-card">
         {activeTab === "camera" && (
           <div className="flex flex-col items-center gap-4 py-6">
-            {capturing ? (
+            {previewUrl && !capturing ? (
+              <>
+                <img src={previewUrl} alt="Captured" className="w-full max-w-sm rounded-2xl shadow-lg" />
+                <div className="flex gap-3">
+                  <button
+                    onClick={handleAnalyze}
+                    disabled={loading}
+                    className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold flex items-center gap-2"
+                  >
+                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                    {loading ? "Analyzing..." : "Analyze Medicine"}
+                  </button>
+                  <button onClick={clearPreview} className="capsule-btn px-6 py-3 text-sm font-semibold text-foreground">
+                    Retake
+                  </button>
+                </div>
+              </>
+            ) : capturing ? (
               <>
                 <video ref={videoRef} className="w-full max-w-sm rounded-2xl" autoPlay playsInline muted />
                 <div className="flex gap-3">
@@ -133,7 +174,6 @@ const SearchModule = ({ onSearch, onImageSearch }: SearchModuleProps) => {
                 <button onClick={openCamera} className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold">
                   Open Camera
                 </button>
-                {/* Fallback for mobile */}
                 <input
                   ref={cameraInputRef}
                   type="file"
@@ -148,19 +188,40 @@ const SearchModule = ({ onSearch, onImageSearch }: SearchModuleProps) => {
         )}
 
         {activeTab === "upload" && (
-          <div className="flex flex-col items-center gap-4 py-10">
-            <div className="w-20 h-20 rounded-full bg-accent flex items-center justify-center animate-float">
-              <ImagePlus className="w-10 h-10 text-primary" />
-            </div>
-            <p className="text-muted-foreground text-center">
-              Upload a photo of medicine or handwritten prescription
-            </p>
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold"
-            >
-              Choose File
-            </button>
+          <div className="flex flex-col items-center gap-4 py-6">
+            {previewUrl ? (
+              <>
+                <img src={previewUrl} alt="Selected" className="w-full max-w-sm rounded-2xl shadow-lg" />
+                <div className="flex gap-3">
+                  <button
+                    onClick={handleAnalyze}
+                    disabled={loading}
+                    className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold flex items-center gap-2"
+                  >
+                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                    {loading ? "Analyzing..." : "Analyze Medicine"}
+                  </button>
+                  <button onClick={() => { clearPreview(); fileInputRef.current?.click(); }} className="capsule-btn px-6 py-3 text-sm font-semibold text-foreground">
+                    Choose Another
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="w-20 h-20 rounded-full bg-accent flex items-center justify-center animate-float">
+                  <ImagePlus className="w-10 h-10 text-primary" />
+                </div>
+                <p className="text-muted-foreground text-center">
+                  Upload a photo of medicine or handwritten prescription
+                </p>
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold"
+                >
+                  Choose File
+                </button>
+              </>
+            )}
             <input
               ref={fileInputRef}
               type="file"
@@ -184,9 +245,10 @@ const SearchModule = ({ onSearch, onImageSearch }: SearchModuleProps) => {
               />
               <button
                 onClick={handleSubmit}
+                disabled={loading}
                 className="capsule-btn-primary capsule-btn px-6 py-3 flex items-center gap-2 text-sm font-semibold"
               >
-                <Search className="w-4 h-4" />
+                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
                 Search
               </button>
             </div>

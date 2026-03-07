@@ -17,12 +17,13 @@ import { useAdmin } from "@/hooks/useAdmin";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { useMedicineSearch } from "@/hooks/useMedicineSearch";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const Index = () => {
   const { user } = useAuth();
   const isAdmin = useAdmin(user?.id);
   const { needsOnboarding, markComplete } = useOnboarding(user?.id);
-  const { result, medicineName, loading, search } = useMedicineSearch();
+  const { result, medicineName, loading, search, analyzeImage } = useMedicineSearch();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
@@ -34,16 +35,31 @@ const Index = () => {
   const [language, setLanguage] = useState("en");
 
   const handleSearch = async (name: string) => {
-    search(name, language);
-    // Log search activity
-    const { data: { user: u } } = await supabase.auth.getUser();
-    if (u) {
-      await supabase.from("search_logs").insert({
-        user_id: u.id,
-        search_type: "text",
-        query: name,
-      });
+    if (!user) {
+      toast.error("Please log in to search for medicines.");
+      setAuthOpen(true);
+      return;
     }
+    search(name, language);
+    await supabase.from("search_logs").insert({
+      user_id: user.id,
+      search_type: "text",
+      query: name,
+    });
+  };
+
+  const handleImageAnalyze = async (file: File) => {
+    if (!user) {
+      toast.error("Please log in to analyze images.");
+      setAuthOpen(true);
+      return;
+    }
+    analyzeImage(file, language);
+    await supabase.from("search_logs").insert({
+      user_id: user.id,
+      search_type: "image",
+      query: "Image upload",
+    });
   };
 
   const handleMenuAction = (action: string) => {
@@ -88,7 +104,7 @@ const Index = () => {
 
       <main className="container mx-auto px-4 pb-20">
         <HeroSection />
-        <SearchModule onSearch={handleSearch} />
+        <SearchModule onSearch={handleSearch} onImageAnalyze={handleImageAnalyze} loading={loading} />
         {(loading || result) && (
           <MedicineTable
             medicineName={medicineName}
