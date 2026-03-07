@@ -25,7 +25,7 @@ const AuthModal = ({ open, onClose }: AuthModalProps) => {
     if (mode === "signup") {
       const { error } = await signUp(email, password, fullName);
       if (error) {
-        console.error("Signup error:", error.message);
+        if (import.meta.env.DEV) console.error("Signup error:", error.message);
         toast.error("Could not create account. Please try again.");
       } else {
         toast.success("Check your email to confirm your account!");
@@ -34,7 +34,7 @@ const AuthModal = ({ open, onClose }: AuthModalProps) => {
     } else {
       const { error } = await signIn(email, password);
       if (error) {
-        console.error("Login error:", error.message);
+        if (import.meta.env.DEV) console.error("Login error:", error.message);
         toast.error("Invalid email or password.");
       } else {
         toast.success("Welcome back!");
