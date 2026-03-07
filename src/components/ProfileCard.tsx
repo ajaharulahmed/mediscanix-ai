@@ -27,12 +27,14 @@ const ProfileCard = ({ open, onClose }: ProfileCardProps) => {
       setConfirmDelete(true);
       return;
     }
-    // Delete profile data (cascade will handle related tables)
-    await supabase.from("profiles").delete().eq("user_id", user!.id);
-    await supabase.from("search_history").delete().eq("user_id", user!.id);
-    await supabase.from("favorites").delete().eq("user_id", user!.id);
+    const { error } = await supabase.functions.invoke("delete-account");
+    if (error) {
+      toast.error("Failed to delete account. Please try again.");
+      setConfirmDelete(false);
+      return;
+    }
     await signOut();
-    toast.success("Account data deleted. You have been signed out.");
+    toast.success("Account fully deleted. You have been signed out.");
     onClose();
   };
 
