@@ -42,7 +42,7 @@ const OnboardingForm = ({ userId, onComplete }: OnboardingFormProps) => {
 
     if (error) {
       toast.error("Failed to save profile");
-      console.error(error);
+      if (import.meta.env.DEV) console.error(error);
     } else {
       toast.success("Profile complete! Welcome to MediScanix AI");
       onComplete();
