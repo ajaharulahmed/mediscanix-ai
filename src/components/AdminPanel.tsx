@@ -29,10 +29,37 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [verified, setVerified] = useState(false);
+
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setVerified(false);
+      return;
+    }
+    // Server-side admin verification before loading any data
+    const verify = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { onClose(); return; }
+      const { data } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .eq("role", "admin")
+        .single();
+      if (!data) {
+        toast.error("Access denied.");
+        onClose();
+        return;
+      }
+      setVerified(true);
+    };
+    verify();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || !verified) return;
     fetchData();
-  }, [open, tab]);
+  }, [open, verified, tab]);
 
   const fetchData = async () => {
     setLoading(true);
