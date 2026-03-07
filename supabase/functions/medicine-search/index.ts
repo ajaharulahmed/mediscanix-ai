@@ -7,12 +7,35 @@ const corsHeaders = {
 };
 
 const ALLOWED_LANGS = ["en", "es", "fr", "de", "ar", "zh", "hi", "pt", "bn", "ta", "te", "kn", "ml", "mr", "gu", "pa", "ur"];
+const RATE_LIMIT_MAX = 20; // max calls per window
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
+
+async function checkRateLimit(serviceClient: any, userId: string, functionName: string): Promise<boolean> {
+  const windowStart = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
+
+  const { data } = await serviceClient
+    .from("rate_limits")
+    .select("id, call_count")
+    .eq("user_id", userId)
+    .eq("function_name", functionName)
+    .gte("window_start", windowStart)
+    .order("window_start", { ascending: false })
+    .limit(1)
+    .single();
+
+  if (data) {
+    if (data.call_count >= RATE_LIMIT_MAX) return false;
+    await serviceClient.from("rate_limits").update({ call_count: data.call_count + 1 }).eq("id", data.id);
+  } else {
+    await serviceClient.from("rate_limits").insert({ user_id: userId, function_name: functionName, call_count: 1 });
+  }
+  return true;
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    // Verify JWT authentication
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -34,9 +57,23 @@ serve(async (req) => {
       });
     }
 
+    const userId = claimsData.claims.sub as string;
+
+    // Rate limit check using service role
+    const serviceClient = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+
+    const allowed = await checkRateLimit(serviceClient, userId, "medicine-search");
+    if (!allowed) {
+      return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again later." }), {
+        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { medicineName, language } = await req.json();
 
-    // Input validation
     if (!medicineName || typeof medicineName !== "string" || medicineName.trim().length === 0) {
       return new Response(JSON.stringify({ error: "Medicine name is required" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
