@@ -6,6 +6,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+const ALLOWED_LANGS = ["en", "es", "fr", "de", "ar", "zh", "hi", "pt", "bn", "ta", "te", "kn", "ml", "mr", "gu", "pa", "ur"];
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -33,8 +35,29 @@ serve(async (req) => {
     }
 
     const { medicineName, language } = await req.json();
+
+    // Input validation
+    if (!medicineName || typeof medicineName !== "string" || medicineName.trim().length === 0) {
+      return new Response(JSON.stringify({ error: "Medicine name is required" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (medicineName.length > 200) {
+      return new Response(JSON.stringify({ error: "Medicine name is too long" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const lang = language && ALLOWED_LANGS.includes(language) ? language : "en";
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+    if (!LOVABLE_API_KEY) {
+      console.error("LOVABLE_API_KEY is not configured");
+      return new Response(JSON.stringify({ error: "An internal error occurred. Please try again." }), {
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const systemPrompt = `You are a professional medical information assistant. When given a medicine name, provide accurate information based on your medical knowledge.
 
@@ -56,7 +79,8 @@ Respond ONLY with a valid JSON object (no markdown, no code fences) in this exac
 
 If the language is not English, translate ALL values to that language while keeping JSON keys in English.`;
 
-    const userPrompt = `Medicine: "${medicineName}"${language && language !== "en" ? `\nRespond in language code: ${language}` : ""}`;
+    const sanitizedName = medicineName.trim().replace(/[`${}]/g, "");
+    const userPrompt = `Medicine: "${sanitizedName}"${lang !== "en" ? `\nRespond in language code: ${lang}` : ""}`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -86,13 +110,14 @@ If the language is not English, translate ALL values to that language while keep
       }
       const t = await response.text();
       console.error("AI gateway error:", response.status, t);
-      throw new Error("AI gateway error");
+      return new Response(JSON.stringify({ error: "An internal error occurred. Please try again." }), {
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const data = await response.json();
     const content = data.choices?.[0]?.message?.content;
 
-    // Parse JSON from response (handle potential markdown wrapping)
     let parsed;
     try {
       const cleaned = content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
@@ -106,7 +131,7 @@ If the language is not English, translate ALL values to that language while keep
     });
   } catch (e) {
     console.error("medicine-search error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
+    return new Response(JSON.stringify({ error: "An internal error occurred. Please try again." }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
