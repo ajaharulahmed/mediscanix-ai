@@ -116,8 +116,8 @@ Respond ONLY with a valid JSON object (no markdown, no code fences) in this exac
 
 If the language is not English, translate ALL values to that language while keeping JSON keys in English.`;
 
-    const sanitizedName = medicineName.trim().replace(/[`${}]/g, "");
-    const userPrompt = `Medicine: "${sanitizedName}"${lang !== "en" ? `\nRespond in language code: ${lang}` : ""}`;
+    const sanitizedName = medicineName.trim().replace(/["`${}\\]/g, "");
+    const userPrompt = `Provide information for the following medicine:\n<medicine_name>${sanitizedName}</medicine_name>${lang !== "en" ? `\nRespond in language code: ${lang}` : ""}`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
