@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { LogIn, UserPlus, X } from "lucide-react";
+import { LogIn, UserPlus, X, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 
@@ -17,6 +17,7 @@ const AuthModal = ({ open, onClose }: AuthModalProps) => {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   if (!open) return null;
 
@@ -66,7 +67,25 @@ const AuthModal = ({ open, onClose }: AuthModalProps) => {
             <input type="text" placeholder={t("fullName")} value={fullName} onChange={e => setFullName(e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" required />
           )}
           <input type="email" placeholder={t("email")} value={email} onChange={e => setEmail(e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" required />
-          <input type="password" placeholder={t("password")} value={password} onChange={e => setPassword(e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" required minLength={6} />
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder={t("password")}
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              className="neu-input w-full text-foreground placeholder:text-muted-foreground pr-12"
+              required
+              minLength={6}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+              tabIndex={-1}
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
 
           <button type="submit" disabled={loading} className="capsule-btn-primary capsule-btn w-full py-3 flex items-center justify-center gap-2 text-sm font-semibold">
             {loading ? (
