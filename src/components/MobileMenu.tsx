@@ -79,6 +79,7 @@ const MobileMenu = ({ open, onClose, onAction, user, isAdmin }: MobileMenuProps)
         )}
 
         <div className="pt-4 border-t border-border mt-4">
+          <AdSlot className="mb-3" />
           <p className="text-xs text-muted-foreground text-center">MediScanix AI v0.2</p>
         </div>
       </div>
