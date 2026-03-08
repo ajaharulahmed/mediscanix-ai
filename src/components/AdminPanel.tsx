@@ -9,7 +9,18 @@ interface AdminPanelProps {
   onClose: () => void;
 }
 
-type UserProfile = { user_id: string; full_name: string | null; country: string | null; created_at: string };
+type UserProfile = {
+  user_id: string;
+  full_name: string | null;
+  country: string | null;
+  created_at: string;
+  phone: string | null;
+  blood_group: string | null;
+  date_of_birth: string | null;
+  weight: number | null;
+  height: number | null;
+};
+
 type SearchLog = { id: string; user_id: string | null; search_type: string; query: string; created_at: string };
 
 const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
@@ -43,7 +54,7 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
       const { data } = await supabase.from("search_logs").select("*").order("created_at", { ascending: false }).limit(100);
       setLogs((data as any) || []);
     } else {
-      const { data } = await supabase.from("profiles").select("user_id, full_name, country, created_at").order("created_at", { ascending: false });
+      const { data } = await supabase.from("profiles").select("user_id, full_name, country, created_at, phone, blood_group, date_of_birth, weight, height").order("created_at", { ascending: false });
       setUsers((data as any) || []);
     }
     setLoading(false);
@@ -92,14 +103,51 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
             users.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">{t("noUsersRegistered")}</p>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {users.map(u => (
-                  <div key={u.user_id} className="flex items-center justify-between p-3 rounded-2xl bg-background">
-                    <div>
-                      <span className="text-sm font-medium text-foreground">{u.full_name || "Unnamed"}</span>
-                      <span className="text-xs text-muted-foreground ml-2">{u.country || ""}</span>
+                  <div key={u.user_id} className="p-4 rounded-2xl bg-background space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-bold text-foreground">{u.full_name || "Unnamed"}</span>
+                      <span className="text-xs text-muted-foreground">{new Date(u.created_at).toLocaleDateString()}</span>
                     </div>
-                    <span className="text-xs text-muted-foreground">{new Date(u.created_at).toLocaleDateString()}</span>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                      {u.phone && (
+                        <div className="bg-muted/50 rounded-xl px-2 py-1">
+                          <span className="text-muted-foreground">{t("phoneNumber")}:</span>{" "}
+                          <span className="text-foreground font-medium">{u.phone}</span>
+                        </div>
+                      )}
+                      {u.blood_group && (
+                        <div className="bg-muted/50 rounded-xl px-2 py-1">
+                          <span className="text-muted-foreground">{t("bloodGroup")}:</span>{" "}
+                          <span className="text-foreground font-medium">{u.blood_group}</span>
+                        </div>
+                      )}
+                      {u.date_of_birth && (
+                        <div className="bg-muted/50 rounded-xl px-2 py-1">
+                          <span className="text-muted-foreground">{t("dateOfBirth")}:</span>{" "}
+                          <span className="text-foreground font-medium">{u.date_of_birth}</span>
+                        </div>
+                      )}
+                      {u.weight && (
+                        <div className="bg-muted/50 rounded-xl px-2 py-1">
+                          <span className="text-muted-foreground">{t("weight")}:</span>{" "}
+                          <span className="text-foreground font-medium">{u.weight} kg</span>
+                        </div>
+                      )}
+                      {u.height && (
+                        <div className="bg-muted/50 rounded-xl px-2 py-1">
+                          <span className="text-muted-foreground">{t("height")}:</span>{" "}
+                          <span className="text-foreground font-medium">{u.height} cm</span>
+                        </div>
+                      )}
+                      {u.country && (
+                        <div className="bg-muted/50 rounded-xl px-2 py-1">
+                          <span className="text-muted-foreground">{t("locationCountry")}:</span>{" "}
+                          <span className="text-foreground font-medium">{u.country}</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
