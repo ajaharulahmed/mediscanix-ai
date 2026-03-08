@@ -55,7 +55,7 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const allowed = await checkRateLimit(serviceClient, userId, "medicine-search");
+    const allowed = await checkRateLimit(serviceClient, userId, "medicine-search", RATE_LIMIT_MAX);
     if (!allowed) {
       return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again later." }), {
         status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
