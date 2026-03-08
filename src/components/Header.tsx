@@ -26,7 +26,7 @@ const Header = ({ onMenuToggle, user, onAuthClick, onProfileClick }: HeaderProps
 
   return (
     <header className="sticky top-0 z-50 backdrop-blur-md bg-background/80 border-b border-border safe-top">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between" style={{ marginTop: "20px" }}>
+      <div className="container mx-auto px-4 h-16 flex items-center justify-between" style={{ marginTop: "25px" }}>
         <button onClick={onMenuToggle} className="capsule-btn p-3" aria-label={t("openMenu")}>
           <Menu className="w-5 h-5 text-foreground" />
         </button>

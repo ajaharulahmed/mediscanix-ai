@@ -88,6 +88,9 @@ serve(async (req) => {
     const systemPrompt = `You are a professional medical information assistant. When given a medicine name, provide accurate information based on your medical knowledge.
 
 CRITICAL RULES:
+- FIRST, determine if the input is a valid pharmaceutical medicine, drug, or salt composition.
+- If the input is NOT a medicine (e.g., food items like tomato, potato, random objects, animals, etc.), respond ONLY with this JSON:
+  {"error_message": "This item is not recognized as a pharmaceutical medicine. MediScanix AI only provides information for medical prescriptions and drugs."}
 - Cross-reference your knowledge to ensure accuracy
 - If unsure, say so explicitly
 - Always include a medical disclaimer

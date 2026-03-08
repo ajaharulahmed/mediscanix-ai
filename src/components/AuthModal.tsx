@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { LogIn, UserPlus, X, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { supabase } from "@/integrations/supabase/client";
 
 interface AuthModalProps {
   open: boolean;
@@ -18,8 +19,25 @@ const AuthModal = ({ open, onClose }: AuthModalProps) => {
   const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [forgotMode, setForgotMode] = useState(false);
 
   if (!open) return null;
+
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) {
+      toast.error("Failed to send reset email. Please try again.");
+    } else {
+      toast.success("Password reset link sent! Check your email.");
+      setForgotMode(false);
+    }
+    setLoading(false);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,48 +80,68 @@ const AuthModal = ({ open, onClose }: AuthModalProps) => {
           {mode === "login" ? t("signInDesc") : t("signUpDesc")}
         </p>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {mode === "signup" && (
-            <input type="text" placeholder={t("fullName")} value={fullName} onChange={e => setFullName(e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" required />
-          )}
-          <input type="email" placeholder={t("email")} value={email} onChange={e => setEmail(e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" required />
-          <div className="relative">
-            <input
-              type={showPassword ? "text" : "password"}
-              placeholder={t("password")}
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              className="neu-input w-full text-foreground placeholder:text-muted-foreground pr-12"
-              required
-              minLength={6}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-              tabIndex={-1}
-            >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+        {forgotMode ? (
+          <form onSubmit={handleForgotPassword} className="space-y-4">
+            <input type="email" placeholder={t("email")} value={email} onChange={e => setEmail(e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" required />
+            <button type="submit" disabled={loading} className="capsule-btn-primary capsule-btn w-full py-3 flex items-center justify-center gap-2 text-sm font-semibold">
+              {loading ? <span className="animate-pulse">{t("processing")}</span> : "Send Reset Link"}
             </button>
-          </div>
+            <p className="text-center text-sm text-muted-foreground">
+              <button type="button" onClick={() => setForgotMode(false)} className="text-primary font-medium hover:underline">Back to login</button>
+            </p>
+          </form>
+        ) : (
+          <>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {mode === "signup" && (
+                <input type="text" placeholder={t("fullName")} value={fullName} onChange={e => setFullName(e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" required />
+              )}
+              <input type="email" placeholder={t("email")} value={email} onChange={e => setEmail(e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" required />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder={t("password")}
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  className="neu-input w-full text-foreground placeholder:text-muted-foreground pr-12"
+                  required
+                  minLength={6}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  tabIndex={-1}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
 
-          <button type="submit" disabled={loading} className="capsule-btn-primary capsule-btn w-full py-3 flex items-center justify-center gap-2 text-sm font-semibold">
-            {loading ? (
-              <span className="animate-pulse">{t("processing")}</span>
-            ) : mode === "login" ? (
-              <><LogIn className="w-4 h-4" /> {t("signIn")}</>
-            ) : (
-              <><UserPlus className="w-4 h-4" /> {t("createAccount")}</>
+              <button type="submit" disabled={loading} className="capsule-btn-primary capsule-btn w-full py-3 flex items-center justify-center gap-2 text-sm font-semibold">
+                {loading ? (
+                  <span className="animate-pulse">{t("processing")}</span>
+                ) : mode === "login" ? (
+                  <><LogIn className="w-4 h-4" /> {t("signIn")}</>
+                ) : (
+                  <><UserPlus className="w-4 h-4" /> {t("createAccount")}</>
+                )}
+              </button>
+            </form>
+
+            {mode === "login" && (
+              <p className="text-center text-sm text-muted-foreground mt-2">
+                <button onClick={() => setForgotMode(true)} className="text-primary font-medium hover:underline">Forgot password?</button>
+              </p>
             )}
-          </button>
-        </form>
 
-        <p className="text-center text-sm text-muted-foreground mt-4">
-          {mode === "login" ? t("noAccount") : t("haveAccount")}{" "}
-          <button onClick={() => setMode(mode === "login" ? "signup" : "login")} className="text-primary font-medium hover:underline">
-            {mode === "login" ? t("signUp") : t("signIn")}
-          </button>
-        </p>
+            <p className="text-center text-sm text-muted-foreground mt-4">
+              {mode === "login" ? t("noAccount") : t("haveAccount")}{" "}
+              <button onClick={() => setMode(mode === "login" ? "signup" : "login")} className="text-primary font-medium hover:underline">
+                {mode === "login" ? t("signUp") : t("signIn")}
+              </button>
+            </p>
+          </>
+        )}
       </div>
     </div>
   );
