@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { Camera, ImagePlus, Search, ScanLine, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 interface SearchModuleProps {
   onSearch: (medicine: string) => void;
@@ -14,6 +15,7 @@ const SUGGESTIONS = [
 ];
 
 const SearchModule = ({ onSearch, onImageAnalyze, loading }: SearchModuleProps) => {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<"camera" | "upload" | "text">("text");
   const [query, setQuery] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -48,9 +50,8 @@ const SearchModule = ({ onSearch, onImageAnalyze, loading }: SearchModuleProps) 
   const handleAnalyze = () => {
     if (pendingFile && onImageAnalyze) {
       onImageAnalyze(pendingFile);
-      // Don't clear preview so user can see what was analyzed
     } else if (pendingFile) {
-      toast.info("Please log in to analyze images.");
+      toast.info(t("loginToAnalyze"));
     }
   };
 
@@ -76,7 +77,6 @@ const SearchModule = ({ onSearch, onImageAnalyze, loading }: SearchModuleProps) 
       }, 100);
     } catch (err) {
       console.error("Camera error:", err);
-      // Fallback to file input with capture attribute
       cameraInputRef.current?.click();
     }
   };
@@ -105,9 +105,9 @@ const SearchModule = ({ onSearch, onImageAnalyze, loading }: SearchModuleProps) 
   };
 
   const tabs = [
-    { id: "camera" as const, label: "Camera", icon: Camera },
-    { id: "upload" as const, label: "Photo", icon: ImagePlus },
-    { id: "text" as const, label: "Search", icon: Search },
+    { id: "camera" as const, label: t("camera"), icon: Camera },
+    { id: "upload" as const, label: t("photo"), icon: ImagePlus },
+    { id: "text" as const, label: t("search"), icon: Search },
   ];
 
   return (
@@ -138,16 +138,12 @@ const SearchModule = ({ onSearch, onImageAnalyze, loading }: SearchModuleProps) 
               <>
                 <img src={previewUrl} alt="Captured" className="w-full max-w-sm rounded-2xl shadow-lg" />
                 <div className="flex gap-3">
-                  <button
-                    onClick={handleAnalyze}
-                    disabled={loading}
-                    className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold flex items-center gap-2"
-                  >
+                  <button onClick={handleAnalyze} disabled={loading} className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold flex items-center gap-2">
                     {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                    {loading ? "Analyzing..." : "Analyze Medicine"}
+                    {loading ? t("analyzing") : t("analyzeMedicine")}
                   </button>
                   <button onClick={clearPreview} className="capsule-btn px-6 py-3 text-sm font-semibold text-foreground">
-                    Retake
+                    {t("retake")}
                   </button>
                 </div>
               </>
@@ -156,10 +152,10 @@ const SearchModule = ({ onSearch, onImageAnalyze, loading }: SearchModuleProps) 
                 <video ref={videoRef} className="w-full max-w-sm rounded-2xl" autoPlay playsInline muted />
                 <div className="flex gap-3">
                   <button onClick={capturePhoto} className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold">
-                    Capture
+                    {t("capture")}
                   </button>
                   <button onClick={stopCamera} className="capsule-btn px-6 py-3 text-sm font-semibold text-foreground">
-                    Cancel
+                    {t("cancel")}
                   </button>
                 </div>
               </>
@@ -168,20 +164,11 @@ const SearchModule = ({ onSearch, onImageAnalyze, loading }: SearchModuleProps) 
                 <div className="w-20 h-20 rounded-full bg-accent flex items-center justify-center animate-float">
                   <ScanLine className="w-10 h-10 text-primary" />
                 </div>
-                <p className="text-muted-foreground text-center">
-                  Point your camera at medicine packaging or a prescription
-                </p>
+                <p className="text-muted-foreground text-center">{t("pointCamera")}</p>
                 <button onClick={openCamera} className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold">
-                  Open Camera
+                  {t("openCamera")}
                 </button>
-                <input
-                  ref={cameraInputRef}
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  className="hidden"
-                  onChange={handleFileSelect}
-                />
+                <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFileSelect} />
               </>
             )}
           </div>
@@ -193,16 +180,12 @@ const SearchModule = ({ onSearch, onImageAnalyze, loading }: SearchModuleProps) 
               <>
                 <img src={previewUrl} alt="Selected" className="w-full max-w-sm rounded-2xl shadow-lg" />
                 <div className="flex gap-3">
-                  <button
-                    onClick={handleAnalyze}
-                    disabled={loading}
-                    className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold flex items-center gap-2"
-                  >
+                  <button onClick={handleAnalyze} disabled={loading} className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold flex items-center gap-2">
                     {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                    {loading ? "Analyzing..." : "Analyze Medicine"}
+                    {loading ? t("analyzing") : t("analyzeMedicine")}
                   </button>
                   <button onClick={() => { clearPreview(); fileInputRef.current?.click(); }} className="capsule-btn px-6 py-3 text-sm font-semibold text-foreground">
-                    Choose Another
+                    {t("chooseAnother")}
                   </button>
                 </div>
               </>
@@ -211,24 +194,13 @@ const SearchModule = ({ onSearch, onImageAnalyze, loading }: SearchModuleProps) 
                 <div className="w-20 h-20 rounded-full bg-accent flex items-center justify-center animate-float">
                   <ImagePlus className="w-10 h-10 text-primary" />
                 </div>
-                <p className="text-muted-foreground text-center">
-                  Upload a photo of medicine or handwritten prescription
-                </p>
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold"
-                >
-                  Choose File
+                <p className="text-muted-foreground text-center">{t("uploadPhoto")}</p>
+                <button onClick={() => fileInputRef.current?.click()} className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold">
+                  {t("chooseFile")}
                 </button>
               </>
             )}
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handleFileSelect}
-            />
+            <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileSelect} />
           </div>
         )}
 
@@ -240,16 +212,12 @@ const SearchModule = ({ onSearch, onImageAnalyze, loading }: SearchModuleProps) 
                 value={query}
                 onChange={e => { setQuery(e.target.value); setShowSuggestions(true); }}
                 onKeyDown={e => e.key === "Enter" && handleSubmit()}
-                placeholder="Type a medicine name..."
+                placeholder={t("typeMedicineName")}
                 className="neu-input flex-1 text-foreground placeholder:text-muted-foreground"
               />
-              <button
-                onClick={handleSubmit}
-                disabled={loading}
-                className="capsule-btn-primary capsule-btn px-6 py-3 flex items-center gap-2 text-sm font-semibold"
-              >
+              <button onClick={handleSubmit} disabled={loading} className="capsule-btn-primary capsule-btn px-6 py-3 flex items-center gap-2 text-sm font-semibold">
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-                Search
+                {t("search")}
               </button>
             </div>
 

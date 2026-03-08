@@ -2,6 +2,7 @@ import { X, User, History, Star, Globe, Share2, MessageSquare, LogOut, LogIn, Sh
 import { useAuth } from "@/hooks/useAuth";
 import type { User as AuthUser } from "@supabase/supabase-js";
 import AdSlot from "@/components/AdSlot";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 interface MobileMenuProps {
   open: boolean;
@@ -13,22 +14,23 @@ interface MobileMenuProps {
 
 const MobileMenu = ({ open, onClose, onAction, user, isAdmin }: MobileMenuProps) => {
   const { signOut } = useAuth();
+  const { t } = useLanguage();
 
   if (!open) return null;
 
   const menuItems = [
     ...(user ? [
-      { icon: User, label: "View Profile", action: "profile" },
-      { icon: History, label: "Search History", action: "history" },
-      { icon: Star, label: "Saved / Favorites", action: "favorites" },
+      { icon: User, label: t("viewProfile"), action: "profile" },
+      { icon: History, label: t("searchHistory"), action: "history" },
+      { icon: Star, label: t("savedFavorites"), action: "favorites" },
     ] : [
-      { icon: LogIn, label: "Login / Sign Up", action: "login" },
+      { icon: LogIn, label: t("loginSignUp"), action: "login" },
     ]),
-    { icon: Globe, label: "Language Settings", action: "language" },
-    { icon: Share2, label: "Share Website", action: "share" },
-    { icon: MessageSquare, label: "Reviews & Feedback", action: "reviews" },
+    { icon: Globe, label: t("languageSettings"), action: "language" },
+    { icon: Share2, label: t("shareWebsite"), action: "share" },
+    { icon: MessageSquare, label: t("reviewsFeedback"), action: "reviews" },
     ...(isAdmin ? [
-      { icon: Shield, label: "Admin Panel", action: "admin" },
+      { icon: Shield, label: t("adminPanel"), action: "admin" },
     ] : []),
   ];
 
@@ -46,8 +48,8 @@ const MobileMenu = ({ open, onClose, onAction, user, isAdmin }: MobileMenuProps)
       <div className="absolute inset-0 bg-foreground/20 backdrop-blur-sm" onClick={onClose} />
       <div className="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-background shadow-2xl p-6 flex flex-col animate-fade-in">
         <div className="flex items-center justify-between mb-8 mt-2">
-          <h2 className="font-display text-lg font-bold text-foreground">Menu</h2>
-          <button onClick={onClose} className="capsule-btn p-2" aria-label="Close">
+          <h2 className="font-display text-lg font-bold text-foreground">{t("menu")}</h2>
+          <button onClick={onClose} className="capsule-btn p-2" aria-label={t("close")}>
             <X className="w-5 h-5 text-foreground" />
           </button>
         </div>
@@ -75,7 +77,7 @@ const MobileMenu = ({ open, onClose, onAction, user, isAdmin }: MobileMenuProps)
             <div className="capsule-btn p-2.5">
               <LogOut className="w-4 h-4 text-destructive" />
             </div>
-            <span className="text-sm font-medium">Sign Out</span>
+            <span className="text-sm font-medium">{t("signOut")}</span>
           </button>
         )}
 
