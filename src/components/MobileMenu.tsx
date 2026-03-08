@@ -1,6 +1,7 @@
 import { X, User, History, Star, Globe, Share2, MessageSquare, LogOut, LogIn, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import type { User as AuthUser } from "@supabase/supabase-js";
+import AdSlot from "@/components/AdSlot";
 
 interface MobileMenuProps {
   open: boolean;
