@@ -104,13 +104,17 @@ const Index = () => {
 
       <main className="container mx-auto px-4 pb-20">
         <HeroSection />
+        <AdSlot className="mb-6" />
         <SearchModule onSearch={handleSearch} onImageAnalyze={handleImageAnalyze} loading={loading} />
         {(loading || result) && (
-          <MedicineTable
-            medicineName={medicineName}
-            result={result || { dosage: "", timing: "", method: "", meal_relation: "", recovery_tips: "" }}
-            loading={loading}
-          />
+          <>
+            <AdSlot className="my-6" />
+            <MedicineTable
+              medicineName={medicineName}
+              result={result || { dosage: "", timing: "", method: "", meal_relation: "", recovery_tips: "" }}
+              loading={loading}
+            />
+          </>
         )}
       </main>
       <Footer />
