@@ -1,6 +1,7 @@
 import { Volume2, Star, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { MedicineResult } from "@/hooks/useMedicineSearch";
 
 interface MedicineTableProps {
@@ -18,7 +19,11 @@ const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) =>
     { label: "Recovery Tips", value: result.recovery_tips },
   ];
 
+  const isEmptyResult = !loading && rows.every(r => !r.value || r.value === "N/A");
+
   const handleSpeak = () => {
+    // Cancel any ongoing speech first
+    speechSynthesis.cancel();
     const text = rows.map(r => `${r.label}: ${r.value}`).join(". ");
     const utterance = new SpeechSynthesisUtterance(text);
     speechSynthesis.speak(utterance);
@@ -43,10 +48,35 @@ const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) =>
 
   if (loading) {
     return (
-      <section className="max-w-2xl mx-auto mb-12">
-        <div className="neu-card flex flex-col items-center gap-4 py-12">
-          <Loader2 className="w-10 h-10 text-primary animate-spin" />
-          <p className="text-muted-foreground">Analyzing {medicineName}...</p>
+      <section className="max-w-2xl mx-auto mb-12 animate-fade-in">
+        <div className="neu-card">
+          <div className="flex items-center gap-3 mb-6">
+            <Loader2 className="w-5 h-5 text-primary animate-spin" />
+            <span className="text-sm font-semibold text-primary">Searching Databases...</span>
+          </div>
+          <Skeleton className="h-6 w-48 mb-4" />
+          <Skeleton className="h-4 w-64 mb-6" />
+          <div className="space-y-3">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="flex items-start gap-4 p-4 rounded-2xl bg-background">
+                <Skeleton className="h-4 w-[140px]" />
+                <Skeleton className="h-4 flex-1" />
+              </div>
+            ))}
+          </div>
+          <Skeleton className="h-3 w-72 mx-auto mt-6" />
+        </div>
+      </section>
+    );
+  }
+
+  if (isEmptyResult) {
+    return (
+      <section className="max-w-2xl mx-auto mb-12 animate-fade-in">
+        <div className="neu-card flex flex-col items-center gap-4 py-10">
+          <p className="text-destructive font-semibold text-center">
+            Medicine not recognized. Please ensure the image is clear or check the spelling.
+          </p>
         </div>
       </section>
     );
@@ -57,7 +87,9 @@ const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) =>
       <div className="neu-card">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="font-display text-xl font-bold text-foreground">{medicineName}</h3>
+            <h3 className="font-display text-xl font-bold text-foreground">
+              AI Analysis for {medicineName}
+            </h3>
             {result.description && (
               <p className="text-sm text-muted-foreground mt-1">{result.description}</p>
             )}
@@ -76,7 +108,7 @@ const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) =>
           {rows.map((row, i) => (
             <div
               key={row.label}
-              className="flex items-start gap-4 p-4 rounded-2xl bg-background"
+              className="flex items-start gap-4 p-4 rounded-2xl bg-background animate-fade-in"
               style={{ animationDelay: `${i * 80}ms` }}
             >
               <span className="text-sm font-semibold text-primary whitespace-nowrap min-w-[140px]">
@@ -94,7 +126,7 @@ const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) =>
         )}
 
         <p className="text-xs text-muted-foreground mt-6 text-center">
-          ⚠️ This is AI-generated guidance. Always consult your doctor for medical advice.
+          Source: Real-time AI Aggregation from Verified Medical Databases. Always consult your doctor.
         </p>
       </div>
     </section>
