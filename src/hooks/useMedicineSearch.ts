@@ -96,10 +96,17 @@ export function useMedicineSearch() {
         return null;
       }
 
-      const resultData = data?.data as MedicineResult;
+      const resultData = data?.data;
+
+      // Check for medicine validation error
+      if (resultData?.error_message) {
+        toast.error(resultData.error_message);
+        return null;
+      }
+
       const detectedName = resultData.medicine_name || "Unknown Medicine";
       setMedicineName(detectedName);
-      setResult(resultData);
+      setResult(resultData as MedicineResult);
 
       // Save to history if user is logged in
       const { data: { user } } = await supabase.auth.getUser();

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X, Users, Search, Loader2 } from "lucide-react";
+import { X, Users, Search, Loader2, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -30,6 +30,7 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [verified, setVerified] = useState(false);
+  const [deleting, setDeleting] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) { setVerified(false); return; }
@@ -58,6 +59,25 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
       setUsers((data as any) || []);
     }
     setLoading(false);
+  };
+
+  const handleDeleteUser = async (targetUserId: string, userName: string) => {
+    if (!confirm(`Are you sure you want to delete user "${userName || "Unnamed"}"? This action cannot be undone.`)) return;
+    setDeleting(targetUserId);
+    try {
+      const { data, error } = await supabase.functions.invoke("admin-delete-user", {
+        body: { targetUserId },
+      });
+      if (error || data?.error) {
+        toast.error(data?.error || "Failed to delete user");
+      } else {
+        toast.success("User deleted successfully");
+        setUsers(prev => prev.filter(u => u.user_id !== targetUserId));
+      }
+    } catch {
+      toast.error("Failed to delete user");
+    }
+    setDeleting(null);
   };
 
   if (!open) return null;
@@ -108,7 +128,21 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
                   <div key={u.user_id} className="p-4 rounded-2xl bg-background space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-bold text-foreground">{u.full_name || "Unnamed"}</span>
-                      <span className="text-xs text-muted-foreground">{new Date(u.created_at).toLocaleDateString()}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground">{new Date(u.created_at).toLocaleDateString()}</span>
+                        <button
+                          onClick={() => handleDeleteUser(u.user_id, u.full_name || "")}
+                          disabled={deleting === u.user_id}
+                          className="capsule-btn p-1.5 text-destructive hover:bg-destructive/10 transition-colors"
+                          title="Delete user"
+                        >
+                          {deleting === u.user_id ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Trash2 className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      </div>
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
                       {u.phone && (
