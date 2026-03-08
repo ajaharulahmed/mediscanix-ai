@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { LogIn, UserPlus, X, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { supabase } from "@/integrations/supabase/client";
 
 interface AuthModalProps {
   open: boolean;
