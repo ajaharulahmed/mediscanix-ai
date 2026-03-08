@@ -17,6 +17,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { useMedicineSearch } from "@/hooks/useMedicineSearch";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -25,6 +26,7 @@ const Index = () => {
   const isAdmin = useAdmin(user?.id);
   const { needsOnboarding, markComplete } = useOnboarding(user?.id);
   const { result, medicineName, loading, search, analyzeImage } = useMedicineSearch();
+  const { language, t } = useLanguage();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
@@ -33,11 +35,10 @@ const Index = () => {
   const [profileOpen, setProfileOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
-  const [language, setLanguage] = useState("en");
 
   const handleSearch = async (name: string) => {
     if (!user) {
-      toast.error("Please log in to search for medicines.");
+      toast.error(t("loginToSearch"));
       setAuthOpen(true);
       return;
     }
@@ -51,7 +52,7 @@ const Index = () => {
 
   const handleImageAnalyze = async (file: File) => {
     if (!user) {
-      toast.error("Please log in to analyze images.");
+      toast.error(t("loginToAnalyze"));
       setAuthOpen(true);
       return;
     }
@@ -96,7 +97,7 @@ const Index = () => {
       <ProfileCard open={profileOpen} onClose={() => setProfileOpen(false)} />
       <HistoryPanel open={historyOpen} onClose={() => setHistoryOpen(false)} onRegenerate={handleSearch} />
       <FavoritesPanel open={favoritesOpen} onClose={() => setFavoritesOpen(false)} onSelect={handleSearch} />
-      <LanguageSelector open={langOpen} onClose={() => setLangOpen(false)} currentLanguage={language} onSelect={setLanguage} />
+      <LanguageSelector open={langOpen} onClose={() => setLangOpen(false)} />
       <AdminPanel open={adminOpen} onClose={() => setAdminOpen(false)} />
 
       {user && needsOnboarding && (

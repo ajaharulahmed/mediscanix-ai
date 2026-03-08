@@ -2,6 +2,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { UserPlus } from "lucide-react";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 interface OnboardingFormProps {
   userId: string;
@@ -11,6 +12,7 @@ interface OnboardingFormProps {
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
 const OnboardingForm = ({ userId, onComplete }: OnboardingFormProps) => {
+  const { t } = useLanguage();
   const [form, setForm] = useState({
     full_name: "",
     date_of_birth: "",
@@ -41,10 +43,10 @@ const OnboardingForm = ({ userId, onComplete }: OnboardingFormProps) => {
       .eq("user_id", userId);
 
     if (error) {
-      toast.error("Failed to save profile");
+      toast.error(t("failedSaveProfile"));
       if (import.meta.env.DEV) console.error(error);
     } else {
-      toast.success("Profile complete! Welcome to MediScanix AI");
+      toast.success(t("profileComplete"));
       onComplete();
     }
     setLoading(false);
@@ -60,80 +62,28 @@ const OnboardingForm = ({ userId, onComplete }: OnboardingFormProps) => {
           <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center mx-auto mb-3">
             <UserPlus className="w-8 h-8 text-primary-foreground" />
           </div>
-          <h2 className="font-display text-2xl font-bold text-foreground">Complete Your Profile</h2>
-          <p className="text-sm text-muted-foreground mt-1">Help us personalize your health guidance</p>
+          <h2 className="font-display text-2xl font-bold text-foreground">{t("completeProfile")}</h2>
+          <p className="text-sm text-muted-foreground mt-1">{t("personalizeDesc")}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <input
-            type="text"
-            placeholder="Full Name *"
-            required
-            value={form.full_name}
-            onChange={e => update("full_name", e.target.value)}
-            className="neu-input w-full text-foreground placeholder:text-muted-foreground"
-          />
-
+          <input type="text" placeholder={`${t("fullName")} *`} required value={form.full_name} onChange={e => update("full_name", e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" />
           <div>
-            <label className="text-xs text-muted-foreground mb-1 block">Date of Birth</label>
-            <input
-              type="date"
-              value={form.date_of_birth}
-              onChange={e => update("date_of_birth", e.target.value)}
-              className="neu-input w-full text-foreground"
-            />
+            <label className="text-xs text-muted-foreground mb-1 block">{t("dateOfBirth")}</label>
+            <input type="date" value={form.date_of_birth} onChange={e => update("date_of_birth", e.target.value)} className="neu-input w-full text-foreground" />
           </div>
-
-          <select
-            value={form.blood_group}
-            onChange={e => update("blood_group", e.target.value)}
-            className="neu-input w-full text-foreground bg-transparent"
-          >
-            <option value="">Select Blood Group</option>
+          <select value={form.blood_group} onChange={e => update("blood_group", e.target.value)} className="neu-input w-full text-foreground bg-transparent">
+            <option value="">{t("selectBloodGroup")}</option>
             {BLOOD_GROUPS.map(bg => <option key={bg} value={bg}>{bg}</option>)}
           </select>
-
           <div className="grid grid-cols-2 gap-3">
-            <input
-              type="number"
-              placeholder="Weight (kg)"
-              value={form.weight}
-              onChange={e => update("weight", e.target.value)}
-              className="neu-input w-full text-foreground placeholder:text-muted-foreground"
-              min="1" max="500" step="0.1"
-            />
-            <input
-              type="number"
-              placeholder="Height (cm)"
-              value={form.height}
-              onChange={e => update("height", e.target.value)}
-              className="neu-input w-full text-foreground placeholder:text-muted-foreground"
-              min="30" max="300" step="0.1"
-            />
+            <input type="number" placeholder={`${t("weight")} (kg)`} value={form.weight} onChange={e => update("weight", e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" min="1" max="500" step="0.1" />
+            <input type="number" placeholder={`${t("height")} (cm)`} value={form.height} onChange={e => update("height", e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" min="30" max="300" step="0.1" />
           </div>
-
-          <input
-            type="tel"
-            placeholder="Phone Number"
-            value={form.phone}
-            onChange={e => update("phone", e.target.value)}
-            className="neu-input w-full text-foreground placeholder:text-muted-foreground"
-          />
-
-          <input
-            type="text"
-            placeholder="Location / Country"
-            value={form.country}
-            onChange={e => update("country", e.target.value)}
-            className="neu-input w-full text-foreground placeholder:text-muted-foreground"
-          />
-
-          <button
-            type="submit"
-            disabled={loading || !form.full_name}
-            className="capsule-btn-primary capsule-btn w-full py-3 text-sm font-semibold mt-2"
-          >
-            {loading ? "Saving..." : "Save & Continue"}
+          <input type="tel" placeholder={t("phoneNumber")} value={form.phone} onChange={e => update("phone", e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" />
+          <input type="text" placeholder={t("locationCountry")} value={form.country} onChange={e => update("country", e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" />
+          <button type="submit" disabled={loading || !form.full_name} className="capsule-btn-primary capsule-btn w-full py-3 text-sm font-semibold mt-2">
+            {loading ? t("saving") : t("saveAndContinue")}
           </button>
         </form>
       </div>

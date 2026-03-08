@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { MedicineResult } from "@/hooks/useMedicineSearch";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 interface MedicineTableProps {
   medicineName: string;
@@ -11,29 +12,30 @@ interface MedicineTableProps {
 }
 
 const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) => {
+  const { t } = useLanguage();
+
   const rows = [
-    { label: "Dosage (मात्रा)", value: result.dosage },
-    { label: "Timing (समय)", value: result.timing },
-    { label: "Method (तरीका)", value: result.method },
-    { label: "Meal Relation", value: result.meal_relation },
-    { label: "Recovery Tips", value: result.recovery_tips },
+    { label: t("dosage"), value: result.dosage },
+    { label: t("timing"), value: result.timing },
+    { label: t("method"), value: result.method },
+    { label: t("mealRelation"), value: result.meal_relation },
+    { label: t("recoveryTips"), value: result.recovery_tips },
   ];
 
   const isEmptyResult = !loading && rows.every(r => !r.value || r.value === "N/A");
 
   const handleSpeak = () => {
-    // Cancel any ongoing speech first
     speechSynthesis.cancel();
     const text = rows.map(r => `${r.label}: ${r.value}`).join(". ");
     const utterance = new SpeechSynthesisUtterance(text);
     speechSynthesis.speak(utterance);
-    toast.success("Reading aloud...");
+    toast.success(t("readingAloud"));
   };
 
   const handleFavorite = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-      toast.error("Please sign in to save favorites");
+      toast.error(t("signInToSave"));
       return;
     }
     const { error } = await supabase.from("favorites").upsert({
@@ -42,8 +44,8 @@ const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) =>
       ai_result: result as any,
     }, { onConflict: "user_id,medicine_name" });
 
-    if (error) toast.error("Failed to save");
-    else toast.success("Saved to favorites!");
+    if (error) toast.error(t("failedToSave"));
+    else toast.success(t("savedToFavorites"));
   };
 
   if (loading) {
@@ -52,7 +54,7 @@ const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) =>
         <div className="neu-card">
           <div className="flex items-center gap-3 mb-6">
             <Loader2 className="w-5 h-5 text-primary animate-spin" />
-            <span className="text-sm font-semibold text-primary">Searching Databases...</span>
+            <span className="text-sm font-semibold text-primary">{t("searchingDatabases")}</span>
           </div>
           <Skeleton className="h-6 w-48 mb-4" />
           <Skeleton className="h-4 w-64 mb-6" />
@@ -74,9 +76,7 @@ const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) =>
     return (
       <section className="max-w-2xl mx-auto mb-12 animate-fade-in">
         <div className="neu-card flex flex-col items-center gap-4 py-10">
-          <p className="text-destructive font-semibold text-center">
-            Medicine not recognized. Please ensure the image is clear or check the spelling.
-          </p>
+          <p className="text-destructive font-semibold text-center">{t("notRecognized")}</p>
         </div>
       </section>
     );
@@ -88,17 +88,17 @@ const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) =>
         <div className="flex items-center justify-between mb-6">
           <div>
             <h3 className="font-display text-xl font-bold text-foreground">
-              AI Analysis for {medicineName}
+              {t("aiAnalysisFor")} {medicineName}
             </h3>
             {result.description && (
               <p className="text-sm text-muted-foreground mt-1">{result.description}</p>
             )}
           </div>
           <div className="flex gap-2">
-            <button onClick={handleFavorite} className="capsule-btn p-3 group" aria-label="Save">
+            <button onClick={handleFavorite} className="capsule-btn p-3 group" aria-label={t("save")}>
               <Star className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
             </button>
-            <button onClick={handleSpeak} className="capsule-btn p-3 group" aria-label="Read aloud">
+            <button onClick={handleSpeak} className="capsule-btn p-3 group" aria-label={t("readAloud")}>
               <Volume2 className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
             </button>
           </div>
@@ -106,14 +106,8 @@ const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) =>
 
         <div className="space-y-3">
           {rows.map((row, i) => (
-            <div
-              key={row.label}
-              className="flex items-start gap-4 p-4 rounded-2xl bg-background animate-fade-in"
-              style={{ animationDelay: `${i * 80}ms` }}
-            >
-              <span className="text-sm font-semibold text-primary whitespace-nowrap min-w-[140px]">
-                {row.label}
-              </span>
+            <div key={row.label} className="flex items-start gap-4 p-4 rounded-2xl bg-background animate-fade-in" style={{ animationDelay: `${i * 80}ms` }}>
+              <span className="text-sm font-semibold text-primary whitespace-nowrap min-w-[140px]">{row.label}</span>
               <span className="text-sm text-foreground">{row.value}</span>
             </div>
           ))}
@@ -125,9 +119,7 @@ const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) =>
           </div>
         )}
 
-        <p className="text-xs text-muted-foreground mt-6 text-center">
-          Source: Real-time AI Aggregation from Verified Medical Databases. Always consult your doctor.
-        </p>
+        <p className="text-xs text-muted-foreground mt-6 text-center">{t("sourceFooter")}</p>
       </div>
     </section>
   );
