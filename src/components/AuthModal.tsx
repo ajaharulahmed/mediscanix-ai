@@ -21,6 +21,23 @@ const AuthModal = ({ open, onClose }: AuthModalProps) => {
 
   if (!open) return null;
 
+  const [forgotMode, setForgotMode] = useState(false);
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) {
+      toast.error("Failed to send reset email. Please try again.");
+    } else {
+      toast.success("Password reset link sent! Check your email.");
+      setForgotMode(false);
+    }
+    setLoading(false);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
