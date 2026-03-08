@@ -36,8 +36,15 @@ export function useMedicineSearch() {
         return null;
       }
 
-      const resultData = data?.data as MedicineResult;
-      setResult(resultData);
+      const resultData = data?.data;
+      
+      // Check for medicine validation error
+      if (resultData?.error_message) {
+        toast.error(resultData.error_message);
+        return null;
+      }
+
+      setResult(resultData as MedicineResult);
 
       // Save to history if user is logged in
       const { data: { user } } = await supabase.auth.getUser();
