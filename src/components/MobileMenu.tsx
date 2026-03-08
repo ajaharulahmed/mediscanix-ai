@@ -1,6 +1,7 @@
 import { X, User, History, Star, Globe, Share2, MessageSquare, LogOut, LogIn, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import type { User as AuthUser } from "@supabase/supabase-js";
+import AdSlot from "@/components/AdSlot";
 
 interface MobileMenuProps {
   open: boolean;
@@ -79,6 +80,7 @@ const MobileMenu = ({ open, onClose, onAction, user, isAdmin }: MobileMenuProps)
         )}
 
         <div className="pt-4 border-t border-border mt-4">
+          <AdSlot className="mb-3" />
           <p className="text-xs text-muted-foreground text-center">MediScanix AI v0.2</p>
         </div>
       </div>

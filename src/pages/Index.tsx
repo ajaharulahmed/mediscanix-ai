@@ -12,6 +12,7 @@ import ProfileCard from "@/components/ProfileCard";
 import LanguageSelector from "@/components/LanguageSelector";
 import OnboardingForm from "@/components/OnboardingForm";
 import AdminPanel from "@/components/AdminPanel";
+import AdSlot from "@/components/AdSlot";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { useOnboarding } from "@/hooks/useOnboarding";
@@ -104,13 +105,17 @@ const Index = () => {
 
       <main className="container mx-auto px-4 pb-20">
         <HeroSection />
+        <AdSlot className="mb-6" />
         <SearchModule onSearch={handleSearch} onImageAnalyze={handleImageAnalyze} loading={loading} />
         {(loading || result) && (
-          <MedicineTable
-            medicineName={medicineName}
-            result={result || { dosage: "", timing: "", method: "", meal_relation: "", recovery_tips: "" }}
-            loading={loading}
-          />
+          <>
+            <AdSlot className="my-6" />
+            <MedicineTable
+              medicineName={medicineName}
+              result={result || { dosage: "", timing: "", method: "", meal_relation: "", recovery_tips: "" }}
+              loading={loading}
+            />
+          </>
         )}
       </main>
       <Footer />

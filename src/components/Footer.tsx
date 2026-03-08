@@ -1,9 +1,15 @@
+import AdSlot from "@/components/AdSlot";
+
 const Footer = () => {
   return (
     <footer className="border-t border-border py-8 mt-12">
       <div className="container mx-auto px-4">
-        <p className="text-center text-xs text-muted-foreground mb-4 font-semibold">
+        <AdSlot className="mb-6" />
+        <p className="text-center text-xs text-muted-foreground mb-2 font-semibold">
           Version 0.2
+        </p>
+        <p className="text-center text-xs text-muted-foreground italic mb-4">
+          AI-generated guidance. Consult a doctor before use.
         </p>
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">
