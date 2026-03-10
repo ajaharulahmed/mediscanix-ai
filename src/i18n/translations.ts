@@ -1407,7 +1407,7 @@ const ar: LangDict = {
   noUsersRegistered: "لا يوجد مستخدمون مسجلون", accessDenied: "تم رفض الوصول.",
 };
 
-const ur: Record<TranslationKey, string> = {
+const ur: LangDict = {
   login: "لاگ ان", toggleTheme: "تھیم تبدیل کریں", openMenu: "مینو کھولیں",
   badge: "AI سے چلنے والا دوا سکینر", heroTitle: "MediScanix AI: محفوظ دوا استعمال کے لیے آپ کا", heroTitleHighlight: "سمارٹ گائیڈ",
   heroDesc: "اپنے کیمرے سے کوئی بھی دوا سکین کریں — فوری AI خوراک رہنمائی حاصل کریں.",
