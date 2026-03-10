@@ -911,7 +911,7 @@ const bho: LangDict = {
   noUsersRegistered: "कवनो यूजर पंजीकृत नइखे", accessDenied: "पहुँच अस्वीकृत.",
 };
 
-const pa: Record<TranslationKey, string> = {
+const pa: LangDict = {
   login: "ਲੌਗਇਨ", toggleTheme: "ਥੀਮ ਬਦਲੋ", openMenu: "ਮੀਨੂ ਖੋਲੋ",
   badge: "AI-ਸੰਚਾਲਿਤ ਦਵਾਈ ਸਕੈਨਰ", heroTitle: "MediScanix AI: ਸੁਰੱਖਿਅਤ ਦਵਾਈ ਵਰਤੋਂ ਲਈ ਤੁਹਾਡਾ", heroTitleHighlight: "ਸਮਾਰਟ ਗਾਈਡ",
   heroDesc: "ਆਪਣੇ ਕੈਮਰੇ ਨਾਲ ਕੋਈ ਵੀ ਦਵਾਈ ਸਕੈਨ ਕਰੋ — ਤੁਰੰਤ AI ਖੁਰਾਕ ਮਾਰਗਦਰਸ਼ਨ ਪ੍ਰਾਪਤ ਕਰੋ.",
