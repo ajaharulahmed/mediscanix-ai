@@ -126,7 +126,7 @@ const en = {
   language: "Language",
 
   // Footer
-  version: "Version 0.2",
+  version: "Version 0.3",
   aiDisclaimer: "AI-generated guidance. Consult a doctor before use.",
   allRightsReserved: "All Rights Reserved",
   privacyPolicy: "Privacy Policy",
