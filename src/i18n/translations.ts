@@ -758,7 +758,7 @@ const ta: LangDict = {
   accessDenied: "அணுகல் மறுக்கப்பட்டது.",
 };
 
-const kn: Record<TranslationKey, string> = {
+const kn: LangDict = {
   login: "ಲಾಗಿನ್", toggleTheme: "ಥೀಮ್ ಬದಲಾಯಿಸಿ", openMenu: "ಮೆನು ತೆರೆಯಿರಿ",
   badge: "AI-ಚಾಲಿತ ಔಷಧ ಸ್ಕ್ಯಾನರ್", heroTitle: "MediScanix AI: ಸುರಕ್ಷಿತ ಔಷಧ ಬಳಕೆಗಾಗಿ ನಿಮ್ಮ", heroTitleHighlight: "ಸ್ಮಾರ್ಟ್ ಗೈಡ್",
   heroDesc: "ನಿಮ್ಮ ಕ್ಯಾಮೆರಾದಿಂದ ಯಾವುದೇ ಔಷಧವನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ — ತ್ವರಿತ AI ಡೋಸೇಜ್ ಮಾರ್ಗದರ್ಶನ ಪಡೆಯಿರಿ.",
