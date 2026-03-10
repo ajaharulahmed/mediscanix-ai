@@ -1,5 +1,6 @@
 // Translation keys for all supported languages
 export type TranslationKey = keyof typeof en;
+type LangDict = Partial<Record<TranslationKey, string>>;
 
 const en = {
   // Header
@@ -126,7 +127,7 @@ const en = {
   language: "Language",
 
   // Footer
-  version: "Version 0.2",
+  version: "Version 0.3",
   aiDisclaimer: "AI-generated guidance. Consult a doctor before use.",
   allRightsReserved: "All Rights Reserved",
   privacyPolicy: "Privacy Policy",
@@ -141,9 +142,36 @@ const en = {
   noActivityLogs: "No activity logs yet",
   noUsersRegistered: "No users registered",
   accessDenied: "Access denied.",
+
+  // Categories
+  catMedicines: "Medicines",
+  catFruits: "Fruits",
+  catVegetables: "Vegetables",
+
+  // Fruit table
+  bestTimeToEat: "Best Time to Eat",
+  benefits: "Benefits",
+  nutrients: "Nutrients",
+  usageTips: "Usage Tips",
+  analyzingNutrition: "Analyzing Nutrition...",
+  fruitNotRecognized: "Fruit not recognized. Please check the spelling.",
+  nutritionBreakdown: "Nutritional Breakdown & Benefits",
+  nutritionSourceFooter: "Source: AI Nutrition Analysis. Always consult a nutritionist for personalized advice.",
+
+  // Vegetable table
+  consumptionMethod: "Consumption Method",
+  keyBenefits: "Key Benefits",
+  proTip: "Pro Tip",
+  analyzingVegetable: "Analyzing Vegetable...",
+  vegNotRecognized: "Vegetable not recognized. Please check the spelling.",
+  vegetableHealthGuide: "Vegetable Health Guide",
+
+  // Category search
+  wrongCategory: "Please select the correct category to analyze this item.",
+  typeItemName: "Type a name to search...",
 };
 
-const hi: Record<TranslationKey, string> = {
+const hi: LangDict = {
   login: "लॉगिन",
   toggleTheme: "थीम बदलें",
   openMenu: "मेनू खोलें",
@@ -245,7 +273,7 @@ const hi: Record<TranslationKey, string> = {
   profileComplete: "प्रोफ़ाइल पूर्ण! MediScanix AI में आपका स्वागत है",
   failedSaveProfile: "प्रोफ़ाइल सहेजने में विफल",
   language: "भाषा",
-  version: "संस्करण 0.2",
+  version: "संस्करण 0.3",
   aiDisclaimer: "AI-जनित मार्गदर्शन। उपयोग से पहले डॉक्टर से परामर्श करें।",
   allRightsReserved: "सर्वाधिकार सुरक्षित",
   privacyPolicy: "गोपनीयता नीति",
@@ -260,7 +288,7 @@ const hi: Record<TranslationKey, string> = {
   accessDenied: "पहुँच अस्वीकृत।",
 };
 
-const bn: Record<TranslationKey, string> = {
+const bn: LangDict = {
   login: "লগইন",
   toggleTheme: "থিম পরিবর্তন",
   openMenu: "মেনু খুলুন",
@@ -362,7 +390,7 @@ const bn: Record<TranslationKey, string> = {
   profileComplete: "প্রোফাইল সম্পূর্ণ! MediScanix AI-তে আপনাকে স্বাগতম",
   failedSaveProfile: "প্রোফাইল সংরক্ষণ ব্যর্থ",
   language: "ভাষা",
-  version: "সংস্করণ 0.2",
+  version: "সংস্করণ 0.3",
   aiDisclaimer: "AI-উৎপন্ন গাইডেন্স। ব্যবহারের আগে ডাক্তারের পরামর্শ নিন।",
   allRightsReserved: "সর্বস্বত্ব সংরক্ষিত",
   privacyPolicy: "গোপনীয়তা নীতি",
@@ -377,7 +405,7 @@ const bn: Record<TranslationKey, string> = {
   accessDenied: "প্রবেশ অস্বীকৃত।",
 };
 
-const as: Record<TranslationKey, string> = {
+const as: LangDict = {
   login: "লগইন",
   toggleTheme: "থীম সলনি কৰক",
   openMenu: "মেনু খোলক",
@@ -479,7 +507,7 @@ const as: Record<TranslationKey, string> = {
   profileComplete: "প্ৰ'ফাইল সম্পূৰ্ণ! MediScanix AI-ত আপোনাক আদৰণি",
   failedSaveProfile: "প্ৰ'ফাইল সংৰক্ষণ বিফল",
   language: "ভাষা",
-  version: "সংস্কৰণ 0.2",
+  version: "সংস্কৰণ 0.3",
   aiDisclaimer: "AI-উৎপন্ন গাইডেন্স। ব্যৱহাৰৰ আগতে ডাক্তৰৰ সৈতে পৰামৰ্শ কৰক।",
   allRightsReserved: "সকলো অধিকাৰ সংৰক্ষিত",
   privacyPolicy: "গোপনীয়তা নীতি",
@@ -496,7 +524,7 @@ const as: Record<TranslationKey, string> = {
 
 // ---- Tier 2: Indian regional languages ----
 
-const ml: Record<TranslationKey, string> = {
+const ml: LangDict = {
   login: "ലോഗിൻ",
   toggleTheme: "തീം മാറ്റുക",
   openMenu: "മെനു തുറക്കുക",
@@ -613,7 +641,7 @@ const ml: Record<TranslationKey, string> = {
   accessDenied: "പ്രവേശനം നിഷേധിച്ചു.",
 };
 
-const ta: Record<TranslationKey, string> = {
+const ta: LangDict = {
   login: "உள்நுழைவு",
   toggleTheme: "தீம் மாற்று",
   openMenu: "மெனு திற",
@@ -730,7 +758,7 @@ const ta: Record<TranslationKey, string> = {
   accessDenied: "அணுகல் மறுக்கப்பட்டது.",
 };
 
-const kn: Record<TranslationKey, string> = {
+const kn: LangDict = {
   login: "ಲಾಗಿನ್", toggleTheme: "ಥೀಮ್ ಬದಲಾಯಿಸಿ", openMenu: "ಮೆನು ತೆರೆಯಿರಿ",
   badge: "AI-ಚಾಲಿತ ಔಷಧ ಸ್ಕ್ಯಾನರ್", heroTitle: "MediScanix AI: ಸುರಕ್ಷಿತ ಔಷಧ ಬಳಕೆಗಾಗಿ ನಿಮ್ಮ", heroTitleHighlight: "ಸ್ಮಾರ್ಟ್ ಗೈಡ್",
   heroDesc: "ನಿಮ್ಮ ಕ್ಯಾಮೆರಾದಿಂದ ಯಾವುದೇ ಔಷಧವನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ — ತ್ವರಿತ AI ಡೋಸೇಜ್ ಮಾರ್ಗದರ್ಶನ ಪಡೆಯಿರಿ.",
@@ -784,7 +812,7 @@ const kn: Record<TranslationKey, string> = {
   accessDenied: "ಪ್ರವೇಶ ನಿರಾಕರಿಸಲಾಗಿದೆ.",
 };
 
-const gu: Record<TranslationKey, string> = {
+const gu: LangDict = {
   login: "લોગિન", toggleTheme: "થીમ બદલો", openMenu: "મેનૂ ખોલો",
   badge: "AI-સંચાલિત દવા સ્કેનર", heroTitle: "MediScanix AI: સુરક્ષિત દવા ઉપયોગ માટે તમારું", heroTitleHighlight: "સ્માર્ટ ગાઈડ",
   heroDesc: "તમારા કેમેરાથી કોઈપણ દવા સ્કેન કરો — ત્વરિત AI ડોઝ માર્ગદર્શન મેળવો.",
@@ -833,7 +861,7 @@ const gu: Record<TranslationKey, string> = {
   noUsersRegistered: "કોઈ વપરાશકર્તા નોંધાયેલ નથી", accessDenied: "ઍક્સેસ નકારવામાં આવ્યું.",
 };
 
-const bho: Record<TranslationKey, string> = {
+const bho: LangDict = {
   login: "लॉगिन", toggleTheme: "थीम बदलीं", openMenu: "मेनू खोलीं",
   badge: "AI-संचालित दवाई स्कैनर", heroTitle: "MediScanix AI: सुरक्षित दवाई इस्तेमाल खातिर रउवा के", heroTitleHighlight: "स्मार्ट गाइड",
   heroDesc: "अपना कैमरा से कवनो दवाई स्कैन करीं — तुरंत AI डोज़ मार्गदर्शन पाईं.",
@@ -883,7 +911,7 @@ const bho: Record<TranslationKey, string> = {
   noUsersRegistered: "कवनो यूजर पंजीकृत नइखे", accessDenied: "पहुँच अस्वीकृत.",
 };
 
-const pa: Record<TranslationKey, string> = {
+const pa: LangDict = {
   login: "ਲੌਗਇਨ", toggleTheme: "ਥੀਮ ਬਦਲੋ", openMenu: "ਮੀਨੂ ਖੋਲੋ",
   badge: "AI-ਸੰਚਾਲਿਤ ਦਵਾਈ ਸਕੈਨਰ", heroTitle: "MediScanix AI: ਸੁਰੱਖਿਅਤ ਦਵਾਈ ਵਰਤੋਂ ਲਈ ਤੁਹਾਡਾ", heroTitleHighlight: "ਸਮਾਰਟ ਗਾਈਡ",
   heroDesc: "ਆਪਣੇ ਕੈਮਰੇ ਨਾਲ ਕੋਈ ਵੀ ਦਵਾਈ ਸਕੈਨ ਕਰੋ — ਤੁਰੰਤ AI ਖੁਰਾਕ ਮਾਰਗਦਰਸ਼ਨ ਪ੍ਰਾਪਤ ਕਰੋ.",
@@ -933,7 +961,7 @@ const pa: Record<TranslationKey, string> = {
   noUsersRegistered: "ਕੋਈ ਉਪਭੋਗਤਾ ਰਜਿਸਟਰ ਨਹੀਂ", accessDenied: "ਪਹੁੰਚ ਅਸਵੀਕਾਰ.",
 };
 
-const mr: Record<TranslationKey, string> = {
+const mr: LangDict = {
   login: "लॉगिन", toggleTheme: "थीम बदला", openMenu: "मेनू उघडा",
   badge: "AI-चालित औषध स्कॅनर", heroTitle: "MediScanix AI: सुरक्षित औषध वापरासाठी तुमचा", heroTitleHighlight: "स्मार्ट गाईड",
   heroDesc: "तुमच्या कॅमेऱ्याने कोणतेही औषध स्कॅन करा — त्वरित AI डोस मार्गदर्शन मिळवा.",
@@ -983,7 +1011,7 @@ const mr: Record<TranslationKey, string> = {
   noUsersRegistered: "वापरकर्ते नोंदणीकृत नाहीत", accessDenied: "प्रवेश नाकारला.",
 };
 
-const te: Record<TranslationKey, string> = {
+const te: LangDict = {
   login: "లాగిన్", toggleTheme: "థీమ్ మార్చు", openMenu: "మెనూ తెరవు",
   badge: "AI-ఆధారిత మందు స్కానర్", heroTitle: "MediScanix AI: సురక్షిత మందు వాడకం కోసం మీ", heroTitleHighlight: "స్మార్ట్ గైడ్",
   heroDesc: "మీ కెమెరాతో ఏదైనా మందు స్కాన్ చేయండి — తక్షణ AI డోసేజ్ మార్గదర్శకత్వం పొందండి.",
@@ -1033,7 +1061,7 @@ const te: Record<TranslationKey, string> = {
   noUsersRegistered: "వినియోగదారులు నమోదు కాలేదు", accessDenied: "ప్రవేశం నిరాకరించబడింది.",
 };
 
-const or: Record<TranslationKey, string> = {
+const or: LangDict = {
   login: "ଲଗଇନ", toggleTheme: "ଥିମ ବଦଳାନ୍ତୁ", openMenu: "ମେନୁ ଖୋଲନ୍ତୁ",
   badge: "AI-ଚାଳିତ ଔଷଧ ସ୍କାନର", heroTitle: "MediScanix AI: ସୁରକ୍ଷିତ ଔଷଧ ବ୍ୟବହାର ପାଇଁ ଆପଣଙ୍କ", heroTitleHighlight: "ସ୍ମାର୍ଟ ଗାଇଡ",
   heroDesc: "ଆପଣଙ୍କ କ୍ୟାମେରାରେ ଯେକୌଣସି ଔଷଧ ସ୍କାନ କରନ୍ତୁ — ତୁରନ୍ତ AI ଡୋଜ ମାର୍ଗଦର୍ଶନ ପାଆନ୍ତୁ.",
@@ -1085,7 +1113,7 @@ const or: Record<TranslationKey, string> = {
 
 // ---- Tier 3: International languages ----
 
-const fil: Record<TranslationKey, string> = {
+const fil: LangDict = {
   login: "Mag-login", toggleTheme: "Palitan ang tema", openMenu: "Buksan ang menu",
   badge: "AI-Powered na Scanner ng Gamot", heroTitle: "MediScanix AI: Ang Iyong Smart Guide sa", heroTitleHighlight: "Ligtas na Paggamit ng Gamot",
   heroDesc: "I-scan ang anumang gamot gamit ang iyong camera — makakuha ng instant na AI dosage guidance.",
@@ -1134,7 +1162,7 @@ const fil: Record<TranslationKey, string> = {
   noUsersRegistered: "Walang nakarehistrong user", accessDenied: "Tinanggihan ang access.",
 };
 
-const ru: Record<TranslationKey, string> = {
+const ru: LangDict = {
   login: "Войти", toggleTheme: "Сменить тему", openMenu: "Открыть меню",
   badge: "AI-сканер лекарств", heroTitle: "MediScanix AI: Ваш умный гид по", heroTitleHighlight: "безопасному приёму лекарств",
   heroDesc: "Сканируйте любое лекарство камерой — получите мгновенное AI-руководство по дозировке.",
@@ -1183,7 +1211,7 @@ const ru: Record<TranslationKey, string> = {
   noUsersRegistered: "Пользователи не зарегистрированы", accessDenied: "Доступ запрещён.",
 };
 
-const ko: Record<TranslationKey, string> = {
+const ko: LangDict = {
   login: "로그인", toggleTheme: "테마 전환", openMenu: "메뉴 열기",
   badge: "AI 기반 의약품 스캐너", heroTitle: "MediScanix AI: 안전한 의약품 사용을 위한", heroTitleHighlight: "스마트 가이드",
   heroDesc: "카메라로 의약품을 스캔하세요 — 즉각적인 AI 복용량 안내를 받으세요.",
@@ -1232,7 +1260,7 @@ const ko: Record<TranslationKey, string> = {
   noUsersRegistered: "등록된 사용자 없음", accessDenied: "접근이 거부되었습니다.",
 };
 
-const es: Record<TranslationKey, string> = {
+const es: LangDict = {
   login: "Iniciar sesión", toggleTheme: "Cambiar tema", openMenu: "Abrir menú",
   badge: "Escáner de Medicamentos con IA", heroTitle: "MediScanix AI: Tu Guía Inteligente para", heroTitleHighlight: "Uso Seguro de Medicamentos",
   heroDesc: "Escanea cualquier medicamento con tu cámara — obtén guía instantánea de dosificación con IA.",
@@ -1281,7 +1309,7 @@ const es: Record<TranslationKey, string> = {
   noUsersRegistered: "No hay usuarios registrados", accessDenied: "Acceso denegado.",
 };
 
-const fr: Record<TranslationKey, string> = {
+const fr: LangDict = {
   login: "Connexion", toggleTheme: "Changer le thème", openMenu: "Ouvrir le menu",
   badge: "Scanner de Médicaments IA", heroTitle: "MediScanix AI : Votre Guide Intelligent pour", heroTitleHighlight: "l'Utilisation Sûre des Médicaments",
   heroDesc: "Scannez n'importe quel médicament avec votre caméra — obtenez un guide de dosage IA instantané.",
@@ -1330,7 +1358,7 @@ const fr: Record<TranslationKey, string> = {
   noUsersRegistered: "Aucun utilisateur enregistré", accessDenied: "Accès refusé.",
 };
 
-const ar: Record<TranslationKey, string> = {
+const ar: LangDict = {
   login: "تسجيل الدخول", toggleTheme: "تغيير السمة", openMenu: "فتح القائمة",
   badge: "ماسح أدوية بالذكاء الاصطناعي", heroTitle: "MediScanix AI: دليلك الذكي لـ", heroTitleHighlight: "الاستخدام الآمن للأدوية",
   heroDesc: "امسح أي دواء بكاميرتك — احصل على إرشادات جرعات فورية بالذكاء الاصطناعي.",
@@ -1379,7 +1407,7 @@ const ar: Record<TranslationKey, string> = {
   noUsersRegistered: "لا يوجد مستخدمون مسجلون", accessDenied: "تم رفض الوصول.",
 };
 
-const ur: Record<TranslationKey, string> = {
+const ur: LangDict = {
   login: "لاگ ان", toggleTheme: "تھیم تبدیل کریں", openMenu: "مینو کھولیں",
   badge: "AI سے چلنے والا دوا سکینر", heroTitle: "MediScanix AI: محفوظ دوا استعمال کے لیے آپ کا", heroTitleHighlight: "سمارٹ گائیڈ",
   heroDesc: "اپنے کیمرے سے کوئی بھی دوا سکین کریں — فوری AI خوراک رہنمائی حاصل کریں.",
@@ -1428,7 +1456,7 @@ const ur: Record<TranslationKey, string> = {
   noUsersRegistered: "کوئی صارف رجسٹرڈ نہیں", accessDenied: "رسائی سے انکار.",
 };
 
-export const translations: Record<string, Record<TranslationKey, string>> = {
+export const translations: Record<string, LangDict> = {
   en,
   hi,
   bn,

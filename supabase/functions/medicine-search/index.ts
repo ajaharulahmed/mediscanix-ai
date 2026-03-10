@@ -15,12 +15,71 @@ async function checkRateLimit(serviceClient: any, userId: string, functionName: 
     _function_name: functionName,
     _max_calls: maxCalls,
   });
-  if (error) {
-    console.error("Rate limit check error:", error);
-    return true; // fail open on error
-  }
+  if (error) { console.error("Rate limit check error:", error); return true; }
   return data === true;
 }
+
+const MEDICINE_PROMPT = `You are a professional medical information assistant. When given a medicine name, provide accurate information.
+
+CRITICAL RULES:
+- FIRST, determine if the input is a valid pharmaceutical medicine, drug, or salt composition.
+- If the input is NOT a medicine (e.g., food items like tomato, potato, fruits, vegetables, random objects, animals, etc.), respond ONLY with this JSON:
+  {"error_message": "Please select the correct category to analyze this item. MediScanix AI only provides medicine information in this category."}
+- Cross-reference your knowledge to ensure accuracy
+- If unsure, say so explicitly
+
+Respond ONLY with a valid JSON object (no markdown, no code fences):
+{
+  "dosage": "precise amount and frequency",
+  "timing": "specific time of day to take",
+  "method": "how to take it (e.g., with lukewarm water, milk, etc.)",
+  "meal_relation": "before food or after food",
+  "recovery_tips": "brief recovery advice",
+  "description": "one-line description of what this medicine is used for",
+  "warnings": "key warnings or contraindications"
+}
+
+If the language is not English, translate ALL values to that language while keeping JSON keys in English.`;
+
+const FRUIT_PROMPT = `You are a professional nutrition expert. When given a fruit name, provide accurate nutritional analysis.
+
+CRITICAL RULES:
+- FIRST, determine if the input is a valid fruit.
+- If the input is NOT a fruit (e.g., medicines, vegetables, random objects), respond ONLY with this JSON:
+  {"error_message": "Please select the correct category to analyze this item. This category is for fruits only."}
+- Be specific and evidence-based
+
+Respond ONLY with a valid JSON object (no markdown, no code fences):
+{
+  "best_time_to_eat": "optimal time to eat (e.g., Morning on empty stomach, Between meals)",
+  "benefits": "what happens to the body after eating this regularly (2-3 key benefits)",
+  "nutrients": "key nutrients with approximate values (Protein, Calcium, Vitamins, Fiber etc.)",
+  "usage": "should it be eaten with skin or without? Juice vs whole? Best ways to consume",
+  "description": "one-line description of this fruit",
+  "warnings": "any allergies or overconsumption warnings"
+}
+
+If the language is not English, translate ALL values to that language while keeping JSON keys in English.`;
+
+const VEGETABLE_PROMPT = `You are a professional nutrition and cooking expert. When given a vegetable name, provide accurate health and cooking guidance.
+
+CRITICAL RULES:
+- FIRST, determine if the input is a valid vegetable.
+- If the input is NOT a vegetable (e.g., medicines, fruits, random objects), respond ONLY with this JSON:
+  {"error_message": "Please select the correct category to analyze this item. This category is for vegetables only."}
+- Be specific and evidence-based
+
+Respond ONLY with a valid JSON object (no markdown, no code fences):
+{
+  "consumption_method": "can it be eaten raw/salad or must be cooked? Best preparation methods",
+  "key_benefits": "which diseases or conditions does it help prevent? (2-3 key health benefits)",
+  "nutrients": "key nutrients with approximate values (Calories, Minerals, Iron, Vitamins etc.)",
+  "pro_tip": "practical cooking/health tip (e.g., 'Do not overcook to keep vitamins intact')",
+  "description": "one-line description of this vegetable",
+  "warnings": "any important warnings about preparation or consumption"
+}
+
+If the language is not English, translate ALL values to that language while keeping JSON keys in English.`;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -47,12 +106,7 @@ serve(async (req) => {
     }
 
     const userId = user.id;
-
-    // Rate limit check using service role
-    const serviceClient = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    );
+    const serviceClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
     const allowed = await checkRateLimit(serviceClient, userId, "medicine-search", RATE_LIMIT_MAX);
     if (!allowed) {
@@ -61,55 +115,37 @@ serve(async (req) => {
       });
     }
 
-    const { medicineName, language } = await req.json();
+    const { medicineName, language, category } = await req.json();
 
     if (!medicineName || typeof medicineName !== "string" || medicineName.trim().length === 0) {
-      return new Response(JSON.stringify({ error: "Medicine name is required" }), {
+      return new Response(JSON.stringify({ error: "Name is required" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     if (medicineName.length > 200) {
-      return new Response(JSON.stringify({ error: "Medicine name is too long" }), {
+      return new Response(JSON.stringify({ error: "Name is too long" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     const lang = language && ALLOWED_LANGS.includes(language) ? language : "en";
+    const cat = ["medicines", "fruits", "vegetables"].includes(category) ? category : "medicines";
+
+    let systemPrompt = MEDICINE_PROMPT;
+    if (cat === "fruits") systemPrompt = FRUIT_PROMPT;
+    else if (cat === "vegetables") systemPrompt = VEGETABLE_PROMPT;
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
-      console.error("LOVABLE_API_KEY is not configured");
       return new Response(JSON.stringify({ error: "An internal error occurred. Please try again." }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const systemPrompt = `You are a professional medical information assistant. When given a medicine name, provide accurate information based on your medical knowledge.
-
-CRITICAL RULES:
-- FIRST, determine if the input is a valid pharmaceutical medicine, drug, or salt composition.
-- If the input is NOT a medicine (e.g., food items like tomato, potato, random objects, animals, etc.), respond ONLY with this JSON:
-  {"error_message": "This item is not recognized as a pharmaceutical medicine. MediScanix AI only provides information for medical prescriptions and drugs."}
-- Cross-reference your knowledge to ensure accuracy
-- If unsure, say so explicitly
-- Always include a medical disclaimer
-
-Respond ONLY with a valid JSON object (no markdown, no code fences) in this exact structure:
-{
-  "dosage": "precise amount and frequency",
-  "timing": "specific time of day to take",
-  "method": "how to take it (e.g., with lukewarm water, milk, etc.)",
-  "meal_relation": "before food or after food",
-  "recovery_tips": "brief recovery advice",
-  "description": "one-line description of what this medicine is used for",
-  "warnings": "key warnings or contraindications"
-}
-
-If the language is not English, translate ALL values to that language while keeping JSON keys in English.`;
-
     const sanitizedName = medicineName.trim().replace(/["`${}<>\\]/g, "");
-    const userPrompt = `Provide information for the following medicine: ${JSON.stringify(sanitizedName)}${lang !== "en" ? `\nRespond in language code: ${lang}` : ""}`;
+    const itemLabel = cat === "fruits" ? "fruit" : cat === "vegetables" ? "vegetable" : "medicine";
+    const userPrompt = `Provide information for the following ${itemLabel}: ${JSON.stringify(sanitizedName)}${lang !== "en" ? `\nRespond in language code: ${lang}` : ""}`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

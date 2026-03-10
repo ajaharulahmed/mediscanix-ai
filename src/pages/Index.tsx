@@ -3,6 +3,10 @@ import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
 import SearchModule from "@/components/SearchModule";
 import MedicineTable from "@/components/MedicineTable";
+import FruitTable from "@/components/FruitTable";
+import VegetableTable from "@/components/VegetableTable";
+import CategorySelector from "@/components/CategorySelector";
+import type { SearchCategory } from "@/components/CategorySelector";
 import Footer from "@/components/Footer";
 import MobileMenu from "@/components/MobileMenu";
 import AuthModal from "@/components/AuthModal";
@@ -17,6 +21,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { useMedicineSearch } from "@/hooks/useMedicineSearch";
+import type { MedicineResult, FruitResult, VegetableResult } from "@/hooks/useMedicineSearch";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -25,9 +30,10 @@ const Index = () => {
   const { user } = useAuth();
   const isAdmin = useAdmin(user?.id);
   const { needsOnboarding, markComplete } = useOnboarding(user?.id);
-  const { result, medicineName, loading, search, analyzeImage } = useMedicineSearch();
+  const { result, medicineName, loading, search, analyzeImage, activeCategory } = useMedicineSearch();
   const { language, t } = useLanguage();
 
+  const [category, setCategory] = useState<SearchCategory>("medicines");
   const [menuOpen, setMenuOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -42,11 +48,11 @@ const Index = () => {
       setAuthOpen(true);
       return;
     }
-    search(name, language);
+    search(name, language, category);
     await supabase.from("search_logs").insert({
       user_id: user.id,
       search_type: "text",
-      query: name,
+      query: `[${category}] ${name}`,
     });
   };
 
@@ -84,6 +90,23 @@ const Index = () => {
     }
   };
 
+  const renderResultTable = () => {
+    if (!loading && !result) return null;
+
+    const emptyMedicine: MedicineResult = { dosage: "", timing: "", method: "", meal_relation: "", recovery_tips: "" };
+    const emptyFruit: FruitResult = { best_time_to_eat: "", benefits: "", nutrients: "", usage: "" };
+    const emptyVeg: VegetableResult = { consumption_method: "", key_benefits: "", nutrients: "", pro_tip: "" };
+
+    switch (activeCategory) {
+      case "fruits":
+        return <FruitTable itemName={medicineName} result={(result as FruitResult) || emptyFruit} loading={loading} />;
+      case "vegetables":
+        return <VegetableTable itemName={medicineName} result={(result as VegetableResult) || emptyVeg} loading={loading} />;
+      default:
+        return <MedicineTable medicineName={medicineName} result={(result as MedicineResult) || emptyMedicine} loading={loading} />;
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Header
@@ -106,16 +129,13 @@ const Index = () => {
 
       <main className="container mx-auto px-4 pb-20">
         <HeroSection />
+        <CategorySelector selected={category} onChange={setCategory} />
         <AdSlot className="mb-6" />
-        <SearchModule onSearch={handleSearch} onImageAnalyze={handleImageAnalyze} loading={loading} />
+        <SearchModule onSearch={handleSearch} onImageAnalyze={category === "medicines" ? handleImageAnalyze : undefined} loading={loading} />
         {(loading || result) && (
           <>
             <AdSlot className="my-6" />
-            <MedicineTable
-              medicineName={medicineName}
-              result={result || { dosage: "", timing: "", method: "", meal_relation: "", recovery_tips: "" }}
-              loading={loading}
-            />
+            {renderResultTable()}
           </>
         )}
       </main>
