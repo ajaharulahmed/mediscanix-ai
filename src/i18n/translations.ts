@@ -1011,7 +1011,7 @@ const mr: LangDict = {
   noUsersRegistered: "वापरकर्ते नोंदणीकृत नाहीत", accessDenied: "प्रवेश नाकारला.",
 };
 
-const te: Record<TranslationKey, string> = {
+const te: LangDict = {
   login: "లాగిన్", toggleTheme: "థీమ్ మార్చు", openMenu: "మెనూ తెరవు",
   badge: "AI-ఆధారిత మందు స్కానర్", heroTitle: "MediScanix AI: సురక్షిత మందు వాడకం కోసం మీ", heroTitleHighlight: "స్మార్ట్ గైడ్",
   heroDesc: "మీ కెమెరాతో ఏదైనా మందు స్కాన్ చేయండి — తక్షణ AI డోసేజ్ మార్గదర్శకత్వం పొందండి.",
