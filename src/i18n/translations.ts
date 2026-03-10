@@ -524,7 +524,7 @@ const as: LangDict = {
 
 // ---- Tier 2: Indian regional languages ----
 
-const ml: Record<TranslationKey, string> = {
+const ml: LangDict = {
   login: "ലോഗിൻ",
   toggleTheme: "തീം മാറ്റുക",
   openMenu: "മെനു തുറക്കുക",
