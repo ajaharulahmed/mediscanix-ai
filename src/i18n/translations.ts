@@ -1113,7 +1113,7 @@ const or: LangDict = {
 
 // ---- Tier 3: International languages ----
 
-const fil: Record<TranslationKey, string> = {
+const fil: LangDict = {
   login: "Mag-login", toggleTheme: "Palitan ang tema", openMenu: "Buksan ang menu",
   badge: "AI-Powered na Scanner ng Gamot", heroTitle: "MediScanix AI: Ang Iyong Smart Guide sa", heroTitleHighlight: "Ligtas na Paggamit ng Gamot",
   heroDesc: "I-scan ang anumang gamot gamit ang iyong camera — makakuha ng instant na AI dosage guidance.",
