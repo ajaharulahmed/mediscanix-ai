@@ -1309,7 +1309,7 @@ const es: LangDict = {
   noUsersRegistered: "No hay usuarios registrados", accessDenied: "Acceso denegado.",
 };
 
-const fr: Record<TranslationKey, string> = {
+const fr: LangDict = {
   login: "Connexion", toggleTheme: "Changer le thème", openMenu: "Ouvrir le menu",
   badge: "Scanner de Médicaments IA", heroTitle: "MediScanix AI : Votre Guide Intelligent pour", heroTitleHighlight: "l'Utilisation Sûre des Médicaments",
   heroDesc: "Scannez n'importe quel médicament avec votre caméra — obtenez un guide de dosage IA instantané.",
