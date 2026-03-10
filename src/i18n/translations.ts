@@ -1260,7 +1260,7 @@ const ko: LangDict = {
   noUsersRegistered: "등록된 사용자 없음", accessDenied: "접근이 거부되었습니다.",
 };
 
-const es: Record<TranslationKey, string> = {
+const es: LangDict = {
   login: "Iniciar sesión", toggleTheme: "Cambiar tema", openMenu: "Abrir menú",
   badge: "Escáner de Medicamentos con IA", heroTitle: "MediScanix AI: Tu Guía Inteligente para", heroTitleHighlight: "Uso Seguro de Medicamentos",
   heroDesc: "Escanea cualquier medicamento con tu cámara — obtén guía instantánea de dosificación con IA.",
