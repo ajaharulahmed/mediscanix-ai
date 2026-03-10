@@ -1456,7 +1456,7 @@ const ur: LangDict = {
   noUsersRegistered: "کوئی صارف رجسٹرڈ نہیں", accessDenied: "رسائی سے انکار.",
 };
 
-export const translations: Record<string, Record<TranslationKey, string>> = {
+export const translations: Record<string, LangDict> = {
   en,
   hi,
   bn,
