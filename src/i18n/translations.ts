@@ -390,7 +390,7 @@ const bn: LangDict = {
   profileComplete: "প্রোফাইল সম্পূর্ণ! MediScanix AI-তে আপনাকে স্বাগতম",
   failedSaveProfile: "প্রোফাইল সংরক্ষণ ব্যর্থ",
   language: "ভাষা",
-  version: "সংস্করণ 0.2",
+  version: "সংস্করণ 0.3",
   aiDisclaimer: "AI-উৎপন্ন গাইডেন্স। ব্যবহারের আগে ডাক্তারের পরামর্শ নিন।",
   allRightsReserved: "সর্বস্বত্ব সংরক্ষিত",
   privacyPolicy: "গোপনীয়তা নীতি",
