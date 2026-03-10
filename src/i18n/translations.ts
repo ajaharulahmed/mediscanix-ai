@@ -1211,7 +1211,7 @@ const ru: LangDict = {
   noUsersRegistered: "Пользователи не зарегистрированы", accessDenied: "Доступ запрещён.",
 };
 
-const ko: Record<TranslationKey, string> = {
+const ko: LangDict = {
   login: "로그인", toggleTheme: "테마 전환", openMenu: "메뉴 열기",
   badge: "AI 기반 의약품 스캐너", heroTitle: "MediScanix AI: 안전한 의약품 사용을 위한", heroTitleHighlight: "스마트 가이드",
   heroDesc: "카메라로 의약품을 스캔하세요 — 즉각적인 AI 복용량 안내를 받으세요.",
