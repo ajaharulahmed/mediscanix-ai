@@ -812,7 +812,7 @@ const kn: LangDict = {
   accessDenied: "ಪ್ರವೇಶ ನಿರಾಕರಿಸಲಾಗಿದೆ.",
 };
 
-const gu: Record<TranslationKey, string> = {
+const gu: LangDict = {
   login: "લોગિન", toggleTheme: "થીમ બદલો", openMenu: "મેનૂ ખોલો",
   badge: "AI-સંચાલિત દવા સ્કેનર", heroTitle: "MediScanix AI: સુરક્ષિત દવા ઉપયોગ માટે તમારું", heroTitleHighlight: "સ્માર્ટ ગાઈડ",
   heroDesc: "તમારા કેમેરાથી કોઈપણ દવા સ્કેન કરો — ત્વરિત AI ડોઝ માર્ગદર્શન મેળવો.",
