@@ -1162,7 +1162,7 @@ const fil: LangDict = {
   noUsersRegistered: "Walang nakarehistrong user", accessDenied: "Tinanggihan ang access.",
 };
 
-const ru: Record<TranslationKey, string> = {
+const ru: LangDict = {
   login: "Войти", toggleTheme: "Сменить тему", openMenu: "Открыть меню",
   badge: "AI-сканер лекарств", heroTitle: "MediScanix AI: Ваш умный гид по", heroTitleHighlight: "безопасному приёму лекарств",
   heroDesc: "Сканируйте любое лекарство камерой — получите мгновенное AI-руководство по дозировке.",
