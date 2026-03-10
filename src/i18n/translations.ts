@@ -288,7 +288,7 @@ const hi: LangDict = {
   accessDenied: "पहुँच अस्वीकृत।",
 };
 
-const bn: Record<TranslationKey, string> = {
+const bn: LangDict = {
   login: "লগইন",
   toggleTheme: "থিম পরিবর্তন",
   openMenu: "মেনু খুলুন",
