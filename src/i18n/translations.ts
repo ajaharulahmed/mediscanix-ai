@@ -171,7 +171,7 @@ const en = {
   typeItemName: "Type a name to search...",
 };
 
-const hi: Record<TranslationKey, string> = {
+const hi: LangDict = {
   login: "लॉगिन",
   toggleTheme: "थीम बदलें",
   openMenu: "मेनू खोलें",
