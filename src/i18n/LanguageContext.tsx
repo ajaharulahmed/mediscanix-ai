@@ -25,7 +25,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
 
   const t = useCallback((key: TranslationKey): string => {
     const dict = translations[language] || translations.en;
-    return dict[key] || translations.en[key] || key;
+    return dict[key] || translations.en?.[key] || key;
   }, [language]);
 
   return (
