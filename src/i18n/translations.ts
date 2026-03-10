@@ -273,7 +273,7 @@ const hi: LangDict = {
   profileComplete: "प्रोफ़ाइल पूर्ण! MediScanix AI में आपका स्वागत है",
   failedSaveProfile: "प्रोफ़ाइल सहेजने में विफल",
   language: "भाषा",
-  version: "संस्करण 0.2",
+  version: "संस्करण 0.3",
   aiDisclaimer: "AI-जनित मार्गदर्शन। उपयोग से पहले डॉक्टर से परामर्श करें।",
   allRightsReserved: "सर्वाधिकार सुरक्षित",
   privacyPolicy: "गोपनीयता नीति",
