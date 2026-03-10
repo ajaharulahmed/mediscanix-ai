@@ -1,5 +1,6 @@
 // Translation keys for all supported languages
 export type TranslationKey = keyof typeof en;
+type LangDict = Partial<Record<TranslationKey, string>>;
 
 const en = {
   // Header
