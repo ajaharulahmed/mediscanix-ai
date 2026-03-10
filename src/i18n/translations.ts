@@ -405,7 +405,7 @@ const bn: LangDict = {
   accessDenied: "প্রবেশ অস্বীকৃত।",
 };
 
-const as: Record<TranslationKey, string> = {
+const as: LangDict = {
   login: "লগইন",
   toggleTheme: "থীম সলনি কৰক",
   openMenu: "মেনু খোলক",
