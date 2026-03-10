@@ -141,6 +141,33 @@ const en = {
   noActivityLogs: "No activity logs yet",
   noUsersRegistered: "No users registered",
   accessDenied: "Access denied.",
+
+  // Categories
+  catMedicines: "Medicines",
+  catFruits: "Fruits",
+  catVegetables: "Vegetables",
+
+  // Fruit table
+  bestTimeToEat: "Best Time to Eat",
+  benefits: "Benefits",
+  nutrients: "Nutrients",
+  usageTips: "Usage Tips",
+  analyzingNutrition: "Analyzing Nutrition...",
+  fruitNotRecognized: "Fruit not recognized. Please check the spelling.",
+  nutritionBreakdown: "Nutritional Breakdown & Benefits",
+  nutritionSourceFooter: "Source: AI Nutrition Analysis. Always consult a nutritionist for personalized advice.",
+
+  // Vegetable table
+  consumptionMethod: "Consumption Method",
+  keyBenefits: "Key Benefits",
+  proTip: "Pro Tip",
+  analyzingVegetable: "Analyzing Vegetable...",
+  vegNotRecognized: "Vegetable not recognized. Please check the spelling.",
+  vegetableHealthGuide: "Vegetable Health Guide",
+
+  // Category search
+  wrongCategory: "Please select the correct category to analyze this item.",
+  typeItemName: "Type a name to search...",
 };
 
 const hi: Record<TranslationKey, string> = {
