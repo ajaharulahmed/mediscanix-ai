@@ -641,7 +641,7 @@ const ml: LangDict = {
   accessDenied: "പ്രവേശനം നിഷേധിച്ചു.",
 };
 
-const ta: Record<TranslationKey, string> = {
+const ta: LangDict = {
   login: "உள்நுழைவு",
   toggleTheme: "தீம் மாற்று",
   openMenu: "மெனு திற",
