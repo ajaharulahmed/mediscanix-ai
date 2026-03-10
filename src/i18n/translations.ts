@@ -1358,7 +1358,7 @@ const fr: LangDict = {
   noUsersRegistered: "Aucun utilisateur enregistré", accessDenied: "Accès refusé.",
 };
 
-const ar: Record<TranslationKey, string> = {
+const ar: LangDict = {
   login: "تسجيل الدخول", toggleTheme: "تغيير السمة", openMenu: "فتح القائمة",
   badge: "ماسح أدوية بالذكاء الاصطناعي", heroTitle: "MediScanix AI: دليلك الذكي لـ", heroTitleHighlight: "الاستخدام الآمن للأدوية",
   heroDesc: "امسح أي دواء بكاميرتك — احصل على إرشادات جرعات فورية بالذكاء الاصطناعي.",
