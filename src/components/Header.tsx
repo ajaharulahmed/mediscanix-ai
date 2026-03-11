@@ -1,4 +1,5 @@
-import { Menu, Search, LogIn, User, Moon, Sun } from "lucide-react";
+import { Menu, LogIn, User, Moon, Sun } from "lucide-react";
+import logoImg from "@/assets/logo.jpg";
 import type { User as AuthUser } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -32,9 +33,7 @@ const Header = ({ onMenuToggle, user, onAuthClick, onProfileClick }: HeaderProps
         </button>
 
         <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center animate-pulse-glow">
-            <Search className="w-4 h-4 text-primary-foreground" />
-          </div>
+          <img src={logoImg} alt="MediScanix AI Logo" className="h-9 w-9 rounded-full object-cover" />
           <h1 className="font-display text-xl font-bold tracking-tight text-foreground">
             Medi<span className="text-primary">Scanix</span> <span className="text-xs text-muted-foreground font-sans">AI</span>
           </h1>
