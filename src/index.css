@@ -44,9 +44,9 @@
     --neu-inset-dark: 210 15% 85%;
 
     /* Medical accent */
-    --cyan: 190 85% 45%;
-    --cyan-light: 190 70% 92%;
-    --cyan-glow: 190 90% 55%;
+    --cyan: 170 65% 40%;
+    --cyan-light: 170 50% 92%;
+    --cyan-glow: 170 70% 50%;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
