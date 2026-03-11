@@ -169,6 +169,55 @@ const en = {
   // Category search
   wrongCategory: "Please select the correct category to analyze this item.",
   typeItemName: "Type a name to search...",
+
+  // Metrics
+  realImpact: "Real Impact",
+  realImpactDesc: "Powering smarter health decisions with AI-driven analysis.",
+  metricScans: "Scans Analyzed",
+  metricScansLabel: "Health queries processed with AI",
+  metricAccuracy: "Detection Accuracy",
+  metricAccuracyLabel: "Highest precision AI analysis",
+  metricSpeed: "Analysis Time",
+  metricSpeedLabel: "Lightning-fast results",
+  metricDetection: "Earlier Detection",
+  metricDetectionLabel: "Bridging the gap in diagnostics",
+
+  // How it works (expanded)
+  howMediWorks: "How MediScanix AI Works",
+  howMediWorksDesc: "A simple 4-step process to get instant health guidance.",
+  howStep1Title: "Upload or Scan",
+  howStep1Desc: "Support for prescriptions, medicine photos, and health queries across categories.",
+  howStep2Title: "AI Analysis",
+  howStep2Desc: "Deep learning models analyze your input in under 30 seconds.",
+  howStep3Title: "Detailed Report",
+  howStep3Desc: "Receive comprehensive findings with dosage, nutrients, or health tips.",
+  howStep4Title: "Expert Guidance",
+  howStep4Desc: "AI-generated guidance in your preferred language. Always consult a doctor.",
+
+  // Capabilities
+  coreCapabilities: "Core Capabilities",
+  coreCapabilitiesDesc: "Advanced AI features powering your health decisions.",
+  capXray: "Prescription Analysis",
+  capXrayDesc: "Analyzes medicine packaging, handwritten prescriptions, and pill images.",
+  capRetina: "Nutrition Intelligence",
+  capRetinaDesc: "Detailed nutritional breakdowns for fruits and vegetables.",
+  capTriage: "Intelligent Categorization",
+  capTriageDesc: "Auto-detects and routes queries to the right health category.",
+  capExplain: "Explainable AI",
+  capExplainDesc: "Transparent results with sources and confidence indicators.",
+  capReport: "Multi-Language Reports",
+  capReportDesc: "Structured, patient-friendly reports in 20+ languages.",
+
+  // Trust
+  trustSecurity: "Enterprise Security",
+  trustSecurityDesc: "End-to-end encryption for all health data.",
+  trustEncryption: "Data Privacy",
+  trustEncryptionDesc: "Your data is never shared with third parties.",
+  trustLanguages: "20+ Languages",
+  trustLanguagesDesc: "NLP-powered regional translation across all features.",
+
+  // Version
+  versionFull: "Version 0.4",
 };
 
 const hi: LangDict = {
