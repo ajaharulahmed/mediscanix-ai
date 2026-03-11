@@ -9,7 +9,7 @@ const Footer = () => {
       <div className="container mx-auto px-4">
         <AdSlot className="mb-6" />
         <p className="text-center text-xs text-muted-foreground mb-2 font-semibold">
-          {t("version")}
+          {t("versionFull")}
         </p>
         <p className="text-center text-xs text-muted-foreground italic mb-4">
           {t("aiDisclaimer")}

@@ -15,7 +15,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 210 25% 15%;
 
-    --primary: 190 85% 45%;
+    --primary: 170 65% 40%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 210 15% 92%;
@@ -24,15 +24,15 @@
     --muted: 210 15% 92%;
     --muted-foreground: 210 10% 55%;
 
-    --accent: 190 70% 92%;
-    --accent-foreground: 190 85% 30%;
+    --accent: 170 50% 92%;
+    --accent-foreground: 170 65% 28%;
 
     --destructive: 0 72% 55%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 210 15% 88%;
     --input: 210 15% 90%;
-    --ring: 190 85% 45%;
+    --ring: 170 65% 40%;
 
     --radius: 1rem;
 
@@ -44,9 +44,9 @@
     --neu-inset-dark: 210 15% 85%;
 
     /* Medical accent */
-    --cyan: 190 85% 45%;
-    --cyan-light: 190 70% 92%;
-    --cyan-glow: 190 90% 55%;
+    --cyan: 170 65% 40%;
+    --cyan-light: 170 50% 92%;
+    --cyan-glow: 170 70% 50%;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -68,7 +68,7 @@
     --popover: 215 22% 13%;
     --popover-foreground: 210 15% 90%;
 
-    --primary: 190 85% 50%;
+    --primary: 170 65% 45%;
     --primary-foreground: 215 25% 8%;
 
     --secondary: 215 20% 18%;
@@ -77,15 +77,15 @@
     --muted: 215 20% 18%;
     --muted-foreground: 210 10% 55%;
 
-    --accent: 190 40% 18%;
-    --accent-foreground: 190 85% 70%;
+    --accent: 170 30% 18%;
+    --accent-foreground: 170 65% 65%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
 
     --border: 215 20% 20%;
     --input: 215 20% 20%;
-    --ring: 190 85% 50%;
+    --ring: 170 65% 45%;
 
     --neu-bg: 215 25% 10%;
     --neu-shadow-light: 215 20% 14%;
@@ -93,9 +93,9 @@
     --neu-inset-light: 215 20% 14%;
     --neu-inset-dark: 215 30% 7%;
 
-    --cyan: 190 85% 50%;
-    --cyan-light: 190 40% 18%;
-    --cyan-glow: 190 90% 60%;
+    --cyan: 170 65% 45%;
+    --cyan-light: 170 30% 18%;
+    --cyan-glow: 170 70% 55%;
 
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;

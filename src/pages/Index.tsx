@@ -1,6 +1,10 @@
 import { useState } from "react";
 import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
+import MetricsSection from "@/components/MetricsSection";
+import HowItWorksSection from "@/components/HowItWorksSection";
+import CapabilitiesSection from "@/components/CapabilitiesSection";
+import TrustBadgesSection from "@/components/TrustBadgesSection";
 import SearchModule from "@/components/SearchModule";
 import MedicineTable from "@/components/MedicineTable";
 import FruitTable from "@/components/FruitTable";
@@ -129,8 +133,12 @@ const Index = () => {
 
       <main className="container mx-auto px-4 pb-20">
         <HeroSection />
-        <CategorySelector selected={category} onChange={setCategory} />
+        <MetricsSection />
+        <HowItWorksSection />
+        <CapabilitiesSection />
+        <TrustBadgesSection />
         <AdSlot className="mb-6" />
+        <CategorySelector selected={category} onChange={setCategory} />
         <SearchModule onSearch={handleSearch} onImageAnalyze={category === "medicines" ? handleImageAnalyze : undefined} loading={loading} />
         {(loading || result) && (
           <>
