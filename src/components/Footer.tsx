@@ -16,7 +16,7 @@ const Footer = () => {
         </p>
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} {t("allRightsReserved")} — <span className="font-semibold text-foreground">MediScanix AI</span>
+            © {new Date().getFullYear()} {t("allRightsReserved")} — <span className="font-semibold text-foreground">MediScanix AI</span> | {t("versionFull")}
           </p>
           <nav className="flex items-center gap-6">
             {[t("privacyPolicy"), t("termsOfService"), t("contactUs")].map(link => (

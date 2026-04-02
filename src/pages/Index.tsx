@@ -134,11 +134,6 @@ const Index = () => {
 
       <main className="container mx-auto px-4 pb-20">
         <HeroSection />
-        <MetricsSection />
-        <HowItWorksSection />
-        <CapabilitiesSection />
-        <TrustBadgesSection />
-        <AdSlot className="mb-6" />
         <CategorySelector selected={category} onChange={setCategory} />
         <SearchModule onSearch={handleSearch} onImageAnalyze={category === "medicines" ? handleImageAnalyze : undefined} loading={loading} />
         {(loading || result) && (
@@ -148,6 +143,11 @@ const Index = () => {
             <VoiceAssistant reportContext={result as Record<string, any>} itemName={medicineName} />
           </>
         )}
+        <AdSlot className="my-6" />
+        <MetricsSection />
+        <HowItWorksSection />
+        <CapabilitiesSection />
+        <TrustBadgesSection />
       </main>
       <Footer />
     </div>

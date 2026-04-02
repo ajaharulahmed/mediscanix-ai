@@ -221,7 +221,7 @@ const en = {
   trustLanguagesDesc: "NLP-powered regional translation across all features.",
 
   // Version
-  versionFull: "Version 0.4",
+  versionFull: "Version 0.4.0",
 };
 
 const hi: LangDict = {
