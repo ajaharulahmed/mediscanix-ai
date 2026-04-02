@@ -21,6 +21,7 @@ import LanguageSelector from "@/components/LanguageSelector";
 import OnboardingForm from "@/components/OnboardingForm";
 import AdminPanel from "@/components/AdminPanel";
 import AdSlot from "@/components/AdSlot";
+import VoiceAssistant from "@/components/VoiceAssistant";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { useOnboarding } from "@/hooks/useOnboarding";
