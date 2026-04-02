@@ -1,5 +1,5 @@
 import { Menu, LogIn, User, Moon, Sun } from "lucide-react";
-import logoImg from "@/assets/logo.jpg";
+import logoImg from "@/assets/logo.png";
 import type { User as AuthUser } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageContext";
