@@ -170,6 +170,10 @@ const en = {
   wrongCategory: "Please select the correct category to analyze this item.",
   typeItemName: "Type a name to search...",
 
+  // Voice Assistant
+  voiceAssistant: "Voice Assistant",
+  askAboutReport: "Ask about this report",
+
   // Metrics
   realImpact: "Real Impact",
   realImpactDesc: "Powering smarter health decisions with AI-driven analysis.",
