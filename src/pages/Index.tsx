@@ -144,6 +144,7 @@ const Index = () => {
           <>
             <AdSlot className="my-6" />
             {renderResultTable()}
+            <VoiceAssistant reportContext={result as Record<string, any>} itemName={medicineName} />
           </>
         )}
       </main>
