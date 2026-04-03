@@ -22,6 +22,7 @@ import OnboardingForm from "@/components/OnboardingForm";
 import AdminPanel from "@/components/AdminPanel";
 import AdSlot from "@/components/AdSlot";
 import VoiceAssistant from "@/components/VoiceAssistant";
+import MedicalReportAnalyzer from "@/components/MedicalReportAnalyzer";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { useOnboarding } from "@/hooks/useOnboarding";
