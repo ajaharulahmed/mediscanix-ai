@@ -170,6 +170,12 @@ const en = {
   wrongCategory: "Please select the correct category to analyze this item.",
   typeItemName: "Type a name to search...",
 
+  // Medical Report Analyzer
+  medicalReportAnalyzer: "Medical Report Analyzer",
+  medicalReportDesc: "Upload X-Ray, MRI, CT Scan, or Blood Reports for AI analysis",
+  analyzeReport: "Analyze Report",
+  uploadReportPrompt: "Upload or capture a medical report image",
+
   // Voice Assistant
   voiceAssistant: "Voice Assistant",
   askAboutReport: "Ask about this report",

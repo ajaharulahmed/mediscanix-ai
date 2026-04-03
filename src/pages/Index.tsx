@@ -135,6 +135,7 @@ const Index = () => {
 
       <main className="container mx-auto px-4 pb-20">
         <HeroSection />
+        <MedicalReportAnalyzer />
         <CategorySelector selected={category} onChange={setCategory} />
         <SearchModule onSearch={handleSearch} onImageAnalyze={category === "medicines" ? handleImageAnalyze : undefined} loading={loading} />
         {(loading || result) && (

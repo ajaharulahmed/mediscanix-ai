@@ -206,9 +206,9 @@ const MedicalReportAnalyzer = () => {
                   <p className="text-sm text-muted-foreground">{result.body_region}</p>
                 </div>
                 <span className={`capsule-btn px-3 py-1 text-xs font-semibold ${
-                  result.confidence === "high" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" :
-                  result.confidence === "medium" ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400" :
-                  "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                  result.confidence === "high" ? "bg-accent text-primary" :
+                  result.confidence === "medium" ? "bg-accent text-foreground" :
+                  "bg-destructive/10 text-destructive"
                 }`}>
                   {result.confidence} confidence
                 </span>
