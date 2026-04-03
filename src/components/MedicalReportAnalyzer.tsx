@@ -109,9 +109,9 @@ const MedicalReportAnalyzer = () => {
   };
 
   const statusIcon = (status: string) => {
-    if (status === "normal") return <CheckCircle2 className="w-4 h-4 text-green-500" />;
-    if (status === "abnormal") return <XCircle className="w-4 h-4 text-red-500" />;
-    return <AlertTriangle className="w-4 h-4 text-yellow-500" />;
+    if (status === "normal") return <CheckCircle2 className="w-4 h-4 text-primary" />;
+    if (status === "abnormal") return <XCircle className="w-4 h-4 text-destructive" />;
+    return <AlertTriangle className="w-4 h-4 text-accent-foreground" />;
   };
 
   return (
