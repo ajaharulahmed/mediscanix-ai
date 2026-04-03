@@ -176,6 +176,21 @@ const en = {
   analyzeReport: "Analyze Report",
   uploadReportPrompt: "Upload or capture a medical report image",
 
+  // Skin & Hair AI
+  skinHairAI: "Skin & Hair AI",
+  skinHairDesc: "Analyze skin, hair, or nail conditions with AI",
+  analyzeSkin: "Analyze",
+  uploadSkinPrompt: "Upload a clear photo of the affected area",
+
+  // Smart Health Chat
+  healthChat: "Smart Health Chat",
+  healthChatDesc: "Ask health questions, get instant AI guidance",
+  healthChatWelcome: "Ask me about symptoms, remedies, nutrition, pregnancy tips, or general wellness!",
+  chatSuggestion1: "Headache remedies",
+  chatSuggestion2: "Pregnancy diet tips",
+  chatSuggestion3: "How to reduce stress",
+  typeHealthQuestion: "Ask a health question...",
+
   // Voice Assistant
   voiceAssistant: "Voice Assistant",
   askAboutReport: "Ask about this report",
