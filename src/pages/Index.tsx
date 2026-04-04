@@ -25,6 +25,7 @@ import VoiceAssistant from "@/components/VoiceAssistant";
 import MedicalReportAnalyzer from "@/components/MedicalReportAnalyzer";
 import SkinHairAnalyzer from "@/components/SkinHairAnalyzer";
 import SmartHealthChat from "@/components/SmartHealthChat";
+import PrescriptionReader from "@/components/PrescriptionReader";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { useOnboarding } from "@/hooks/useOnboarding";

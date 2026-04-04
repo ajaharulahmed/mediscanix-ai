@@ -191,6 +191,12 @@ const en = {
   chatSuggestion3: "How to reduce stress",
   typeHealthQuestion: "Ask a health question...",
 
+  // Prescription Reader
+  prescriptionReader: "Prescription Reader (OCR)",
+  prescriptionDesc: "Upload doctor's handwriting for AI-powered text extraction",
+  readPrescription: "Read Prescription",
+  uploadPrescriptionPrompt: "Upload or capture a photo of your prescription",
+
   // Voice Assistant
   voiceAssistant: "Voice Assistant",
   askAboutReport: "Ask about this report",
