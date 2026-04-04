@@ -115,7 +115,7 @@ serve(async (req) => {
       });
     }
 
-    const { medicineName, language, category } = await req.json();
+    const { medicineName, language, category, userProfile } = await req.json();
 
     if (!medicineName || typeof medicineName !== "string" || medicineName.trim().length === 0) {
       return new Response(JSON.stringify({ error: "Name is required" }), {
@@ -136,6 +136,22 @@ serve(async (req) => {
     if (cat === "fruits") systemPrompt = FRUIT_PROMPT;
     else if (cat === "vegetables") systemPrompt = VEGETABLE_PROMPT;
 
+    // Add personalization context if profile data is available
+    let personalizationNote = "";
+    if (userProfile && cat === "medicines") {
+      const parts: string[] = [];
+      if (userProfile.date_of_birth) {
+        const age = Math.floor((Date.now() - new Date(userProfile.date_of_birth).getTime()) / (365.25 * 24 * 60 * 60 * 1000));
+        if (age > 0 && age < 150) parts.push(`Age: ${age} years`);
+      }
+      if (userProfile.weight) parts.push(`Weight: ${userProfile.weight} kg`);
+      if (userProfile.height) parts.push(`Height: ${userProfile.height} cm`);
+      if (userProfile.blood_group) parts.push(`Blood Group: ${userProfile.blood_group}`);
+      if (parts.length > 0) {
+        personalizationNote = `\n\nIMPORTANT: The patient has the following profile: ${parts.join(", ")}. Adjust dosage recommendations based on their age and weight. Mention any blood-group-specific precautions if relevant.`;
+      }
+    }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       return new Response(JSON.stringify({ error: "An internal error occurred. Please try again." }), {
@@ -145,7 +161,7 @@ serve(async (req) => {
 
     const sanitizedName = medicineName.trim().replace(/["`${}<>\\]/g, "");
     const itemLabel = cat === "fruits" ? "fruit" : cat === "vegetables" ? "vegetable" : "medicine";
-    const userPrompt = `Provide information for the following ${itemLabel}: ${JSON.stringify(sanitizedName)}${lang !== "en" ? `\nRespond in language code: ${lang}` : ""}`;
+    const userPrompt = `Provide information for the following ${itemLabel}: ${JSON.stringify(sanitizedName)}${lang !== "en" ? `\nRespond in language code: ${lang}` : ""}${personalizationNote}`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
