@@ -2,6 +2,7 @@ import { Volume2, Star, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
+import DownloadPdfButton from "@/components/DownloadPdfButton";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 export type FruitResult = {
