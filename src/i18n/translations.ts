@@ -248,7 +248,23 @@ const en = {
   trustLanguagesDesc: "NLP-powered regional translation across all features.",
 
   // Version
-  versionFull: "Version 0.4.0",
+  versionFull: "Version 0.2.0",
+
+  // Action Dashboard
+  quickActions: "Quick Actions",
+  dashMedicalReport: "Medical Reports",
+  dashMedicalReportDesc: "X-Ray, MRI, CT, Blood",
+  dashPrescription: "Prescription OCR",
+  dashPrescriptionDesc: "Read handwriting",
+  dashSkinHair: "Skin & Hair AI",
+  dashSkinHairDesc: "Dermatology analysis",
+  dashHealthChat: "Health Chat",
+  dashHealthChatDesc: "Ask health queries",
+  dashSmartSearch: "Smart Search",
+  dashSmartSearchDesc: "Medicine & nutrition",
+
+  // Download
+  downloadReport: "Download Report",
 };
 
 const hi: LangDict = {
