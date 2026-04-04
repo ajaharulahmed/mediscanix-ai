@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import DownloadPdfButton from "@/components/DownloadPdfButton";
 import type { MedicineResult } from "@/hooks/useMedicineSearch";
-import type { MedicineResult } from "@/hooks/useMedicineSearch";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 interface MedicineTableProps {
