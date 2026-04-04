@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
+import ActionDashboard from "@/components/ActionDashboard";
 import MetricsSection from "@/components/MetricsSection";
 import HowItWorksSection from "@/components/HowItWorksSection";
 import CapabilitiesSection from "@/components/CapabilitiesSection";
@@ -51,13 +52,39 @@ const Index = () => {
   const [langOpen, setLangOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
 
+  // Refs for scrolling to sections
+  const medicalReportRef = useRef<HTMLDivElement>(null);
+  const prescriptionRef = useRef<HTMLDivElement>(null);
+  const skinHairRef = useRef<HTMLDivElement>(null);
+  const healthChatRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  const handleDashboardNavigate = (section: string) => {
+    const refMap: Record<string, React.RefObject<HTMLDivElement | null>> = {
+      "medical-report": medicalReportRef,
+      "prescription": prescriptionRef,
+      "skin-hair": skinHairRef,
+      "health-chat": healthChatRef,
+      "smart-search": searchRef,
+    };
+    const ref = refMap[section];
+    ref?.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const handleSearch = async (name: string) => {
     if (!user) {
       toast.error(t("loginToSearch"));
       setAuthOpen(true);
       return;
     }
-    search(name, language, category);
+    // Fetch user profile for personalized results
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("date_of_birth, weight, height, blood_group")
+      .eq("user_id", user.id)
+      .single();
+
+    search(name, language, category, profile || undefined);
     await supabase.from("search_logs").insert({
       user_id: user.id,
       search_type: "text",
@@ -138,12 +165,15 @@ const Index = () => {
 
       <main className="container mx-auto px-4 pb-20">
         <HeroSection />
-        <MedicalReportAnalyzer />
-        <PrescriptionReader />
-        <SkinHairAnalyzer />
-        <SmartHealthChat />
-        <CategorySelector selected={category} onChange={setCategory} />
-        <SearchModule onSearch={handleSearch} onImageAnalyze={category === "medicines" ? handleImageAnalyze : undefined} loading={loading} />
+        <ActionDashboard onNavigate={handleDashboardNavigate} />
+        <div ref={medicalReportRef}><MedicalReportAnalyzer /></div>
+        <div ref={prescriptionRef}><PrescriptionReader /></div>
+        <div ref={skinHairRef}><SkinHairAnalyzer /></div>
+        <div ref={healthChatRef}><SmartHealthChat /></div>
+        <div ref={searchRef}>
+          <CategorySelector selected={category} onChange={setCategory} />
+          <SearchModule onSearch={handleSearch} onImageAnalyze={category === "medicines" ? handleImageAnalyze : undefined} loading={loading} />
+        </div>
         {(loading || result) && (
           <>
             <AdSlot className="my-6" />
