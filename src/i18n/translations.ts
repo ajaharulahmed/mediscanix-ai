@@ -127,7 +127,7 @@ const en = {
   language: "Language",
 
   // Footer
-  version: "Version 0.3",
+  version: "Version 0.4.0",
   aiDisclaimer: "AI-generated guidance. Consult a doctor before use.",
   allRightsReserved: "All Rights Reserved",
   privacyPolicy: "Privacy Policy",
@@ -190,6 +190,12 @@ const en = {
   chatSuggestion2: "Pregnancy diet tips",
   chatSuggestion3: "How to reduce stress",
   typeHealthQuestion: "Ask a health question...",
+
+  // Prescription Reader
+  prescriptionReader: "Prescription Reader (OCR)",
+  prescriptionDesc: "Upload doctor's handwriting for AI-powered text extraction",
+  readPrescription: "Read Prescription",
+  uploadPrescriptionPrompt: "Upload or capture a photo of your prescription",
 
   // Voice Assistant
   voiceAssistant: "Voice Assistant",
