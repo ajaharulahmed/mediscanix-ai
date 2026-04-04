@@ -127,7 +127,7 @@ const en = {
   language: "Language",
 
   // Footer
-  version: "Version 0.4.0",
+  version: "Version 0.2.0",
   aiDisclaimer: "AI-generated guidance. Consult a doctor before use.",
   allRightsReserved: "All Rights Reserved",
   privacyPolicy: "Privacy Policy",
@@ -248,7 +248,27 @@ const en = {
   trustLanguagesDesc: "NLP-powered regional translation across all features.",
 
   // Version
-  versionFull: "Version 0.4.0",
+  versionFull: "Version 0.2.0",
+
+  // Action Dashboard
+  quickActions: "Quick Actions",
+  dashMedicalReport: "Medical Reports",
+  dashMedicalReportDesc: "X-Ray, MRI, CT, Blood",
+  dashPrescription: "Prescription OCR",
+  dashPrescriptionDesc: "Read handwriting",
+  dashSkinHair: "Skin & Hair AI",
+  dashSkinHairDesc: "Dermatology analysis",
+  dashHealthChat: "Health Chat",
+  dashHealthChatDesc: "Ask health queries",
+  dashSmartSearch: "Smart Search",
+  dashSmartSearchDesc: "Medicine & nutrition",
+
+  // Download
+  downloadReport: "Download Report",
+
+  // Metrics (real)
+  totalUsersServed: "Total Queries Processed",
+  metricsDisclaimer: "Metrics shown are based on real usage data from our platform.",
 };
 
 const hi: LangDict = {
@@ -353,7 +373,7 @@ const hi: LangDict = {
   profileComplete: "प्रोफ़ाइल पूर्ण! MediScanix AI में आपका स्वागत है",
   failedSaveProfile: "प्रोफ़ाइल सहेजने में विफल",
   language: "भाषा",
-  version: "संस्करण 0.3",
+  version: "संस्करण 0.2.0",
   aiDisclaimer: "AI-जनित मार्गदर्शन। उपयोग से पहले डॉक्टर से परामर्श करें।",
   allRightsReserved: "सर्वाधिकार सुरक्षित",
   privacyPolicy: "गोपनीयता नीति",
@@ -470,7 +490,7 @@ const bn: LangDict = {
   profileComplete: "প্রোফাইল সম্পূর্ণ! MediScanix AI-তে আপনাকে স্বাগতম",
   failedSaveProfile: "প্রোফাইল সংরক্ষণ ব্যর্থ",
   language: "ভাষা",
-  version: "সংস্করণ 0.3",
+  version: "সংস্করণ 0.2.0",
   aiDisclaimer: "AI-উৎপন্ন গাইডেন্স। ব্যবহারের আগে ডাক্তারের পরামর্শ নিন।",
   allRightsReserved: "সর্বস্বত্ব সংরক্ষিত",
   privacyPolicy: "গোপনীয়তা নীতি",

@@ -42,7 +42,7 @@ export function useMedicineSearch() {
   const [loading, setLoading] = useState(false);
   const [activeCategory, setActiveCategory] = useState<SearchCategory>("medicines");
 
-  const search = async (name: string, language = "en", category: SearchCategory = "medicines") => {
+  const search = async (name: string, language = "en", category: SearchCategory = "medicines", userProfile?: { date_of_birth?: string | null; weight?: number | null; height?: number | null; blood_group?: string | null }) => {
     setLoading(true);
     setMedicineName(name);
     setResult(null);
@@ -50,7 +50,7 @@ export function useMedicineSearch() {
 
     try {
       const { data, error } = await supabase.functions.invoke("medicine-search", {
-        body: { medicineName: name, language, category },
+        body: { medicineName: name, language, category, userProfile },
       });
 
       if (error) throw error;

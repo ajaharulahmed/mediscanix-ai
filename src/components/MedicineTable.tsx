@@ -2,6 +2,7 @@ import { Volume2, Star, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
+import DownloadPdfButton from "@/components/DownloadPdfButton";
 import type { MedicineResult } from "@/hooks/useMedicineSearch";
 import { useLanguage } from "@/i18n/LanguageContext";
 
@@ -95,6 +96,7 @@ const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) =>
             )}
           </div>
           <div className="flex gap-2">
+            <DownloadPdfButton title={`AI Analysis for ${medicineName}`} rows={rows} warnings={result.warnings} />
             <button onClick={handleFavorite} className="capsule-btn p-3 group" aria-label={t("save")}>
               <Star className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
             </button>

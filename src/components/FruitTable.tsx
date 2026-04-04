@@ -2,6 +2,7 @@ import { Volume2, Star, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
+import DownloadPdfButton from "@/components/DownloadPdfButton";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 export type FruitResult = {
@@ -97,6 +98,7 @@ const FruitTable = ({ itemName, result, loading }: FruitTableProps) => {
             )}
           </div>
           <div className="flex gap-2">
+            <DownloadPdfButton title={`Nutritional Breakdown — ${itemName}`} rows={rows} warnings={result.warnings} />
             <button onClick={handleFavorite} className="capsule-btn p-3 group" aria-label={t("save")}>
               <Star className="w-5 h-5 text-green-500 group-hover:scale-110 transition-transform" />
             </button>

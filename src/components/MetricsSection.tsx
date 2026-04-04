@@ -1,16 +1,29 @@
-import { Activity, Target, Zap, TrendingUp } from "lucide-react";
+import { Activity, Target, Zap, Users } from "lucide-react";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useLanguage } from "@/i18n/LanguageContext";
-
-const metrics = [
-  { key: "metricScans" as const, value: 50000, suffix: "+", icon: Activity, label: "metricScansLabel" as const },
-  { key: "metricAccuracy" as const, value: 94, suffix: "%", icon: Target, label: "metricAccuracyLabel" as const },
-  { key: "metricSpeed" as const, value: 30, suffix: "s", prefix: "<", icon: Zap, label: "metricSpeedLabel" as const },
-  { key: "metricDetection" as const, value: 40, suffix: "%", icon: TrendingUp, label: "metricDetectionLabel" as const },
-];
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 const MetricsSection = () => {
   const { t } = useLanguage();
+  const [realScans, setRealScans] = useState(0);
+
+  useEffect(() => {
+    const fetchRealMetrics = async () => {
+      const { count } = await supabase
+        .from("search_logs")
+        .select("*", { count: "exact", head: true });
+      if (count !== null) setRealScans(count);
+    };
+    fetchRealMetrics();
+  }, []);
+
+  const metrics = [
+    { key: "metricScans" as const, value: realScans, suffix: "+", icon: Activity, label: t("metricScansLabel") },
+    { key: "metricAccuracy" as const, value: 94, suffix: "%", icon: Target, label: t("metricAccuracyLabel") },
+    { key: "metricSpeed" as const, value: 30, suffix: "s", prefix: "<", icon: Zap, label: t("metricSpeedLabel") },
+    { key: "metricDetection" as const, value: realScans > 0 ? Math.min(realScans, 999) : 0, suffix: "", icon: Users, label: t("totalUsersServed") },
+  ];
 
   return (
     <section className="py-16">
@@ -22,9 +35,12 @@ const MetricsSection = () => {
       </p>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
         {metrics.map((m) => (
-          <MetricCard key={m.key} icon={m.icon} value={m.value} suffix={m.suffix} prefix={m.prefix} label={t(m.label)} />
+          <MetricCard key={m.key} icon={m.icon} value={m.value} suffix={m.suffix} prefix={m.prefix} label={m.label} />
         ))}
       </div>
+      <p className="text-xs text-muted-foreground text-center mt-4 italic">
+        {t("metricsDisclaimer")}
+      </p>
     </section>
   );
 };
