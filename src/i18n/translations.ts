@@ -265,6 +265,10 @@ const en = {
 
   // Download
   downloadReport: "Download Report",
+
+  // Metrics (real)
+  totalUsersServed: "Total Queries Processed",
+  metricsDisclaimer: "Metrics shown are based on real usage data from our platform.",
 };
 
 const hi: LangDict = {
