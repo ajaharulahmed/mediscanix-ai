@@ -2,7 +2,6 @@ import { useState, useRef } from "react";
 import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
 import ActionDashboard from "@/components/ActionDashboard";
-import MetricsSection from "@/components/MetricsSection";
 import HowItWorksSection from "@/components/HowItWorksSection";
 import CapabilitiesSection from "@/components/CapabilitiesSection";
 import TrustBadgesSection from "@/components/TrustBadgesSection";
@@ -23,10 +22,6 @@ import OnboardingForm from "@/components/OnboardingForm";
 import AdminPanel from "@/components/AdminPanel";
 import AdSlot from "@/components/AdSlot";
 import VoiceAssistant from "@/components/VoiceAssistant";
-import MedicalReportAnalyzer from "@/components/MedicalReportAnalyzer";
-import SkinHairAnalyzer from "@/components/SkinHairAnalyzer";
-import SmartHealthChat from "@/components/SmartHealthChat";
-import PrescriptionReader from "@/components/PrescriptionReader";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { useOnboarding } from "@/hooks/useOnboarding";
@@ -52,23 +47,12 @@ const Index = () => {
   const [langOpen, setLangOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
 
-  // Refs for scrolling to sections
-  const medicalReportRef = useRef<HTMLDivElement>(null);
-  const prescriptionRef = useRef<HTMLDivElement>(null);
-  const skinHairRef = useRef<HTMLDivElement>(null);
-  const healthChatRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
 
   const handleDashboardNavigate = (section: string) => {
-    const refMap: Record<string, React.RefObject<HTMLDivElement | null>> = {
-      "medical-report": medicalReportRef,
-      "prescription": prescriptionRef,
-      "skin-hair": skinHairRef,
-      "health-chat": healthChatRef,
-      "smart-search": searchRef,
-    };
-    const ref = refMap[section];
-    ref?.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (section === "smart-search") {
+      searchRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
   const handleSearch = async (name: string) => {
@@ -77,7 +61,6 @@ const Index = () => {
       setAuthOpen(true);
       return;
     }
-    // Fetch user profile for personalized results
     const { data: profile } = await supabase
       .from("profiles")
       .select("date_of_birth, weight, height, blood_group")
@@ -166,10 +149,6 @@ const Index = () => {
       <main className="container mx-auto px-4 pb-20">
         <HeroSection />
         <ActionDashboard onNavigate={handleDashboardNavigate} />
-        <div ref={medicalReportRef}><MedicalReportAnalyzer /></div>
-        <div ref={prescriptionRef}><PrescriptionReader /></div>
-        <div ref={skinHairRef}><SkinHairAnalyzer /></div>
-        <div ref={healthChatRef}><SmartHealthChat /></div>
         <div ref={searchRef}>
           <CategorySelector selected={category} onChange={setCategory} />
           <SearchModule onSearch={handleSearch} onImageAnalyze={category === "medicines" ? handleImageAnalyze : undefined} loading={loading} />
@@ -182,7 +161,6 @@ const Index = () => {
           </>
         )}
         <AdSlot className="my-6" />
-        <MetricsSection />
         <HowItWorksSection />
         <CapabilitiesSection />
         <TrustBadgesSection />
