@@ -71,17 +71,17 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
             >
               <img
                 src={card.icon}
-                alt={t(card.labelKey)}
+                alt={t(card.labelKey as any)}
                 loading="lazy"
                 width={56}
                 height={56}
                 className="w-14 h-14 object-contain group-hover:scale-110 transition-transform duration-300 drop-shadow-lg"
               />
               <span className="text-xs font-bold text-foreground text-center leading-tight">
-                {t(card.labelKey)}
+                {t(card.labelKey as any)}
               </span>
               <span className="text-[10px] text-muted-foreground text-center leading-tight hidden sm:block">
-                {t(card.descKey)}
+                {t(card.descKey as any)}
               </span>
             </button>
           ))}
