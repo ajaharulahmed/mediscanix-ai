@@ -262,6 +262,12 @@ const en = {
   dashHealthChatDesc: "Ask health queries",
   dashSmartSearch: "Smart Search",
   dashSmartSearchDesc: "Medicine & nutrition",
+  dashMedicineSearch: "Medicine Search",
+  dashMedicineSearchDesc: "Search & scan medicines",
+  dashFruitNutrition: "Fruit Nutrition",
+  dashFruitNutritionDesc: "Fruit health benefits",
+  dashVegetableGuide: "Vegetable Guide",
+  dashVegetableGuideDesc: "Vegetable nutrition info",
 
   // Download
   downloadReport: "Download Report",
