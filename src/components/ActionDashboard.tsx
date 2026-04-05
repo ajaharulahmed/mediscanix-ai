@@ -27,14 +27,13 @@ type CardType = {
 };
 
 const cards = [
-  { id: "medical-report", icon: iconMedicalReport, labelKey: "dashMedicalReport" as const, descKey: "dashMedicalReportDesc" as const, color: "from-blue-500/20 to-cyan-500/20", type: "tool" as const },
-  { id: "prescription", icon: iconPrescription, labelKey: "dashPrescription" as const, descKey: "dashPrescriptionDesc" as const, color: "from-green-500/20 to-emerald-500/20", type: "tool" as const },
-  { id: "skin-hair", icon: iconSkinHair, labelKey: "dashSkinHair" as const, descKey: "dashSkinHairDesc" as const, color: "from-pink-500/20 to-purple-500/20", type: "tool" as const },
-  { id: "health-chat", icon: iconHealthChat, labelKey: "dashHealthChat" as const, descKey: "dashHealthChatDesc" as const, color: "from-red-500/20 to-orange-500/20", type: "tool" as const },
-  { id: "medicine-search", icon: iconMedicineSearch, labelKey: "dashMedicineSearch" as const, descKey: "dashMedicineSearchDesc" as const, color: "from-indigo-500/20 to-blue-500/20", type: "search" as const, searchCategory: "medicines" as SearchCategory },
-  { id: "fruit-nutrition", icon: iconFruitNutrition, labelKey: "dashFruitNutrition" as const, descKey: "dashFruitNutritionDesc" as const, color: "from-lime-500/20 to-green-500/20", type: "search" as const, searchCategory: "fruits" as SearchCategory },
-  { id: "vegetable-guide", icon: iconVegetableGuide, labelKey: "dashVegetableGuide" as const, descKey: "dashVegetableGuideDesc" as const, color: "from-orange-500/20 to-amber-500/20", type: "search" as const, searchCategory: "vegetables" as SearchCategory },
-  { id: "smart-search", icon: iconSmartSearch, labelKey: "dashSmartSearch" as const, descKey: "dashSmartSearchDesc" as const, color: "from-amber-500/20 to-teal-500/20", type: "search" as const, searchCategory: "medicines" as SearchCategory },
+  { id: "medical-report", icon: iconMedicalReport, labelKey: "dashMedicalReport", descKey: "dashMedicalReportDesc", color: "from-blue-500/20 to-cyan-500/20", type: "tool" as const },
+  { id: "prescription", icon: iconPrescription, labelKey: "dashPrescription", descKey: "dashPrescriptionDesc", color: "from-green-500/20 to-emerald-500/20", type: "tool" as const },
+  { id: "skin-hair", icon: iconSkinHair, labelKey: "dashSkinHair", descKey: "dashSkinHairDesc", color: "from-pink-500/20 to-purple-500/20", type: "tool" as const },
+  { id: "health-chat", icon: iconHealthChat, labelKey: "dashHealthChat", descKey: "dashHealthChatDesc", color: "from-red-500/20 to-orange-500/20", type: "tool" as const },
+  { id: "medicine-search", icon: iconMedicineSearch, labelKey: "dashMedicineSearch", descKey: "dashMedicineSearchDesc", color: "from-indigo-500/20 to-blue-500/20", type: "search" as const, searchCategory: "medicines" as SearchCategory },
+  { id: "fruit-nutrition", icon: iconFruitNutrition, labelKey: "dashFruitNutrition", descKey: "dashFruitNutritionDesc", color: "from-lime-500/20 to-green-500/20", type: "search" as const, searchCategory: "fruits" as SearchCategory },
+  { id: "vegetable-guide", icon: iconVegetableGuide, labelKey: "dashVegetableGuide", descKey: "dashVegetableGuideDesc", color: "from-orange-500/20 to-amber-500/20", type: "search" as const, searchCategory: "vegetables" as SearchCategory },
 ];
 
 const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
@@ -44,7 +43,7 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
 
   const handleClick = (card: typeof cards[0]) => {
     if (card.type === "search" && card.searchCategory) {
-      setActiveSearch({ category: card.searchCategory, title: t(card.labelKey) });
+      setActiveSearch({ category: card.searchCategory, title: t(card.labelKey as any) });
     } else {
       setActiveTool(card.id);
     }
