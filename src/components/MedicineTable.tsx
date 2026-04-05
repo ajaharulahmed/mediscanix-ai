@@ -6,11 +6,19 @@ import DownloadPdfButton from "@/components/DownloadPdfButton";
 import type { MedicineResult } from "@/hooks/useMedicineSearch";
 import { useLanguage } from "@/i18n/LanguageContext";
 
+import iconDosage from "@/assets/icon-dosage-glass.png";
+import iconTiming from "@/assets/icon-timing-watch.png";
+import iconMethod from "@/assets/icon-method-thought.png";
+import iconMeal from "@/assets/icon-meal-relation.png";
+import iconRecovery from "@/assets/icon-recovery-tips.png";
+
 interface MedicineTableProps {
   medicineName: string;
   result: MedicineResult;
   loading?: boolean;
 }
+
+const ROW_ICONS = [iconDosage, iconTiming, iconMethod, iconMeal, iconRecovery];
 
 const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) => {
   const { t } = useLanguage();
@@ -62,6 +70,7 @@ const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) =>
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
               <div key={i} className="flex items-start gap-4 p-4 rounded-2xl bg-background">
+                <Skeleton className="h-8 w-8 rounded-xl" />
                 <Skeleton className="h-4 w-[140px]" />
                 <Skeleton className="h-4 flex-1" />
               </div>
@@ -109,7 +118,15 @@ const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) =>
         <div className="space-y-3">
           {rows.map((row, i) => (
             <div key={row.label} className="flex items-start gap-4 p-4 rounded-2xl bg-background animate-fade-in" style={{ animationDelay: `${i * 80}ms` }}>
-              <span className="text-sm font-semibold text-primary whitespace-nowrap min-w-[140px]">{row.label}</span>
+              <img
+                src={ROW_ICONS[i]}
+                alt={row.label}
+                loading="lazy"
+                width={32}
+                height={32}
+                className="w-8 h-8 object-contain rounded-xl shadow-md flex-shrink-0"
+              />
+              <span className="text-sm font-semibold text-primary whitespace-nowrap min-w-[120px]">{row.label}</span>
               <span className="text-sm text-foreground">{row.value}</span>
             </div>
           ))}
