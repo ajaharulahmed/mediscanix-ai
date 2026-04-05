@@ -4,7 +4,7 @@ import iconMedicalReport from "@/assets/icon-medical-report.png";
 import iconPrescription from "@/assets/icon-prescription.png";
 import iconSkinHair from "@/assets/icon-skin-hair.png";
 import iconHealthChat from "@/assets/icon-health-chat.png";
-import iconSmartSearch from "@/assets/icon-smart-search.png";
+
 import iconMedicineSearch from "@/assets/icon-medicine-search.png";
 import iconFruitNutrition from "@/assets/icon-fruit-nutrition.png";
 import iconVegetableGuide from "@/assets/icon-vegetable-guide.png";
