@@ -10,41 +10,44 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    // Try to authenticate but allow anonymous access
+    let userId: string | null = null;
+
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    if (authHeader?.startsWith("Bearer ")) {
+      const token = authHeader.slice(7);
+      const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+
+      // Only attempt user auth if the token is NOT the anon key
+      if (token !== anonKey) {
+        const supabase = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          anonKey,
+          { global: { headers: { Authorization: authHeader } } }
+        );
+        const { data: { user } } = await supabase.auth.getUser();
+        userId = user?.id || null;
+      }
     }
 
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } }
-    );
+    // Rate limit only for authenticated users
+    if (userId) {
+      const serviceClient = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      );
 
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
-    if (userError || !user?.id) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      const { data: allowed } = await serviceClient.rpc("check_rate_limit", {
+        _user_id: userId,
+        _function_name: "health-chat",
+        _max_calls: 20,
       });
-    }
 
-    const serviceClient = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    );
-
-    const { data: allowed } = await serviceClient.rpc("check_rate_limit", {
-      _user_id: user.id,
-      _function_name: "health-chat",
-      _max_calls: 20,
-    });
-
-    if (!allowed) {
-      return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again later." }), {
-        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      if (!allowed) {
+        return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again later." }), {
+          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     const { messages, language } = await req.json();
@@ -64,7 +67,14 @@ serve(async (req) => {
       }
     }
 
-    const ALLOWED_LANGS = ["en", "es", "fr", "de", "ar", "zh", "hi", "pt", "bn", "ta", "te", "kn", "ml", "mr", "gu", "pa", "ur"];
+    // Limit anonymous users to 3 messages per conversation
+    if (!userId && messages.length > 6) {
+      return new Response(JSON.stringify({ error: "Please sign in for extended conversations." }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const ALLOWED_LANGS = ["en", "es", "fr", "de", "ar", "zh", "hi", "pt", "bn", "ta", "te", "kn", "ml", "mr", "gu", "pa", "ur", "as"];
     const lang = language && ALLOWED_LANGS.includes(language) ? language : "en";
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
@@ -96,7 +106,7 @@ ${lang !== "en" ? `Respond in language code: ${lang}.` : ""}`;
         model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: systemPrompt },
-          ...messages.slice(-10), // Keep last 10 messages for context
+          ...messages.slice(-10),
         ],
         stream: true,
       }),

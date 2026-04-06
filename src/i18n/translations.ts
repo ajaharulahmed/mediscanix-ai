@@ -269,6 +269,15 @@ const en = {
   dashVegetableGuide: "Vegetable Guide",
   dashVegetableGuideDesc: "Vegetable nutrition info",
 
+  // Chat
+  chatDisclaimer: "⚠️ Information provided is sourced from the web via AI for educational purposes only. Always consult a certified doctor before taking any medicine or following this advice.",
+  clearChat: "Clear chat",
+  rateLimitExceeded: "Rate limit exceeded. Please try again later.",
+
+  // Search placeholders
+  typeFruitName: "Type fruit name...",
+  typeVegetableName: "Type vegetable name...",
+
   // Download
   downloadReport: "Download Report",
 
@@ -392,6 +401,11 @@ const hi: LangDict = {
   noActivityLogs: "अभी तक कोई गतिविधि लॉग नहीं",
   noUsersRegistered: "कोई उपयोगकर्ता पंजीकृत नहीं",
   accessDenied: "पहुँच अस्वीकृत।",
+  chatDisclaimer: "⚠️ यहाँ दी गई जानकारी AI द्वारा वेब से प्राप्त शैक्षिक उद्देश्यों के लिए है। कोई भी दवा लेने या इस सलाह का पालन करने से पहले हमेशा प्रमाणित डॉक्टर से परामर्श करें।",
+  clearChat: "चैट साफ़ करें",
+  rateLimitExceeded: "दर सीमा पार हो गई। कृपया बाद में पुनः प्रयास करें।",
+  typeFruitName: "फल का नाम टाइप करें...",
+  typeVegetableName: "सब्जी का नाम टाइप करें...",
 };
 
 const bn: LangDict = {
@@ -509,6 +523,11 @@ const bn: LangDict = {
   noActivityLogs: "এখনও কোনো কার্যকলাপ লগ নেই",
   noUsersRegistered: "কোনো ব্যবহারকারী নিবন্ধিত নেই",
   accessDenied: "প্রবেশ অস্বীকৃত।",
+  chatDisclaimer: "⚠️ এখানে প্রদত্ত তথ্য শুধুমাত্র শিক্ষামূলক উদ্দেশ্যে AI দ্বারা ওয়েব থেকে সংগ্রহ করা হয়েছে। কোনো ওষুধ খাওয়ার আগে সর্বদা প্রত্যয়িত ডাক্তারের পরামর্শ নিন।",
+  clearChat: "চ্যাট মুছুন",
+  rateLimitExceeded: "রেট সীমা অতিক্রম হয়েছে। পরে আবার চেষ্টা করুন।",
+  typeFruitName: "ফলের নাম টাইপ করুন...",
+  typeVegetableName: "সবজির নাম টাইপ করুন...",
 };
 
 const as: LangDict = {

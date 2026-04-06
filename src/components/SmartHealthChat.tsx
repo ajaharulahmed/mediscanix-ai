@@ -12,8 +12,6 @@ interface ChatMessage {
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/health-chat`;
 
-const MEDICAL_DISCLAIMER = "⚠️ Information provided is sourced from the web via AI for educational purposes only. Always consult a certified doctor before taking any medicine or following this advice. We take absolutely no responsibility or liability for any side effects, health issues, or problems that arise from using this information without professional medical consultation.";
-
 const SmartHealthChat = () => {
   const { t, language } = useLanguage();
   const { user } = useAuth();
@@ -28,10 +26,6 @@ const SmartHealthChat = () => {
 
   const sendMessage = async () => {
     if (!input.trim()) return;
-    if (!user) {
-      toast.error(t("loginToSearch") || "Please log in first");
-      return;
-    }
 
     const userMsg: ChatMessage = { role: "user", content: input.trim() };
     const updatedMessages = [...messages, userMsg];
@@ -53,27 +47,32 @@ const SmartHealthChat = () => {
     };
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const token = session?.access_token;
-      if (!token) {
-        toast.error(t("loginToSearch") || "Please log in first");
-        setMessages(prev => prev.slice(0, -1));
-        setIsLoading(false);
-        return;
+      // Build headers: use JWT if logged in, anon key otherwise
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      };
+
+      if (user) {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.access_token) {
+          headers.Authorization = `Bearer ${session.access_token}`;
+        }
+      }
+
+      // If no auth token, send anon key as bearer for edge function access
+      if (!headers.Authorization) {
+        headers.Authorization = `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`;
       }
 
       const resp = await fetch(CHAT_URL, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-        },
+        headers,
         body: JSON.stringify({ messages: updatedMessages, language }),
       });
 
       if (resp.status === 429) {
-        toast.error("Rate limit exceeded. Please try again later.");
+        toast.error(t("rateLimitExceeded") || "Rate limit exceeded. Please try again later.");
         setMessages(prev => prev.slice(0, -1));
         setIsLoading(false);
         return;
@@ -149,14 +148,16 @@ const SmartHealthChat = () => {
     }
   };
 
+  const MEDICAL_DISCLAIMER = t("chatDisclaimer") || "⚠️ Information provided is sourced from the web via AI for educational purposes only. Always consult a certified doctor before taking any medicine or following this advice.";
+
   return (
     <section className="max-w-2xl mx-auto mb-8">
       <div className="neu-card overflow-hidden">
         <div className="flex items-center gap-3 px-6 py-4 border-b border-border">
           <span className="text-2xl">💬</span>
           <div>
-            <h3 className="font-bold text-foreground">{t("healthChat") || "Smart Health Chat"}</h3>
-            <p className="text-xs text-muted-foreground">{t("healthChatDesc") || "Ask health questions, get instant AI guidance"}</p>
+            <h3 className="font-bold text-foreground">{t("healthChat")}</h3>
+            <p className="text-xs text-muted-foreground">{t("healthChatDesc")}</p>
           </div>
         </div>
 
@@ -168,13 +169,13 @@ const SmartHealthChat = () => {
                 <MessageCircle className="w-7 h-7 text-primary" />
               </div>
               <p className="text-sm text-muted-foreground max-w-xs">
-                {t("healthChatWelcome") || "Ask me about symptoms, remedies, nutrition, pregnancy tips, or general wellness!"}
+                {t("healthChatWelcome")}
               </p>
               <div className="flex flex-wrap gap-2 justify-center mt-2">
                 {[
-                  t("chatSuggestion1") || "Headache remedies",
-                  t("chatSuggestion2") || "Pregnancy diet tips",
-                  t("chatSuggestion3") || "How to reduce stress",
+                  t("chatSuggestion1"),
+                  t("chatSuggestion2"),
+                  t("chatSuggestion3"),
                 ].map((s, i) => (
                   <button
                     key={i}
@@ -228,7 +229,7 @@ const SmartHealthChat = () => {
             <button
               onClick={() => setMessages([])}
               className="p-2 text-muted-foreground hover:text-destructive transition-colors"
-              title="Clear chat"
+              title={t("clearChat") || "Clear chat"}
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -238,7 +239,7 @@ const SmartHealthChat = () => {
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={e => e.key === "Enter" && !isLoading && sendMessage()}
-            placeholder={t("typeHealthQuestion") || "Ask a health question..."}
+            placeholder={t("typeHealthQuestion")}
             className="neu-input flex-1 text-foreground placeholder:text-muted-foreground text-sm"
             disabled={isLoading}
           />
