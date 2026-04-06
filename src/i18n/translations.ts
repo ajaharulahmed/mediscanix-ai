@@ -269,6 +269,15 @@ const en = {
   dashVegetableGuide: "Vegetable Guide",
   dashVegetableGuideDesc: "Vegetable nutrition info",
 
+  // Chat
+  chatDisclaimer: "⚠️ Information provided is sourced from the web via AI for educational purposes only. Always consult a certified doctor before taking any medicine or following this advice.",
+  clearChat: "Clear chat",
+  rateLimitExceeded: "Rate limit exceeded. Please try again later.",
+
+  // Search placeholders
+  typeFruitName: "Type fruit name...",
+  typeVegetableName: "Type vegetable name...",
+
   // Download
   downloadReport: "Download Report",
 
