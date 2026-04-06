@@ -25,7 +25,7 @@ const TrustBadgesSection = () => {
             <p className="text-xs text-muted-foreground">{t("trustEncryptionDesc")}</p>
           </div>
         </div>
-        <div className="neu-card flex items-center gap-4 group hover:scale-[1.02] transition-transform duration-300">
+        <div className="neu-card flex flex-col items-center text-center gap-3 group hover:scale-[1.02] transition-transform duration-300">
           <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
             <Globe className="w-6 h-6 text-primary" />
           </div>
