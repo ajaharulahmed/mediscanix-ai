@@ -7,7 +7,7 @@ const TrustBadgesSection = () => {
   return (
     <section className="py-12">
       <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div className="neu-card flex items-center gap-4 group hover:scale-[1.02] transition-transform duration-300">
+        <div className="neu-card flex flex-col items-center text-center gap-3 group hover:scale-[1.02] transition-transform duration-300">
           <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
             <ShieldCheck className="w-6 h-6 text-primary" />
           </div>
