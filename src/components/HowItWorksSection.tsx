@@ -21,7 +21,7 @@ const HowItWorksSection = () => {
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-5xl mx-auto">
         {steps.map((s) => (
-          <div key={s.num} className="neu-card relative group hover:scale-[1.02] transition-transform duration-300">
+          <div key={s.num} className="neu-card relative group hover:scale-[1.02] transition-transform duration-300 flex flex-col items-center text-center">
             <span className="font-display text-5xl font-bold text-primary/10 absolute top-3 right-4">
               {s.num}
             </span>
