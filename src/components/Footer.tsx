@@ -10,7 +10,6 @@ const Footer = () => {
   const footerLinks = [
     { label: t("privacyPolicy"), action: "privacy" as const },
     { label: t("termsOfService"), action: "terms" as const },
-    { label: t("contactUs"), action: "contact" as const },
   ];
 
   return (

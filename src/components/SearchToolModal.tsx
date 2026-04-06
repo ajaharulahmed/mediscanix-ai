@@ -1,7 +1,5 @@
 import { useState, useRef } from "react";
-import { Camera, ImagePlus, Search, ScanLine, Loader2, Sparkles } from "lucide-react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { X } from "lucide-react";
+import { Camera, ImagePlus, Search, ScanLine, Loader2, Sparkles, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -42,6 +40,8 @@ const SearchToolModal = ({ open, onClose, category, title }: SearchToolModalProp
   const videoRef = useRef<HTMLVideoElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+
+  if (!open) return null;
 
   const suggestions = SUGGESTIONS[category];
   const filteredSuggestions = query.length > 0
@@ -159,6 +159,8 @@ const SearchToolModal = ({ open, onClose, category, title }: SearchToolModalProp
     }
   };
 
+  const placeholderKey = category === "medicines" ? "typeMedicineName" : category === "fruits" ? "typeFruitName" : "typeVegetableName";
+
   const tabs = [
     { id: "text" as const, label: t("search"), icon: Search },
     { id: "camera" as const, label: t("camera"), icon: Camera },
@@ -166,164 +168,160 @@ const SearchToolModal = ({ open, onClose, category, title }: SearchToolModalProp
   ];
 
   return (
-    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-w-3xl w-[95vw] max-h-[90vh] overflow-y-auto p-0 gap-0 bg-background border-border">
-        <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 border-b border-border bg-background/95 backdrop-blur-sm">
-          <h2 className="font-display font-bold text-foreground text-lg">{title}</h2>
-          <button onClick={onClose} className="capsule-btn p-2">
-            <X className="w-5 h-5 text-muted-foreground" />
-          </button>
+    <div className="fixed inset-0 z-50 bg-background flex flex-col animate-fade-in">
+      {/* Header */}
+      <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-background/95 backdrop-blur-sm">
+        <button onClick={onClose} className="capsule-btn p-2">
+          <ArrowLeft className="w-5 h-5 text-muted-foreground" />
+        </button>
+        <h2 className="font-display font-bold text-foreground text-lg">{title}</h2>
+      </div>
+
+      {/* Scrollable content */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        {/* Tabs */}
+        <div className="flex justify-center gap-3">
+          {tabs.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => {
+                setActiveTab(tab.id);
+                if (tab.id !== "camera") stopCamera();
+                if (tab.id === "text") clearPreview();
+              }}
+              className={`capsule-btn px-5 py-2.5 flex items-center gap-2 text-sm font-semibold transition-all duration-200 ${
+                activeTab === tab.id ? "capsule-btn-primary" : "text-muted-foreground"
+              }`}
+            >
+              <tab.icon className="w-4 h-4" />
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-        <div className="p-4 space-y-4">
-          {/* Tabs */}
-          <div className="flex justify-center gap-3">
-            {tabs.map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  if (tab.id !== "camera") stopCamera();
-                  if (tab.id === "text") clearPreview();
-                }}
-                className={`capsule-btn px-5 py-2.5 flex items-center gap-2 text-sm font-semibold transition-all duration-200 ${
-                  activeTab === tab.id ? "capsule-btn-primary" : "text-muted-foreground"
-                }`}
-              >
-                <tab.icon className="w-4 h-4" />
-                {tab.label}
-              </button>
-            ))}
-          </div>
+        {/* Text Search */}
+        {activeTab === "text" && (
+          <div className="neu-card max-w-2xl mx-auto">
+            <div className="relative">
+              <div className="flex items-center gap-3">
+                <input
+                  type="text"
+                  value={query}
+                  onChange={e => { setQuery(e.target.value); setShowSuggestions(true); }}
+                  onKeyDown={e => e.key === "Enter" && handleSubmit()}
+                  placeholder={t(placeholderKey as any) || `Type ${category} name...`}
+                  className="neu-input flex-1 text-foreground placeholder:text-muted-foreground"
+                />
+                <button onClick={handleSubmit} disabled={loading} className="capsule-btn-primary capsule-btn px-6 py-3 flex items-center gap-2 text-sm font-semibold">
+                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                  {t("search")}
+                </button>
+              </div>
+              {showSuggestions && filteredSuggestions.length > 0 && (
+                <div className="absolute top-full left-0 right-0 mt-2 neu-card p-2 z-10 space-y-1">
+                  {filteredSuggestions.map(s => (
+                    <button
+                      key={s}
+                      onClick={() => { setQuery(s); setShowSuggestions(false); handleSearch(s); }}
+                      className="w-full text-left px-4 py-2 rounded-full text-sm text-foreground hover:bg-accent transition-colors"
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
-          {/* Text Search */}
-          {activeTab === "text" && (
-            <div className="neu-card">
-              <div className="relative">
-                <div className="flex items-center gap-3">
-                  <input
-                    type="text"
-                    value={query}
-                    onChange={e => { setQuery(e.target.value); setShowSuggestions(true); }}
-                    onKeyDown={e => e.key === "Enter" && handleSubmit()}
-                    placeholder={
-                      category === "medicines" ? (t("typeMedicineName") || "Type medicine name...")
-                      : category === "fruits" ? "Type fruit name..."
-                      : "Type vegetable name..."
-                    }
-                    className="neu-input flex-1 text-foreground placeholder:text-muted-foreground"
-                  />
-                  <button onClick={handleSubmit} disabled={loading} className="capsule-btn-primary capsule-btn px-6 py-3 flex items-center gap-2 text-sm font-semibold">
-                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-                    {t("search")}
+            {/* Quick suggestions */}
+            <div className="flex flex-wrap gap-2 mt-4">
+              {suggestions.slice(0, 4).map(s => (
+                <button
+                  key={s}
+                  onClick={() => { setQuery(s); handleSearch(s); }}
+                  className="capsule-btn px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Camera */}
+        {activeTab === "camera" && (
+          <div className="neu-card max-w-2xl mx-auto flex flex-col items-center gap-4 py-6">
+            {previewUrl && !capturing ? (
+              <>
+                <img src={previewUrl} alt="Captured" className="w-full max-w-sm rounded-2xl shadow-lg" />
+                <div className="flex gap-3">
+                  <button onClick={handleImageAnalyze} disabled={loading} className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold flex items-center gap-2">
+                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                    {loading ? t("analyzing") : t("analyzeMedicine")}
+                  </button>
+                  <button onClick={clearPreview} className="capsule-btn px-6 py-3 text-sm font-semibold text-foreground">
+                    {t("retake")}
                   </button>
                 </div>
-                {showSuggestions && filteredSuggestions.length > 0 && (
-                  <div className="absolute top-full left-0 right-0 mt-2 neu-card p-2 z-10 space-y-1">
-                    {filteredSuggestions.map(s => (
-                      <button
-                        key={s}
-                        onClick={() => { setQuery(s); setShowSuggestions(false); handleSearch(s); }}
-                        className="w-full text-left px-4 py-2 rounded-full text-sm text-foreground hover:bg-accent transition-colors"
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+              </>
+            ) : capturing ? (
+              <>
+                <video ref={videoRef} className="w-full max-w-sm rounded-2xl" autoPlay playsInline muted />
+                <div className="flex gap-3">
+                  <button onClick={capturePhoto} className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold">{t("capture")}</button>
+                  <button onClick={stopCamera} className="capsule-btn px-6 py-3 text-sm font-semibold text-foreground">{t("cancel")}</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="w-20 h-20 rounded-full bg-accent flex items-center justify-center animate-float">
+                  <ScanLine className="w-10 h-10 text-primary" />
+                </div>
+                <p className="text-muted-foreground text-center">{t("pointCamera")}</p>
+                <button onClick={openCamera} className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold">{t("openCamera")}</button>
+                <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFileSelect} />
+              </>
+            )}
+          </div>
+        )}
 
-              {/* Quick suggestions */}
-              <div className="flex flex-wrap gap-2 mt-4">
-                {suggestions.slice(0, 4).map(s => (
-                  <button
-                    key={s}
-                    onClick={() => { setQuery(s); handleSearch(s); }}
-                    className="capsule-btn px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    {s}
+        {/* Upload */}
+        {activeTab === "upload" && (
+          <div className="neu-card max-w-2xl mx-auto flex flex-col items-center gap-4 py-6">
+            {previewUrl ? (
+              <>
+                <img src={previewUrl} alt="Selected" className="w-full max-w-sm rounded-2xl shadow-lg" />
+                <div className="flex gap-3">
+                  <button onClick={handleImageAnalyze} disabled={loading} className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold flex items-center gap-2">
+                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                    {loading ? t("analyzing") : t("analyzeMedicine")}
                   </button>
-                ))}
-              </div>
-            </div>
-          )}
+                  <button onClick={() => { clearPreview(); fileInputRef.current?.click(); }} className="capsule-btn px-6 py-3 text-sm font-semibold text-foreground">
+                    {t("chooseAnother")}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="w-20 h-20 rounded-full bg-accent flex items-center justify-center animate-float">
+                  <ImagePlus className="w-10 h-10 text-primary" />
+                </div>
+                <p className="text-muted-foreground text-center">{t("uploadPhoto")}</p>
+                <button onClick={() => fileInputRef.current?.click()} className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold">{t("chooseFile")}</button>
+              </>
+            )}
+            <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileSelect} />
+          </div>
+        )}
 
-          {/* Camera */}
-          {activeTab === "camera" && (
-            <div className="neu-card flex flex-col items-center gap-4 py-6">
-              {previewUrl && !capturing ? (
-                <>
-                  <img src={previewUrl} alt="Captured" className="w-full max-w-sm rounded-2xl shadow-lg" />
-                  <div className="flex gap-3">
-                    <button onClick={handleImageAnalyze} disabled={loading} className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold flex items-center gap-2">
-                      {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                      {loading ? t("analyzing") : t("analyzeMedicine")}
-                    </button>
-                    <button onClick={clearPreview} className="capsule-btn px-6 py-3 text-sm font-semibold text-foreground">
-                      {t("retake")}
-                    </button>
-                  </div>
-                </>
-              ) : capturing ? (
-                <>
-                  <video ref={videoRef} className="w-full max-w-sm rounded-2xl" autoPlay playsInline muted />
-                  <div className="flex gap-3">
-                    <button onClick={capturePhoto} className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold">{t("capture")}</button>
-                    <button onClick={stopCamera} className="capsule-btn px-6 py-3 text-sm font-semibold text-foreground">{t("cancel")}</button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="w-20 h-20 rounded-full bg-accent flex items-center justify-center animate-float">
-                    <ScanLine className="w-10 h-10 text-primary" />
-                  </div>
-                  <p className="text-muted-foreground text-center">{t("pointCamera")}</p>
-                  <button onClick={openCamera} className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold">{t("openCamera")}</button>
-                  <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFileSelect} />
-                </>
-              )}
-            </div>
-          )}
-
-          {/* Upload */}
-          {activeTab === "upload" && (
-            <div className="neu-card flex flex-col items-center gap-4 py-6">
-              {previewUrl ? (
-                <>
-                  <img src={previewUrl} alt="Selected" className="w-full max-w-sm rounded-2xl shadow-lg" />
-                  <div className="flex gap-3">
-                    <button onClick={handleImageAnalyze} disabled={loading} className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold flex items-center gap-2">
-                      {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                      {loading ? t("analyzing") : t("analyzeMedicine")}
-                    </button>
-                    <button onClick={() => { clearPreview(); fileInputRef.current?.click(); }} className="capsule-btn px-6 py-3 text-sm font-semibold text-foreground">
-                      {t("chooseAnother")}
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="w-20 h-20 rounded-full bg-accent flex items-center justify-center animate-float">
-                    <ImagePlus className="w-10 h-10 text-primary" />
-                  </div>
-                  <p className="text-muted-foreground text-center">{t("uploadPhoto")}</p>
-                  <button onClick={() => fileInputRef.current?.click()} className="capsule-btn-primary capsule-btn px-8 py-3 text-sm font-semibold">{t("chooseFile")}</button>
-                </>
-              )}
-              <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileSelect} />
-            </div>
-          )}
-
-          {/* Results */}
-          {(loading || result) && (
-            <div className="mt-4">
-              {renderResult()}
-              {result && <VoiceAssistant reportContext={result as Record<string, any>} itemName={medicineName} />}
-            </div>
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
+        {/* Results */}
+        {(loading || result) && (
+          <div className="mt-4 max-w-2xl mx-auto">
+            {renderResult()}
+            {result && <VoiceAssistant reportContext={result as Record<string, any>} itemName={medicineName} />}
+          </div>
+        )}
+      </div>
+    </div>
   );
 };
 
