@@ -26,13 +26,17 @@ interface ReportResult {
   error_message?: string;
 }
 
-const REPORT_TYPES: { id: ReportType; label: string; emoji: string }[] = [
-  { id: "xray", label: "X-Ray", emoji: "🩻" },
-  { id: "mri", label: "MRI", emoji: "🧠" },
-  { id: "ct_scan", label: "CT Scan", emoji: "📡" },
-  { id: "blood_report", label: "Blood Report", emoji: "🩸" },
-  { id: "general", label: "General", emoji: "📋" },
-];
+const MedicalReportAnalyzer = () => {
+  const { t, language } = useLanguage();
+  const { user } = useAuth();
+
+  const REPORT_TYPES: { id: ReportType; label: string; emoji: string }[] = [
+    { id: "xray", label: t("xray"), emoji: "🩻" },
+    { id: "mri", label: t("mri"), emoji: "🧠" },
+    { id: "ct_scan", label: t("ctScan"), emoji: "📡" },
+    { id: "blood_report", label: t("bloodReport"), emoji: "🩸" },
+    { id: "general", label: t("general"), emoji: "📋" },
+  ];
 
 const MedicalReportAnalyzer = () => {
   const { t, language } = useLanguage();
