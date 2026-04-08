@@ -195,8 +195,8 @@ const PrescriptionReader = () => {
               {/* Raw text */}
               {result.raw_text && (
                 <details className="group">
-                  <summary className="text-sm font-semibold text-muted-foreground cursor-pointer flex items-center gap-2">
-                    <FileText className="w-4 h-4" /> Extracted Raw Text
+                   <summary className="text-sm font-semibold text-muted-foreground cursor-pointer flex items-center gap-2">
+                     <FileText className="w-4 h-4" /> {t("extractedRawText")}
                   </summary>
                   <div className="mt-2 p-3 rounded-xl bg-accent/50 text-xs text-foreground whitespace-pre-wrap font-mono">
                     {result.raw_text}
