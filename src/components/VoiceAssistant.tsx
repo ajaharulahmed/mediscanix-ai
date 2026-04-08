@@ -179,8 +179,8 @@ const VoiceAssistant = ({ reportContext, itemName }: VoiceAssistantProps) => {
                       ? "bg-destructive text-destructive-foreground animate-pulse"
                       : "bg-primary text-primary-foreground hover:scale-110"
                   }`}
-                  aria-label={listening ? "Stop listening" : "Start listening"}
-                >
+                   aria-label={listening ? t("stopListening") : t("startListening")}
+                 >
                   {listening ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
                 </button>
 
