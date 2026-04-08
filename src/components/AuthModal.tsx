@@ -130,7 +130,7 @@ const AuthModal = ({ open, onClose }: AuthModalProps) => {
 
             {mode === "login" && (
               <p className="text-center text-sm text-muted-foreground mt-2">
-                <button onClick={() => setForgotMode(true)} className="text-primary font-medium hover:underline">Forgot password?</button>
+                <button onClick={() => setForgotMode(true)} className="text-primary font-medium hover:underline">{t("forgotPassword")}</button>
               </p>
             )}
 

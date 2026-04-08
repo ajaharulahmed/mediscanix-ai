@@ -284,6 +284,56 @@ const en = {
   // Metrics (real)
   totalUsersServed: "Total Queries Processed",
   metricsDisclaimer: "Metrics shown are based on real usage data from our platform.",
+
+  // Auth (additional)
+  forgotPassword: "Forgot password?",
+  sendResetLink: "Send Reset Link",
+  resetLinkSent: "Password reset link sent! Check your email.",
+  resetFailed: "Failed to send reset email. Please try again.",
+  backToLogin: "Back to login",
+  accountCreated: "Account created! You can now sign in.",
+  creditsExhausted: "AI credits exhausted. Please try again later.",
+  failedGetResponse: "Failed to get response",
+
+  // Medical Report (additional)
+  areasOfConcern: "Areas of Concern",
+  recommendations: "Recommendations",
+  confidence: "confidence",
+  status: "Status",
+  area: "Area",
+  observation: "Observation",
+  xray: "X-Ray",
+  mri: "MRI",
+  ctScan: "CT Scan",
+  bloodReport: "Blood Report",
+  general: "General",
+
+  // Prescription (additional)
+  extractedRawText: "Extracted Raw Text",
+  medicinesFound: "Medicines Found",
+  additionalInstructions: "Additional Instructions",
+
+  // Skin Hair (additional)
+  skin: "Skin",
+  hairScalp: "Hair / Scalp",
+  nails: "Nails",
+  feature: "Feature",
+  severity: "Severity",
+  possibleConditions: "Possible Conditions",
+  careRecommendations: "Care Recommendations",
+  homeRemedies: "Home Remedies",
+  whenToSeeDoctor: "When to See a Doctor",
+
+  // Voice Assistant (additional)
+  speechNotSupported: "Speech recognition not supported in this browser.",
+  micDenied: "Microphone access denied. Please allow microphone access.",
+  failedGetAnswer: "Failed to get answer. Please try again.",
+  startListening: "Start listening",
+  stopListening: "Stop listening",
+  stopSpeaking: "Stop speaking",
+
+  // ToolModal
+  loadingText: "Loading...",
 };
 
 const hi: LangDict = {
