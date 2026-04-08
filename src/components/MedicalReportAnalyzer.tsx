@@ -229,9 +229,9 @@ const MedicalReportAnalyzer = () => {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-border">
-                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">Status</th>
-                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">Area</th>
-                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">Observation</th>
+                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("status")}</th>
+                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("area")}</th>
+                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("observation")}</th>
                       </tr>
                     </thead>
                     <tbody>
