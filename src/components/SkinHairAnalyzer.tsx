@@ -27,12 +27,16 @@ interface SkinHairResult {
   error_message?: string;
 }
 
-const ANALYSIS_TYPES: { id: AnalysisType; label: string; emoji: string }[] = [
-  { id: "skin", label: "Skin", emoji: "🧴" },
-  { id: "hair", label: "Hair / Scalp", emoji: "💇" },
-  { id: "nail", label: "Nails", emoji: "💅" },
-  { id: "general", label: "General", emoji: "🔍" },
-];
+const SkinHairAnalyzer = () => {
+  const { t, language } = useLanguage();
+  const { user } = useAuth();
+
+  const ANALYSIS_TYPES: { id: AnalysisType; label: string; emoji: string }[] = [
+    { id: "skin", label: t("skin"), emoji: "🧴" },
+    { id: "hair", label: t("hairScalp"), emoji: "💇" },
+    { id: "nail", label: t("nails"), emoji: "💅" },
+    { id: "general", label: t("general"), emoji: "🔍" },
+  ];
 
 const SkinHairAnalyzer = () => {
   const { t, language } = useLanguage();
