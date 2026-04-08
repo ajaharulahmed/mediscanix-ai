@@ -92,7 +92,7 @@ const VoiceAssistant = ({ reportContext, itemName }: VoiceAssistantProps) => {
       speakAnswer(ans);
     } catch (e: any) {
       console.error("Voice QA error:", e);
-      toast.error("Failed to get answer. Please try again.");
+      toast.error(t("failedGetAnswer"));
     } finally {
       setProcessing(false);
     }
