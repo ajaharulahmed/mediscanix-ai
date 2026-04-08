@@ -139,7 +139,7 @@ const SmartHealthChat = () => {
         }
       }
     } catch (err: any) {
-      toast.error(err.message || "Failed to get response");
+      toast.error(err.message || t("failedGetResponse"));
       if (!assistantSoFar) {
         setMessages(prev => prev.slice(0, -1));
       }

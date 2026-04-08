@@ -188,7 +188,7 @@ const VoiceAssistant = ({ reportContext, itemName }: VoiceAssistantProps) => {
                   <button
                     onClick={stopSpeaking}
                     className="w-10 h-10 rounded-full bg-muted flex items-center justify-center hover:scale-110 transition-transform"
-                    aria-label="Stop speaking"
+                    aria-label={t("stopSpeaking")}
                   >
                     <VolumeX className="w-5 h-5 text-foreground" />
                   </button>

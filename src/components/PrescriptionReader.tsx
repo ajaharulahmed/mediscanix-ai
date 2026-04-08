@@ -243,7 +243,7 @@ const PrescriptionReader = () => {
               {/* Additional instructions */}
               {result.additional_instructions && (
                 <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20">
-                  <h5 className="font-semibold text-primary text-sm mb-1">Additional Instructions</h5>
+                  <h5 className="font-semibold text-primary text-sm mb-1">{t("additionalInstructions")}</h5>
                   <p className="text-sm text-foreground">{result.additional_instructions}</p>
                 </div>
               )}

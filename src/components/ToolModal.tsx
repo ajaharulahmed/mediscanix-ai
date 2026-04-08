@@ -27,7 +27,7 @@ const LoadingSpinner = () => (
       <div className="absolute inset-0 rounded-full border-4 border-t-primary animate-spin" />
       <div className="absolute inset-2 rounded-full border-4 border-t-accent-foreground border-transparent animate-spin" style={{ animationDirection: "reverse", animationDuration: "0.8s" }} />
     </div>
-    <p className="text-sm text-muted-foreground animate-pulse">Loading...</p>
+    <p className="text-sm text-muted-foreground animate-pulse">{t("loadingText")}</p>
   </div>
 );
 

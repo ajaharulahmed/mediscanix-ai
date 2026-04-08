@@ -258,9 +258,9 @@ const SkinHairAnalyzer = () => {
               {/* When to see doctor */}
               {result.when_to_see_doctor && (
                 <div className="p-4 rounded-2xl bg-destructive/10 border border-destructive/20">
-                  <h5 className="font-semibold text-destructive text-sm mb-2 flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4" /> When to See a Doctor
-                  </h5>
+                   <h5 className="font-semibold text-destructive text-sm mb-2 flex items-center gap-2">
+                     <AlertTriangle className="w-4 h-4" /> {t("whenToSeeDoctor")}
+                   </h5>
                   <p className="text-sm text-foreground">{result.when_to_see_doctor}</p>
                 </div>
               )}
