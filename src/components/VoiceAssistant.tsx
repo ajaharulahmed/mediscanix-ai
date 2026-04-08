@@ -61,7 +61,7 @@ const VoiceAssistant = ({ reportContext, itemName }: VoiceAssistantProps) => {
       console.error("Speech recognition error:", event.error);
       setListening(false);
       if (event.error === "not-allowed") {
-        toast.error("Microphone access denied. Please allow microphone access.");
+        toast.error(t("micDenied"));
       }
     };
 
