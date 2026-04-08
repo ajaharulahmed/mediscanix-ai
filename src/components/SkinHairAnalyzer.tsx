@@ -191,7 +191,7 @@ const SkinHairAnalyzer = () => {
                   result.confidence === "medium" ? "bg-accent text-foreground" :
                   "bg-destructive/10 text-destructive"
                 }`}>
-                  {result.confidence} confidence
+                   {result.confidence} {t("confidence")}
                 </span>
               </div>
 
