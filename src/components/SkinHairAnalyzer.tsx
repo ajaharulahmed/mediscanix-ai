@@ -38,8 +38,8 @@ const SkinHairAnalyzer = () => {
     { id: "general", label: t("general"), emoji: "🔍" },
   ];
 
-const SkinHairAnalyzer = () => {
-  const { t, language } = useLanguage();
+
+  const [analysisType, setAnalysisType] = useState<AnalysisType>("skin");
   const { user } = useAuth();
   const [analysisType, setAnalysisType] = useState<AnalysisType>("skin");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
