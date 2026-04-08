@@ -31,9 +31,9 @@ const AuthModal = ({ open, onClose }: AuthModalProps) => {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     if (error) {
-      toast.error("Failed to send reset email. Please try again.");
+      toast.error(t("resetFailed"));
     } else {
-      toast.success("Password reset link sent! Check your email.");
+      toast.success(t("resetLinkSent"));
       setForgotMode(false);
     }
     setLoading(false);
