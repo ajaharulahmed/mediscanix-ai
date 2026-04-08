@@ -49,7 +49,7 @@ const AuthModal = ({ open, onClose }: AuthModalProps) => {
         if (import.meta.env.DEV) console.error("Signup error:", error.message);
         toast.error(t("couldNotCreate"));
       } else {
-        toast.success(t("checkEmail"));
+        toast.success(t("accountCreated"));
         onClose();
       }
     } else {
