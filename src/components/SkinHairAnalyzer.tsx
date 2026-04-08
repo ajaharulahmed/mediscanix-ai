@@ -222,7 +222,7 @@ const SkinHairAnalyzer = () => {
               {/* Possible conditions */}
               {result.possible_conditions?.length > 0 && (
                 <div className="p-4 rounded-2xl bg-accent/50">
-                  <h5 className="font-semibold text-foreground text-sm mb-2">Possible Conditions</h5>
+                  <h5 className="font-semibold text-foreground text-sm mb-2">{t("possibleConditions")}</h5>
                   <div className="flex flex-wrap gap-2">
                     {result.possible_conditions.map((c, i) => (
                       <span key={i} className="capsule-btn px-3 py-1 text-xs bg-background text-foreground">{c}</span>
