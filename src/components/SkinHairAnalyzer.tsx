@@ -246,9 +246,9 @@ const SkinHairAnalyzer = () => {
               {/* Home remedies */}
               {result.home_remedies?.length > 0 && (
                 <div className="p-4 rounded-2xl bg-accent/50">
-                  <h5 className="font-semibold text-foreground text-sm mb-2 flex items-center gap-2">
-                    <Scissors className="w-4 h-4" /> Home Remedies
-                  </h5>
+                   <h5 className="font-semibold text-foreground text-sm mb-2 flex items-center gap-2">
+                     <Scissors className="w-4 h-4" /> {t("homeRemedies")}
+                   </h5>
                   <ul className="list-disc list-inside text-sm text-foreground space-y-1">
                     {result.home_remedies.map((r, i) => <li key={i}>{r}</li>)}
                   </ul>
