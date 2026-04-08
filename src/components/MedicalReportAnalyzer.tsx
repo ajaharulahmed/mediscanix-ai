@@ -263,7 +263,7 @@ const MedicalReportAnalyzer = () => {
               {/* Recommendations */}
               {result.recommendations?.length > 0 && (
                 <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20">
-                  <h5 className="font-semibold text-primary text-sm mb-2">Recommendations</h5>
+                  <h5 className="font-semibold text-primary text-sm mb-2">{t("recommendations")}</h5>
                   <ul className="list-disc list-inside text-sm text-foreground space-y-1">
                     {result.recommendations.map((r, i) => <li key={i}>{r}</li>)}
                   </ul>
