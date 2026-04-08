@@ -201,9 +201,9 @@ const SkinHairAnalyzer = () => {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-border">
-                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">Feature</th>
-                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">Observation</th>
-                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">Severity</th>
+                         <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("feature")}</th>
+                         <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("observation")}</th>
+                         <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("severity")}</th>
                       </tr>
                     </thead>
                     <tbody>
