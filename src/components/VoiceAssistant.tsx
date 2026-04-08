@@ -41,7 +41,7 @@ const VoiceAssistant = ({ reportContext, itemName }: VoiceAssistantProps) => {
   const startListening = useCallback(() => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      toast.error("Speech recognition not supported in this browser.");
+      toast.error(t("speechNotSupported"));
       return;
     }
 
