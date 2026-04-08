@@ -78,7 +78,7 @@ const SmartHealthChat = () => {
         return;
       }
       if (resp.status === 402) {
-        toast.error("AI credits exhausted. Please try again later.");
+        toast.error(t("creditsExhausted"));
         setMessages(prev => prev.slice(0, -1));
         setIsLoading(false);
         return;
