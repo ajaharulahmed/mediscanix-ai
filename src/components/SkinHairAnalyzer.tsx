@@ -27,16 +27,17 @@ interface SkinHairResult {
   error_message?: string;
 }
 
-const ANALYSIS_TYPES: { id: AnalysisType; label: string; emoji: string }[] = [
-  { id: "skin", label: "Skin", emoji: "🧴" },
-  { id: "hair", label: "Hair / Scalp", emoji: "💇" },
-  { id: "nail", label: "Nails", emoji: "💅" },
-  { id: "general", label: "General", emoji: "🔍" },
-];
-
 const SkinHairAnalyzer = () => {
   const { t, language } = useLanguage();
   const { user } = useAuth();
+
+  const ANALYSIS_TYPES: { id: AnalysisType; label: string; emoji: string }[] = [
+    { id: "skin", label: t("skin"), emoji: "🧴" },
+    { id: "hair", label: t("hairScalp"), emoji: "💇" },
+    { id: "nail", label: t("nails"), emoji: "💅" },
+    { id: "general", label: t("general"), emoji: "🔍" },
+  ];
+
   const [analysisType, setAnalysisType] = useState<AnalysisType>("skin");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
@@ -187,7 +188,7 @@ const SkinHairAnalyzer = () => {
                   result.confidence === "medium" ? "bg-accent text-foreground" :
                   "bg-destructive/10 text-destructive"
                 }`}>
-                  {result.confidence} confidence
+                   {result.confidence} {t("confidence")}
                 </span>
               </div>
 
@@ -197,9 +198,9 @@ const SkinHairAnalyzer = () => {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-border">
-                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">Feature</th>
-                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">Observation</th>
-                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">Severity</th>
+                         <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("feature")}</th>
+                         <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("observation")}</th>
+                         <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("severity")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -218,7 +219,7 @@ const SkinHairAnalyzer = () => {
               {/* Possible conditions */}
               {result.possible_conditions?.length > 0 && (
                 <div className="p-4 rounded-2xl bg-accent/50">
-                  <h5 className="font-semibold text-foreground text-sm mb-2">Possible Conditions</h5>
+                  <h5 className="font-semibold text-foreground text-sm mb-2">{t("possibleConditions")}</h5>
                   <div className="flex flex-wrap gap-2">
                     {result.possible_conditions.map((c, i) => (
                       <span key={i} className="capsule-btn px-3 py-1 text-xs bg-background text-foreground">{c}</span>
@@ -230,9 +231,9 @@ const SkinHairAnalyzer = () => {
               {/* Care recommendations */}
               {result.care_recommendations?.length > 0 && (
                 <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20">
-                  <h5 className="font-semibold text-primary text-sm mb-2 flex items-center gap-2">
-                    <Heart className="w-4 h-4" /> Care Recommendations
-                  </h5>
+                   <h5 className="font-semibold text-primary text-sm mb-2 flex items-center gap-2">
+                     <Heart className="w-4 h-4" /> {t("careRecommendations")}
+                   </h5>
                   <ul className="list-disc list-inside text-sm text-foreground space-y-1">
                     {result.care_recommendations.map((r, i) => <li key={i}>{r}</li>)}
                   </ul>
@@ -242,9 +243,9 @@ const SkinHairAnalyzer = () => {
               {/* Home remedies */}
               {result.home_remedies?.length > 0 && (
                 <div className="p-4 rounded-2xl bg-accent/50">
-                  <h5 className="font-semibold text-foreground text-sm mb-2 flex items-center gap-2">
-                    <Scissors className="w-4 h-4" /> Home Remedies
-                  </h5>
+                   <h5 className="font-semibold text-foreground text-sm mb-2 flex items-center gap-2">
+                     <Scissors className="w-4 h-4" /> {t("homeRemedies")}
+                   </h5>
                   <ul className="list-disc list-inside text-sm text-foreground space-y-1">
                     {result.home_remedies.map((r, i) => <li key={i}>{r}</li>)}
                   </ul>
@@ -254,9 +255,9 @@ const SkinHairAnalyzer = () => {
               {/* When to see doctor */}
               {result.when_to_see_doctor && (
                 <div className="p-4 rounded-2xl bg-destructive/10 border border-destructive/20">
-                  <h5 className="font-semibold text-destructive text-sm mb-2 flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4" /> When to See a Doctor
-                  </h5>
+                   <h5 className="font-semibold text-destructive text-sm mb-2 flex items-center gap-2">
+                     <AlertTriangle className="w-4 h-4" /> {t("whenToSeeDoctor")}
+                   </h5>
                   <p className="text-sm text-foreground">{result.when_to_see_doctor}</p>
                 </div>
               )}

@@ -26,17 +26,18 @@ interface ReportResult {
   error_message?: string;
 }
 
-const REPORT_TYPES: { id: ReportType; label: string; emoji: string }[] = [
-  { id: "xray", label: "X-Ray", emoji: "🩻" },
-  { id: "mri", label: "MRI", emoji: "🧠" },
-  { id: "ct_scan", label: "CT Scan", emoji: "📡" },
-  { id: "blood_report", label: "Blood Report", emoji: "🩸" },
-  { id: "general", label: "General", emoji: "📋" },
-];
-
 const MedicalReportAnalyzer = () => {
   const { t, language } = useLanguage();
   const { user } = useAuth();
+
+  const REPORT_TYPES: { id: ReportType; label: string; emoji: string }[] = [
+    { id: "xray", label: t("xray"), emoji: "🩻" },
+    { id: "mri", label: t("mri"), emoji: "🧠" },
+    { id: "ct_scan", label: t("ctScan"), emoji: "📡" },
+    { id: "blood_report", label: t("bloodReport"), emoji: "🩸" },
+    { id: "general", label: t("general"), emoji: "📋" },
+  ];
+
   const [reportType, setReportType] = useState<ReportType>("general");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
@@ -210,7 +211,7 @@ const MedicalReportAnalyzer = () => {
                   result.confidence === "medium" ? "bg-accent text-foreground" :
                   "bg-destructive/10 text-destructive"
                 }`}>
-                  {result.confidence} confidence
+                 {result.confidence} {t("confidence")}
                 </span>
               </div>
 
@@ -225,9 +226,9 @@ const MedicalReportAnalyzer = () => {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-border">
-                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">Status</th>
-                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">Area</th>
-                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">Observation</th>
+                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("status")}</th>
+                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("area")}</th>
+                        <th className="text-left py-2 px-3 text-muted-foreground font-medium">{t("observation")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -246,10 +247,10 @@ const MedicalReportAnalyzer = () => {
               {/* Areas of concern */}
               {result.areas_of_concern?.length > 0 && (
                 <div className="p-4 rounded-2xl bg-destructive/10 border border-destructive/20">
-                  <h5 className="font-semibold text-destructive text-sm mb-2 flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4" />
-                    Areas of Concern
-                  </h5>
+                   <h5 className="font-semibold text-destructive text-sm mb-2 flex items-center gap-2">
+                     <AlertTriangle className="w-4 h-4" />
+                     {t("areasOfConcern")}
+                   </h5>
                   <ul className="list-disc list-inside text-sm text-foreground space-y-1">
                     {result.areas_of_concern.map((c, i) => <li key={i}>{c}</li>)}
                   </ul>
@@ -259,7 +260,7 @@ const MedicalReportAnalyzer = () => {
               {/* Recommendations */}
               {result.recommendations?.length > 0 && (
                 <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20">
-                  <h5 className="font-semibold text-primary text-sm mb-2">Recommendations</h5>
+                  <h5 className="font-semibold text-primary text-sm mb-2">{t("recommendations")}</h5>
                   <ul className="list-disc list-inside text-sm text-foreground space-y-1">
                     {result.recommendations.map((r, i) => <li key={i}>{r}</li>)}
                   </ul>

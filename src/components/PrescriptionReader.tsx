@@ -188,15 +188,15 @@ const PrescriptionReader = () => {
                   result.confidence === "medium" ? "bg-accent text-foreground" :
                   "bg-destructive/10 text-destructive"
                 }`}>
-                  {result.confidence} confidence
+                  {result.confidence} {t("confidence")}
                 </span>
               </div>
 
               {/* Raw text */}
               {result.raw_text && (
                 <details className="group">
-                  <summary className="text-sm font-semibold text-muted-foreground cursor-pointer flex items-center gap-2">
-                    <FileText className="w-4 h-4" /> Extracted Raw Text
+                   <summary className="text-sm font-semibold text-muted-foreground cursor-pointer flex items-center gap-2">
+                     <FileText className="w-4 h-4" /> {t("extractedRawText")}
                   </summary>
                   <div className="mt-2 p-3 rounded-xl bg-accent/50 text-xs text-foreground whitespace-pre-wrap font-mono">
                     {result.raw_text}
@@ -207,9 +207,9 @@ const PrescriptionReader = () => {
               {/* Medicines */}
               {result.medicines?.length > 0 && (
                 <div className="space-y-3">
-                  <h5 className="font-semibold text-foreground text-sm flex items-center gap-2">
-                    <Pill className="w-4 h-4 text-primary" /> Medicines Found ({result.medicines.length})
-                  </h5>
+                   <h5 className="font-semibold text-foreground text-sm flex items-center gap-2">
+                     <Pill className="w-4 h-4 text-primary" /> {t("medicinesFound")} ({result.medicines.length})
+                   </h5>
                   {result.medicines.map((med, i) => (
                     <div key={i} className="p-4 rounded-2xl bg-accent/30 border border-border space-y-2">
                       <h6 className="font-bold text-foreground flex items-center gap-2">
@@ -243,7 +243,7 @@ const PrescriptionReader = () => {
               {/* Additional instructions */}
               {result.additional_instructions && (
                 <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20">
-                  <h5 className="font-semibold text-primary text-sm mb-1">Additional Instructions</h5>
+                  <h5 className="font-semibold text-primary text-sm mb-1">{t("additionalInstructions")}</h5>
                   <p className="text-sm text-foreground">{result.additional_instructions}</p>
                 </div>
               )}

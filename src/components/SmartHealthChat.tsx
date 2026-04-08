@@ -78,7 +78,7 @@ const SmartHealthChat = () => {
         return;
       }
       if (resp.status === 402) {
-        toast.error("AI credits exhausted. Please try again later.");
+        toast.error(t("creditsExhausted"));
         setMessages(prev => prev.slice(0, -1));
         setIsLoading(false);
         return;
@@ -139,7 +139,7 @@ const SmartHealthChat = () => {
         }
       }
     } catch (err: any) {
-      toast.error(err.message || "Failed to get response");
+      toast.error(err.message || t("failedGetResponse"));
       if (!assistantSoFar) {
         setMessages(prev => prev.slice(0, -1));
       }

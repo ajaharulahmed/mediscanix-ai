@@ -20,16 +20,19 @@ const TOOL_TITLE_KEYS: Record<string, string> = {
   "health-chat": "dashHealthChat",
 };
 
-const LoadingSpinner = () => (
-  <div className="flex flex-col items-center justify-center py-20 gap-4">
-    <div className="relative w-20 h-20">
-      <div className="absolute inset-0 rounded-full border-4 border-primary/20" />
-      <div className="absolute inset-0 rounded-full border-4 border-t-primary animate-spin" />
-      <div className="absolute inset-2 rounded-full border-4 border-t-accent-foreground border-transparent animate-spin" style={{ animationDirection: "reverse", animationDuration: "0.8s" }} />
+const LoadingSpinner = () => {
+  const { t } = useLanguage();
+  return (
+    <div className="flex flex-col items-center justify-center py-20 gap-4">
+      <div className="relative w-20 h-20">
+        <div className="absolute inset-0 rounded-full border-4 border-primary/20" />
+        <div className="absolute inset-0 rounded-full border-4 border-t-primary animate-spin" />
+        <div className="absolute inset-2 rounded-full border-4 border-t-accent-foreground border-transparent animate-spin" style={{ animationDirection: "reverse", animationDuration: "0.8s" }} />
+      </div>
+      <p className="text-sm text-muted-foreground animate-pulse">{t("loadingText")}</p>
     </div>
-    <p className="text-sm text-muted-foreground animate-pulse">Loading...</p>
-  </div>
-);
+  );
+};
 
 const ToolModal = ({ open, onClose, toolId }: ToolModalProps) => {
   const { t } = useLanguage();

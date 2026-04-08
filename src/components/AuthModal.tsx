@@ -31,9 +31,9 @@ const AuthModal = ({ open, onClose }: AuthModalProps) => {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     if (error) {
-      toast.error("Failed to send reset email. Please try again.");
+      toast.error(t("resetFailed"));
     } else {
-      toast.success("Password reset link sent! Check your email.");
+      toast.success(t("resetLinkSent"));
       setForgotMode(false);
     }
     setLoading(false);
@@ -49,7 +49,7 @@ const AuthModal = ({ open, onClose }: AuthModalProps) => {
         if (import.meta.env.DEV) console.error("Signup error:", error.message);
         toast.error(t("couldNotCreate"));
       } else {
-        toast.success(t("checkEmail"));
+        toast.success(t("accountCreated"));
         onClose();
       }
     } else {
@@ -84,10 +84,10 @@ const AuthModal = ({ open, onClose }: AuthModalProps) => {
           <form onSubmit={handleForgotPassword} className="space-y-4">
             <input type="email" placeholder={t("email")} value={email} onChange={e => setEmail(e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" required />
             <button type="submit" disabled={loading} className="capsule-btn-primary capsule-btn w-full py-3 flex items-center justify-center gap-2 text-sm font-semibold">
-              {loading ? <span className="animate-pulse">{t("processing")}</span> : "Send Reset Link"}
+              {loading ? <span className="animate-pulse">{t("processing")}</span> : t("sendResetLink")}
             </button>
             <p className="text-center text-sm text-muted-foreground">
-              <button type="button" onClick={() => setForgotMode(false)} className="text-primary font-medium hover:underline">Back to login</button>
+              <button type="button" onClick={() => setForgotMode(false)} className="text-primary font-medium hover:underline">{t("backToLogin")}</button>
             </p>
           </form>
         ) : (
@@ -130,7 +130,7 @@ const AuthModal = ({ open, onClose }: AuthModalProps) => {
 
             {mode === "login" && (
               <p className="text-center text-sm text-muted-foreground mt-2">
-                <button onClick={() => setForgotMode(true)} className="text-primary font-medium hover:underline">Forgot password?</button>
+                <button onClick={() => setForgotMode(true)} className="text-primary font-medium hover:underline">{t("forgotPassword")}</button>
               </p>
             )}
 

@@ -41,7 +41,7 @@ const VoiceAssistant = ({ reportContext, itemName }: VoiceAssistantProps) => {
   const startListening = useCallback(() => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      toast.error("Speech recognition not supported in this browser.");
+      toast.error(t("speechNotSupported"));
       return;
     }
 
@@ -61,7 +61,7 @@ const VoiceAssistant = ({ reportContext, itemName }: VoiceAssistantProps) => {
       console.error("Speech recognition error:", event.error);
       setListening(false);
       if (event.error === "not-allowed") {
-        toast.error("Microphone access denied. Please allow microphone access.");
+        toast.error(t("micDenied"));
       }
     };
 
@@ -92,7 +92,7 @@ const VoiceAssistant = ({ reportContext, itemName }: VoiceAssistantProps) => {
       speakAnswer(ans);
     } catch (e: any) {
       console.error("Voice QA error:", e);
-      toast.error("Failed to get answer. Please try again.");
+      toast.error(t("failedGetAnswer"));
     } finally {
       setProcessing(false);
     }
@@ -179,8 +179,8 @@ const VoiceAssistant = ({ reportContext, itemName }: VoiceAssistantProps) => {
                       ? "bg-destructive text-destructive-foreground animate-pulse"
                       : "bg-primary text-primary-foreground hover:scale-110"
                   }`}
-                  aria-label={listening ? "Stop listening" : "Start listening"}
-                >
+                   aria-label={listening ? t("stopListening") : t("startListening")}
+                 >
                   {listening ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
                 </button>
 
@@ -188,7 +188,7 @@ const VoiceAssistant = ({ reportContext, itemName }: VoiceAssistantProps) => {
                   <button
                     onClick={stopSpeaking}
                     className="w-10 h-10 rounded-full bg-muted flex items-center justify-center hover:scale-110 transition-transform"
-                    aria-label="Stop speaking"
+                    aria-label={t("stopSpeaking")}
                   >
                     <VolumeX className="w-5 h-5 text-foreground" />
                   </button>
