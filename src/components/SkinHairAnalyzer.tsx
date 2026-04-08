@@ -234,9 +234,9 @@ const SkinHairAnalyzer = () => {
               {/* Care recommendations */}
               {result.care_recommendations?.length > 0 && (
                 <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20">
-                  <h5 className="font-semibold text-primary text-sm mb-2 flex items-center gap-2">
-                    <Heart className="w-4 h-4" /> Care Recommendations
-                  </h5>
+                   <h5 className="font-semibold text-primary text-sm mb-2 flex items-center gap-2">
+                     <Heart className="w-4 h-4" /> {t("careRecommendations")}
+                   </h5>
                   <ul className="list-disc list-inside text-sm text-foreground space-y-1">
                     {result.care_recommendations.map((r, i) => <li key={i}>{r}</li>)}
                   </ul>
