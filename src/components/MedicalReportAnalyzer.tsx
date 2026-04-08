@@ -38,9 +38,6 @@ const MedicalReportAnalyzer = () => {
     { id: "general", label: t("general"), emoji: "📋" },
   ];
 
-
-  const [reportType, setReportType] = useState<ReportType>("general");
-  const { user } = useAuth();
   const [reportType, setReportType] = useState<ReportType>("general");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
