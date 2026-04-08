@@ -38,8 +38,8 @@ const MedicalReportAnalyzer = () => {
     { id: "general", label: t("general"), emoji: "📋" },
   ];
 
-const MedicalReportAnalyzer = () => {
-  const { t, language } = useLanguage();
+
+  const [reportType, setReportType] = useState<ReportType>("general");
   const { user } = useAuth();
   const [reportType, setReportType] = useState<ReportType>("general");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
