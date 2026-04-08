@@ -84,10 +84,10 @@ const AuthModal = ({ open, onClose }: AuthModalProps) => {
           <form onSubmit={handleForgotPassword} className="space-y-4">
             <input type="email" placeholder={t("email")} value={email} onChange={e => setEmail(e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" required />
             <button type="submit" disabled={loading} className="capsule-btn-primary capsule-btn w-full py-3 flex items-center justify-center gap-2 text-sm font-semibold">
-              {loading ? <span className="animate-pulse">{t("processing")}</span> : "Send Reset Link"}
+              {loading ? <span className="animate-pulse">{t("processing")}</span> : t("sendResetLink")}
             </button>
             <p className="text-center text-sm text-muted-foreground">
-              <button type="button" onClick={() => setForgotMode(false)} className="text-primary font-medium hover:underline">Back to login</button>
+              <button type="button" onClick={() => setForgotMode(false)} className="text-primary font-medium hover:underline">{t("backToLogin")}</button>
             </p>
           </form>
         ) : (
