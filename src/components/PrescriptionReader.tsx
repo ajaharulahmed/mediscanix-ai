@@ -207,9 +207,9 @@ const PrescriptionReader = () => {
               {/* Medicines */}
               {result.medicines?.length > 0 && (
                 <div className="space-y-3">
-                  <h5 className="font-semibold text-foreground text-sm flex items-center gap-2">
-                    <Pill className="w-4 h-4 text-primary" /> Medicines Found ({result.medicines.length})
-                  </h5>
+                   <h5 className="font-semibold text-foreground text-sm flex items-center gap-2">
+                     <Pill className="w-4 h-4 text-primary" /> {t("medicinesFound")} ({result.medicines.length})
+                   </h5>
                   {result.medicines.map((med, i) => (
                     <div key={i} className="p-4 rounded-2xl bg-accent/30 border border-border space-y-2">
                       <h6 className="font-bold text-foreground flex items-center gap-2">
