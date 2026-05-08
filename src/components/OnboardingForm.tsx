@@ -10,17 +10,20 @@ interface OnboardingFormProps {
 }
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+const GENDERS = ["Male", "Female", "Other", "Prefer not to say"];
 
 const OnboardingForm = ({ userId, onComplete }: OnboardingFormProps) => {
   const { t } = useLanguage();
   const [form, setForm] = useState({
     full_name: "",
     date_of_birth: "",
+    gender: "",
     blood_group: "",
     weight: "",
     height: "",
     phone: "",
     country: "",
+    medical_conditions: "",
   });
   const [loading, setLoading] = useState(false);
 
@@ -33,11 +36,13 @@ const OnboardingForm = ({ userId, onComplete }: OnboardingFormProps) => {
       .update({
         full_name: form.full_name,
         date_of_birth: form.date_of_birth || null,
+        gender: form.gender || null,
         blood_group: form.blood_group || null,
         weight: form.weight ? parseFloat(form.weight) : null,
         height: form.height ? parseFloat(form.height) : null,
         phone: form.phone || null,
         country: form.country || null,
+        medical_conditions: form.medical_conditions || null,
         onboarding_complete: true,
       })
       .eq("user_id", userId);
@@ -72,6 +77,10 @@ const OnboardingForm = ({ userId, onComplete }: OnboardingFormProps) => {
             <label className="text-xs text-muted-foreground mb-1 block">{t("dateOfBirth")}</label>
             <input type="date" value={form.date_of_birth} onChange={e => update("date_of_birth", e.target.value)} className="neu-input w-full text-foreground" />
           </div>
+          <select value={form.gender} onChange={e => update("gender", e.target.value)} className="neu-input w-full text-foreground bg-transparent">
+            <option value="">Select Gender</option>
+            {GENDERS.map(g => <option key={g} value={g}>{g}</option>)}
+          </select>
           <select value={form.blood_group} onChange={e => update("blood_group", e.target.value)} className="neu-input w-full text-foreground bg-transparent">
             <option value="">{t("selectBloodGroup")}</option>
             {BLOOD_GROUPS.map(bg => <option key={bg} value={bg}>{bg}</option>)}
@@ -82,6 +91,7 @@ const OnboardingForm = ({ userId, onComplete }: OnboardingFormProps) => {
           </div>
           <input type="tel" placeholder={t("phoneNumber")} value={form.phone} onChange={e => update("phone", e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" />
           <input type="text" placeholder={t("locationCountry")} value={form.country} onChange={e => update("country", e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" />
+          <textarea placeholder="Existing medical conditions / diseases (optional)" value={form.medical_conditions} onChange={e => update("medical_conditions", e.target.value)} rows={2} className="neu-input w-full text-foreground placeholder:text-muted-foreground resize-none" />
           <button type="submit" disabled={loading || !form.full_name} className="capsule-btn-primary capsule-btn w-full py-3 text-sm font-semibold mt-2">
             {loading ? t("saving") : t("saveAndContinue")}
           </button>
