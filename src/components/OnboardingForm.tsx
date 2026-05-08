@@ -78,7 +78,7 @@ const OnboardingForm = ({ userId, onComplete }: OnboardingFormProps) => {
             <input type="date" value={form.date_of_birth} onChange={e => update("date_of_birth", e.target.value)} className="neu-input w-full text-foreground" />
           </div>
           <select value={form.gender} onChange={e => update("gender", e.target.value)} className="neu-input w-full text-foreground bg-transparent">
-            <option value="">{t("selectGender") || "Select Gender"}</option>
+            <option value="">Select Gender</option>
             {GENDERS.map(g => <option key={g} value={g}>{g}</option>)}
           </select>
           <select value={form.blood_group} onChange={e => update("blood_group", e.target.value)} className="neu-input w-full text-foreground bg-transparent">
@@ -91,7 +91,7 @@ const OnboardingForm = ({ userId, onComplete }: OnboardingFormProps) => {
           </div>
           <input type="tel" placeholder={t("phoneNumber")} value={form.phone} onChange={e => update("phone", e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" />
           <input type="text" placeholder={t("locationCountry")} value={form.country} onChange={e => update("country", e.target.value)} className="neu-input w-full text-foreground placeholder:text-muted-foreground" />
-          <textarea placeholder={t("medicalConditions") || "Existing medical conditions / diseases (optional)"} value={form.medical_conditions} onChange={e => update("medical_conditions", e.target.value)} rows={2} className="neu-input w-full text-foreground placeholder:text-muted-foreground resize-none" />
+          <textarea placeholder="Existing medical conditions / diseases (optional)" value={form.medical_conditions} onChange={e => update("medical_conditions", e.target.value)} rows={2} className="neu-input w-full text-foreground placeholder:text-muted-foreground resize-none" />
           <button type="submit" disabled={loading || !form.full_name} className="capsule-btn-primary capsule-btn w-full py-3 text-sm font-semibold mt-2">
             {loading ? t("saving") : t("saveAndContinue")}
           </button>
