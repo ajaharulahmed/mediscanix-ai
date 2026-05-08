@@ -46,8 +46,10 @@ export type Database = {
           created_at: string
           date_of_birth: string | null
           full_name: string | null
+          gender: string | null
           height: number | null
           id: string
+          medical_conditions: string | null
           onboarding_complete: boolean
           phone: string | null
           preferred_language: string | null
@@ -62,8 +64,10 @@ export type Database = {
           created_at?: string
           date_of_birth?: string | null
           full_name?: string | null
+          gender?: string | null
           height?: number | null
           id?: string
+          medical_conditions?: string | null
           onboarding_complete?: boolean
           phone?: string | null
           preferred_language?: string | null
@@ -78,8 +82,10 @@ export type Database = {
           created_at?: string
           date_of_birth?: string | null
           full_name?: string | null
+          gender?: string | null
           height?: number | null
           id?: string
+          medical_conditions?: string | null
           onboarding_complete?: boolean
           phone?: string | null
           preferred_language?: string | null
