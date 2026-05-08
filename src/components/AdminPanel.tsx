@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { X, Users, Search, Loader2, Trash2 } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
+import { X, Users, Search, Loader2, Trash2, BarChart3 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -19,13 +19,15 @@ type UserProfile = {
   date_of_birth: string | null;
   weight: number | null;
   height: number | null;
+  gender: string | null;
+  medical_conditions: string | null;
 };
 
 type SearchLog = { id: string; user_id: string | null; search_type: string; query: string; created_at: string };
 
 const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   const { t } = useLanguage();
-  const [tab, setTab] = useState<"activity" | "users">("activity");
+  const [tab, setTab] = useState<"analytics" | "activity" | "users">("analytics");
   const [logs, setLogs] = useState<SearchLog[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,7 +57,10 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
       const { data } = await supabase.from("search_logs").select("*").order("created_at", { ascending: false }).limit(100);
       setLogs((data as any) || []);
     } else {
-      const { data } = await supabase.from("profiles").select("user_id, full_name, country, created_at, phone, blood_group, date_of_birth, weight, height").order("created_at", { ascending: false });
+      const { data } = await supabase
+        .from("profiles")
+        .select("user_id, full_name, country, created_at, phone, blood_group, date_of_birth, weight, height, gender, medical_conditions")
+        .order("created_at", { ascending: false });
       setUsers((data as any) || []);
     }
     setLoading(false);
@@ -65,9 +70,7 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
     if (!confirm(`Are you sure you want to delete user "${userName || "Unnamed"}"? This action cannot be undone.`)) return;
     setDeleting(targetUserId);
     try {
-      const { data, error } = await supabase.functions.invoke("admin-delete-user", {
-        body: { targetUserId },
-      });
+      const { data, error } = await supabase.functions.invoke("admin-delete-user", { body: { targetUserId } });
       if (error || data?.error) {
         toast.error(data?.error || "Failed to delete user");
       } else {
@@ -80,41 +83,132 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
     setDeleting(null);
   };
 
+  const analytics = useMemo(() => {
+    const total = users.length;
+    const byGender: Record<string, number> = {};
+    const byCountry: Record<string, number> = {};
+    const byBlood: Record<string, number> = {};
+    const byDisease: Record<string, number> = {};
+    let weightSum = 0, weightCount = 0, heightSum = 0, heightCount = 0;
+
+    users.forEach(u => {
+      const g = u.gender || "Unspecified";
+      byGender[g] = (byGender[g] || 0) + 1;
+      const c = u.country || "Unknown";
+      byCountry[c] = (byCountry[c] || 0) + 1;
+      if (u.blood_group) byBlood[u.blood_group] = (byBlood[u.blood_group] || 0) + 1;
+      if (u.medical_conditions) {
+        u.medical_conditions.split(/[,;\n]/).map(s => s.trim()).filter(Boolean).forEach(d => {
+          const key = d.toLowerCase();
+          byDisease[key] = (byDisease[key] || 0) + 1;
+        });
+      }
+      if (u.weight) { weightSum += Number(u.weight); weightCount++; }
+      if (u.height) { heightSum += Number(u.height); heightCount++; }
+    });
+
+    return {
+      total,
+      byGender,
+      byCountry,
+      byBlood,
+      byDisease,
+      avgWeight: weightCount ? (weightSum / weightCount).toFixed(1) : "—",
+      avgHeight: heightCount ? (heightSum / heightCount).toFixed(1) : "—",
+    };
+  }, [users]);
+
   if (!open) return null;
+
+  const StatCard = ({ label, value }: { label: string; value: string | number }) => (
+    <div className="p-3 rounded-2xl bg-background border border-border">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="text-xl font-bold text-foreground">{value}</div>
+    </div>
+  );
+
+  const BreakdownList = ({ title, data }: { title: string; data: Record<string, number> }) => {
+    const entries = Object.entries(data).sort((a, b) => b[1] - a[1]).slice(0, 12);
+    const max = Math.max(1, ...entries.map(([, v]) => v));
+    return (
+      <div className="p-3 rounded-2xl bg-background border border-border">
+        <h4 className="text-sm font-semibold text-foreground mb-2">{title}</h4>
+        {entries.length === 0 ? (
+          <p className="text-xs text-muted-foreground">No data</p>
+        ) : (
+          <div className="space-y-1.5">
+            {entries.map(([k, v]) => (
+              <div key={k}>
+                <div className="flex justify-between text-xs mb-0.5">
+                  <span className="text-foreground capitalize truncate mr-2">{k}</span>
+                  <span className="text-muted-foreground font-medium">{v}</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                  <div className="h-full bg-primary" style={{ width: `${(v / max) * 100}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center">
       <div className="absolute inset-0 bg-foreground/20 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative neu-card w-full max-w-2xl mx-4 max-h-[85vh] overflow-hidden animate-fade-in flex flex-col">
+      <div className="relative neu-card w-full h-full sm:h-auto sm:max-w-5xl sm:mx-4 sm:max-h-[90vh] overflow-hidden animate-fade-in flex flex-col rounded-none sm:rounded-3xl">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-display text-xl font-bold text-foreground">{t("adminDashboard")}</h2>
           <button onClick={onClose} className="capsule-btn p-2"><X className="w-4 h-4 text-foreground" /></button>
         </div>
 
-        <div className="flex gap-2 mb-4">
-          <button onClick={() => setTab("activity")} className={`capsule-btn px-5 py-2 text-sm font-semibold ${tab === "activity" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
-            <Search className="w-3.5 h-3.5 inline mr-1.5" /> {t("activity")}
+        <div className="flex gap-2 mb-4 overflow-x-auto pb-1">
+          <button onClick={() => setTab("analytics")} className={`capsule-btn px-4 py-2 text-sm font-semibold whitespace-nowrap ${tab === "analytics" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+            <BarChart3 className="w-3.5 h-3.5 inline mr-1.5" /> Analytics
           </button>
-          <button onClick={() => setTab("users")} className={`capsule-btn px-5 py-2 text-sm font-semibold ${tab === "users" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+          <button onClick={() => setTab("users")} className={`capsule-btn px-4 py-2 text-sm font-semibold whitespace-nowrap ${tab === "users" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
             <Users className="w-3.5 h-3.5 inline mr-1.5" /> {t("users")}
+          </button>
+          <button onClick={() => setTab("activity")} className={`capsule-btn px-4 py-2 text-sm font-semibold whitespace-nowrap ${tab === "activity" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+            <Search className="w-3.5 h-3.5 inline mr-1.5" /> {t("activity")}
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto">
           {loading ? (
             <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 text-primary animate-spin" /></div>
+          ) : tab === "analytics" ? (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <StatCard label="Total Users" value={analytics.total} />
+                <StatCard label="Male" value={analytics.byGender["Male"] || 0} />
+                <StatCard label="Female" value={analytics.byGender["Female"] || 0} />
+                <StatCard label="Other / N.A." value={(analytics.byGender["Other"] || 0) + (analytics.byGender["Unspecified"] || 0) + (analytics.byGender["Prefer not to say"] || 0)} />
+                <StatCard label="Avg Weight (kg)" value={analytics.avgWeight} />
+                <StatCard label="Avg Height (cm)" value={analytics.avgHeight} />
+                <StatCard label="Countries" value={Object.keys(analytics.byCountry).filter(c => c !== "Unknown").length} />
+                <StatCard label="Diseases Tracked" value={Object.keys(analytics.byDisease).length} />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <BreakdownList title="By Gender" data={analytics.byGender} />
+                <BreakdownList title="By Country" data={analytics.byCountry} />
+                <BreakdownList title="By Blood Group" data={analytics.byBlood} />
+                <BreakdownList title="Diseases / Conditions" data={analytics.byDisease} />
+              </div>
+            </div>
           ) : tab === "activity" ? (
             logs.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">{t("noActivityLogs")}</p>
             ) : (
               <div className="space-y-2">
                 {logs.map(log => (
-                  <div key={log.id} className="flex items-center justify-between p-3 rounded-2xl bg-background">
-                    <div>
-                      <span className="text-sm font-medium text-foreground">{log.query}</span>
-                      <span className="text-xs text-muted-foreground ml-2 capsule-btn px-2 py-0.5">{log.search_type}</span>
+                  <div key={log.id} className="flex items-center justify-between p-3 rounded-2xl bg-background gap-2">
+                    <div className="min-w-0 flex-1">
+                      <span className="text-sm font-medium text-foreground truncate block">{log.query}</span>
+                      <span className="text-xs text-muted-foreground capsule-btn px-2 py-0.5 inline-block mt-1">{log.search_type}</span>
                     </div>
-                    <span className="text-xs text-muted-foreground">{new Date(log.created_at).toLocaleString()}</span>
+                    <span className="text-xs text-muted-foreground whitespace-nowrap">{new Date(log.created_at).toLocaleString()}</span>
                   </div>
                 ))}
               </div>
@@ -123,67 +217,50 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
             users.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">{t("noUsersRegistered")}</p>
             ) : (
-              <div className="space-y-3">
-                {users.map(u => (
-                  <div key={u.user_id} className="p-4 rounded-2xl bg-background space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-foreground">{u.full_name || "Unnamed"}</span>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-muted-foreground">{new Date(u.created_at).toLocaleDateString()}</span>
-                        <button
-                          onClick={() => handleDeleteUser(u.user_id, u.full_name || "")}
-                          disabled={deleting === u.user_id}
-                          className="capsule-btn p-1.5 text-destructive hover:bg-destructive/10 transition-colors"
-                          title="Delete user"
-                        >
-                          {deleting === u.user_id ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <Trash2 className="w-3.5 h-3.5" />
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-                      {u.phone && (
-                        <div className="bg-muted/50 rounded-xl px-2 py-1">
-                          <span className="text-muted-foreground">{t("phoneNumber")}:</span>{" "}
-                          <span className="text-foreground font-medium">{u.phone}</span>
-                        </div>
-                      )}
-                      {u.blood_group && (
-                        <div className="bg-muted/50 rounded-xl px-2 py-1">
-                          <span className="text-muted-foreground">{t("bloodGroup")}:</span>{" "}
-                          <span className="text-foreground font-medium">{u.blood_group}</span>
-                        </div>
-                      )}
-                      {u.date_of_birth && (
-                        <div className="bg-muted/50 rounded-xl px-2 py-1">
-                          <span className="text-muted-foreground">{t("dateOfBirth")}:</span>{" "}
-                          <span className="text-foreground font-medium">{u.date_of_birth}</span>
-                        </div>
-                      )}
-                      {u.weight && (
-                        <div className="bg-muted/50 rounded-xl px-2 py-1">
-                          <span className="text-muted-foreground">{t("weight")}:</span>{" "}
-                          <span className="text-foreground font-medium">{u.weight} kg</span>
-                        </div>
-                      )}
-                      {u.height && (
-                        <div className="bg-muted/50 rounded-xl px-2 py-1">
-                          <span className="text-muted-foreground">{t("height")}:</span>{" "}
-                          <span className="text-foreground font-medium">{u.height} cm</span>
-                        </div>
-                      )}
-                      {u.country && (
-                        <div className="bg-muted/50 rounded-xl px-2 py-1">
-                          <span className="text-muted-foreground">{t("locationCountry")}:</span>{" "}
-                          <span className="text-foreground font-medium">{u.country}</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead className="bg-muted/50">
+                    <tr className="text-left text-muted-foreground">
+                      <th className="p-2">Name</th>
+                      <th className="p-2">Gender</th>
+                      <th className="p-2">DOB</th>
+                      <th className="p-2">Blood</th>
+                      <th className="p-2">Weight</th>
+                      <th className="p-2">Height</th>
+                      <th className="p-2">Country</th>
+                      <th className="p-2">Phone</th>
+                      <th className="p-2">Conditions</th>
+                      <th className="p-2">Joined</th>
+                      <th className="p-2"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {users.map(u => (
+                      <tr key={u.user_id} className="border-t border-border hover:bg-muted/30">
+                        <td className="p-2 font-medium text-foreground">{u.full_name || "—"}</td>
+                        <td className="p-2 text-foreground">{u.gender || "—"}</td>
+                        <td className="p-2 text-foreground">{u.date_of_birth || "—"}</td>
+                        <td className="p-2 text-foreground">{u.blood_group || "—"}</td>
+                        <td className="p-2 text-foreground">{u.weight ? `${u.weight} kg` : "—"}</td>
+                        <td className="p-2 text-foreground">{u.height ? `${u.height} cm` : "—"}</td>
+                        <td className="p-2 text-foreground">{u.country || "—"}</td>
+                        <td className="p-2 text-foreground">{u.phone || "—"}</td>
+                        <td className="p-2 text-foreground max-w-[180px] truncate" title={u.medical_conditions || ""}>{u.medical_conditions || "—"}</td>
+                        <td className="p-2 text-muted-foreground whitespace-nowrap">{new Date(u.created_at).toLocaleDateString()}</td>
+                        <td className="p-2">
+                          <button
+                            onClick={() => handleDeleteUser(u.user_id, u.full_name || "")}
+                            disabled={deleting === u.user_id}
+                            className="capsule-btn p-1.5 text-destructive hover:bg-destructive/10 transition-colors"
+                            title="Delete user"
+                          >
+                            {deleting === u.user_id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )
           )}
