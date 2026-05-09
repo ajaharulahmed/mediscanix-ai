@@ -6,6 +6,8 @@ import DownloadPdfButton from "@/components/DownloadPdfButton";
 import type { MedicineResult } from "@/hooks/useMedicineSearch";
 import { useLanguage } from "@/i18n/LanguageContext";
 
+const LANG_LOCALE: Record<string, string> = { en:"en-US", hi:"hi-IN", bn:"bn-IN", ta:"ta-IN", te:"te-IN", kn:"kn-IN", ml:"ml-IN", mr:"mr-IN", gu:"gu-IN", pa:"pa-IN", ur:"ur-PK", as:"as-IN", or:"or-IN", es:"es-ES", fr:"fr-FR", de:"de-DE", ar:"ar-SA", zh:"zh-CN", pt:"pt-BR" };
+
 import iconDosage from "@/assets/icon-dosage-glass.png";
 import iconTiming from "@/assets/icon-timing-watch.png";
 import iconMethod from "@/assets/icon-method-thought.png";
@@ -21,7 +23,7 @@ interface MedicineTableProps {
 const ROW_ICONS = [iconDosage, iconTiming, iconMethod, iconMeal, iconRecovery];
 
 const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const rows = [
     { label: t("dosage"), value: result.dosage },
@@ -37,6 +39,10 @@ const MedicineTable = ({ medicineName, result, loading }: MedicineTableProps) =>
     speechSynthesis.cancel();
     const text = rows.map(r => `${r.label}: ${r.value}`).join(". ");
     const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = LANG_LOCALE[language] || "en-US";
+    const voices = speechSynthesis.getVoices();
+    const match = voices.find(v => v.lang === utterance.lang) || voices.find(v => v.lang.startsWith(language));
+    if (match) utterance.voice = match;
     speechSynthesis.speak(utterance);
     toast.success(t("readingAloud"));
   };
