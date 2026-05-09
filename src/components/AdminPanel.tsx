@@ -256,10 +256,10 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
                         <td className="p-2 text-muted-foreground whitespace-nowrap">{new Date(u.created_at).toLocaleDateString()}</td>
                         <td className="p-2">
                           <button
-                            onClick={() => handleDeleteUser(u.user_id, u.full_name || "")}
+                            onClick={() => setConfirmTarget({ id: u.user_id, name: u.full_name || "" })}
                             disabled={deleting === u.user_id}
                             className="capsule-btn p-1.5 text-destructive hover:bg-destructive/10 transition-colors"
-                            title="Delete user"
+                            title={t("delete")}
                           >
                             {deleting === u.user_id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                           </button>
@@ -273,6 +273,23 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
           )}
         </div>
       </div>
+
+      <AlertDialog open={!!confirmTarget} onOpenChange={(o) => !o && setConfirmTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("confirmDeleteUserTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmTarget?.name ? `"${confirmTarget.name}" — ` : ""}{t("confirmDeleteUserDesc")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={performDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {t("delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
