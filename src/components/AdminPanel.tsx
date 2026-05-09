@@ -3,6 +3,10 @@ import { X, Users, Search, Loader2, Trash2, BarChart3 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface AdminPanelProps {
   open: boolean;
@@ -33,6 +37,7 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   const [loading, setLoading] = useState(true);
   const [verified, setVerified] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<{ id: string; name: string } | null>(null);
 
   useEffect(() => {
     if (!open) { setVerified(false); return; }
@@ -66,19 +71,21 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
     setLoading(false);
   };
 
-  const handleDeleteUser = async (targetUserId: string, userName: string) => {
-    if (!confirm(`Are you sure you want to delete user "${userName || "Unnamed"}"? This action cannot be undone.`)) return;
+  const performDelete = async () => {
+    if (!confirmTarget) return;
+    const targetUserId = confirmTarget.id;
     setDeleting(targetUserId);
+    setConfirmTarget(null);
     try {
       const { data, error } = await supabase.functions.invoke("admin-delete-user", { body: { targetUserId } });
       if (error || data?.error) {
-        toast.error(data?.error || "Failed to delete user");
+        toast.error(data?.error || t("failedDeleteUser"));
       } else {
-        toast.success("User deleted successfully");
+        toast.success(t("userDeleted"));
         setUsers(prev => prev.filter(u => u.user_id !== targetUserId));
       }
     } catch {
-      toast.error("Failed to delete user");
+      toast.error(t("failedDeleteUser"));
     }
     setDeleting(null);
   };
