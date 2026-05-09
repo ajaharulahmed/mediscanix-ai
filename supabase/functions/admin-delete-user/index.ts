@@ -63,6 +63,11 @@ serve(async (req) => {
       });
     }
 
+    // Capture profile snapshot for audit
+    const { data: targetProfile } = await serviceClient
+      .from("profiles").select("full_name, country, gender")
+      .eq("user_id", targetUserId).maybeSingle();
+
     // Delete user via admin API
     const { error: deleteError } = await serviceClient.auth.admin.deleteUser(targetUserId);
     if (deleteError) {
@@ -71,6 +76,14 @@ serve(async (req) => {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    // Write audit log entry
+    await serviceClient.from("admin_audit_log").insert({
+      admin_user_id: user.id,
+      action: "delete_user",
+      target_user_id: targetUserId,
+      details: { snapshot: targetProfile ?? null },
+    });
 
     return new Response(JSON.stringify({ success: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

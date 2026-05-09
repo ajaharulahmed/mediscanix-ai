@@ -334,6 +334,22 @@ const en = {
 
   // ToolModal
   loadingText: "Loading...",
+
+  // Feedback widget
+  rateUsTitle: "Rate Your Experience",
+  rateUsDesc: "Tap a star to rate MediScanix AI.",
+  rateBeforeSubmit: "Please select a star rating first.",
+  feedbackPlaceholder: "Optional: tell us what you loved or what to improve...",
+  submitFeedback: "Submit Feedback",
+  feedbackThanks: "Thanks for your feedback!",
+  feedbackFailed: "Could not submit feedback. Please try again.",
+
+  // Admin delete confirmation
+  confirmDeleteUserTitle: "Delete this user?",
+  confirmDeleteUserDesc: "This permanently removes the user account and all associated data. This action cannot be undone.",
+  delete: "Delete",
+  userDeleted: "User deleted successfully",
+  failedDeleteUser: "Failed to delete user",
 };
 
 const hi: LangDict = {
@@ -519,6 +535,18 @@ const hi: LangDict = {
   stopListening: "सुनना बंद करें",
   stopSpeaking: "बोलना बंद करें",
   loadingText: "लोड हो रहा है...",
+  rateUsTitle: "अपना अनुभव रेट करें",
+  rateUsDesc: "MediScanix AI को रेट करने के लिए स्टार पर टैप करें।",
+  rateBeforeSubmit: "कृपया पहले स्टार रेटिंग चुनें।",
+  feedbackPlaceholder: "वैकल्पिक: हमें बताएं क्या अच्छा लगा या क्या सुधारें...",
+  submitFeedback: "फीडबैक भेजें",
+  feedbackThanks: "आपकी प्रतिक्रिया के लिए धन्यवाद!",
+  feedbackFailed: "फीडबैक भेजने में विफल। कृपया पुनः प्रयास करें।",
+  confirmDeleteUserTitle: "इस उपयोगकर्ता को हटाएं?",
+  confirmDeleteUserDesc: "यह उपयोगकर्ता खाता और संबंधित सभी डेटा स्थायी रूप से हटा देगा। यह क्रिया वापस नहीं ली जा सकती।",
+  delete: "हटाएं",
+  userDeleted: "उपयोगकर्ता सफलतापूर्वक हटाया गया",
+  failedDeleteUser: "उपयोगकर्ता हटाने में विफल",
 };
 
 const bn: LangDict = {
@@ -704,6 +732,18 @@ const bn: LangDict = {
   stopListening: "শোনা বন্ধ করুন",
   stopSpeaking: "বলা বন্ধ করুন",
   loadingText: "লোড হচ্ছে...",
+  rateUsTitle: "আপনার অভিজ্ঞতা রেট করুন",
+  rateUsDesc: "MediScanix AI কে রেট করতে স্টারে ট্যাপ করুন।",
+  rateBeforeSubmit: "অনুগ্রহ করে প্রথমে স্টার রেটিং নির্বাচন করুন।",
+  feedbackPlaceholder: "ঐচ্ছিক: আমাদের জানান কী ভালো লেগেছে বা কী উন্নত করতে হবে...",
+  submitFeedback: "ফিডব্যাক পাঠান",
+  feedbackThanks: "আপনার ফিডব্যাকের জন্য ধন্যবাদ!",
+  feedbackFailed: "ফিডব্যাক পাঠানো যায়নি। আবার চেষ্টা করুন।",
+  confirmDeleteUserTitle: "এই ব্যবহারকারীকে মুছবেন?",
+  confirmDeleteUserDesc: "এটি ব্যবহারকারীর অ্যাকাউন্ট এবং সমস্ত সংশ্লিষ্ট ডেটা স্থায়ীভাবে মুছে ফেলবে। এই ক্রিয়াটি পূর্বাবস্থায় ফেরানো যাবে না।",
+  delete: "মুছুন",
+  userDeleted: "ব্যবহারকারী সফলভাবে মুছে ফেলা হয়েছে",
+  failedDeleteUser: "ব্যবহারকারী মুছতে ব্যর্থ",
 };
 
 const as: LangDict = {

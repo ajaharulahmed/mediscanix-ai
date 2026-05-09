@@ -5,6 +5,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import DownloadPdfButton from "@/components/DownloadPdfButton";
 import { useLanguage } from "@/i18n/LanguageContext";
 
+const LANG_LOCALE: Record<string, string> = { en:"en-US", hi:"hi-IN", bn:"bn-IN", ta:"ta-IN", te:"te-IN", kn:"kn-IN", ml:"ml-IN", mr:"mr-IN", gu:"gu-IN", pa:"pa-IN", ur:"ur-PK", as:"as-IN", or:"or-IN", es:"es-ES", fr:"fr-FR", de:"de-DE", ar:"ar-SA", zh:"zh-CN", pt:"pt-BR" };
+
 export type FruitResult = {
   best_time_to_eat: string;
   benefits: string;
@@ -22,7 +24,7 @@ interface FruitTableProps {
 }
 
 const FruitTable = ({ itemName, result, loading }: FruitTableProps) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const rows = [
     { label: t("bestTimeToEat"), value: result.best_time_to_eat },
@@ -37,6 +39,10 @@ const FruitTable = ({ itemName, result, loading }: FruitTableProps) => {
     speechSynthesis.cancel();
     const text = rows.map(r => `${r.label}: ${r.value}`).join(". ");
     const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = LANG_LOCALE[language] || "en-US";
+    const voices = speechSynthesis.getVoices();
+    const match = voices.find(v => v.lang === utterance.lang) || voices.find(v => v.lang.startsWith(language));
+    if (match) utterance.voice = match;
     speechSynthesis.speak(utterance);
     toast.success(t("readingAloud"));
   };

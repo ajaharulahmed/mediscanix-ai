@@ -3,6 +3,10 @@ import { X, Users, Search, Loader2, Trash2, BarChart3 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface AdminPanelProps {
   open: boolean;
@@ -33,6 +37,7 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   const [loading, setLoading] = useState(true);
   const [verified, setVerified] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<{ id: string; name: string } | null>(null);
 
   useEffect(() => {
     if (!open) { setVerified(false); return; }
@@ -66,19 +71,21 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
     setLoading(false);
   };
 
-  const handleDeleteUser = async (targetUserId: string, userName: string) => {
-    if (!confirm(`Are you sure you want to delete user "${userName || "Unnamed"}"? This action cannot be undone.`)) return;
+  const performDelete = async () => {
+    if (!confirmTarget) return;
+    const targetUserId = confirmTarget.id;
     setDeleting(targetUserId);
+    setConfirmTarget(null);
     try {
       const { data, error } = await supabase.functions.invoke("admin-delete-user", { body: { targetUserId } });
       if (error || data?.error) {
-        toast.error(data?.error || "Failed to delete user");
+        toast.error(data?.error || t("failedDeleteUser"));
       } else {
-        toast.success("User deleted successfully");
+        toast.success(t("userDeleted"));
         setUsers(prev => prev.filter(u => u.user_id !== targetUserId));
       }
     } catch {
-      toast.error("Failed to delete user");
+      toast.error(t("failedDeleteUser"));
     }
     setDeleting(null);
   };
@@ -249,10 +256,10 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
                         <td className="p-2 text-muted-foreground whitespace-nowrap">{new Date(u.created_at).toLocaleDateString()}</td>
                         <td className="p-2">
                           <button
-                            onClick={() => handleDeleteUser(u.user_id, u.full_name || "")}
+                            onClick={() => setConfirmTarget({ id: u.user_id, name: u.full_name || "" })}
                             disabled={deleting === u.user_id}
                             className="capsule-btn p-1.5 text-destructive hover:bg-destructive/10 transition-colors"
-                            title="Delete user"
+                            title={t("delete")}
                           >
                             {deleting === u.user_id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                           </button>
@@ -266,6 +273,23 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
           )}
         </div>
       </div>
+
+      <AlertDialog open={!!confirmTarget} onOpenChange={(o) => !o && setConfirmTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("confirmDeleteUserTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmTarget?.name ? `"${confirmTarget.name}" — ` : ""}{t("confirmDeleteUserDesc")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={performDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {t("delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
