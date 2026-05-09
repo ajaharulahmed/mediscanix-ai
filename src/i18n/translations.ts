@@ -334,6 +334,22 @@ const en = {
 
   // ToolModal
   loadingText: "Loading...",
+
+  // Feedback widget
+  rateUsTitle: "Rate Your Experience",
+  rateUsDesc: "Tap a star to rate MediScanix AI.",
+  rateBeforeSubmit: "Please select a star rating first.",
+  feedbackPlaceholder: "Optional: tell us what you loved or what to improve...",
+  submitFeedback: "Submit Feedback",
+  feedbackThanks: "Thanks for your feedback!",
+  feedbackFailed: "Could not submit feedback. Please try again.",
+
+  // Admin delete confirmation
+  confirmDeleteUserTitle: "Delete this user?",
+  confirmDeleteUserDesc: "This permanently removes the user account and all associated data. This action cannot be undone.",
+  delete: "Delete",
+  userDeleted: "User deleted successfully",
+  failedDeleteUser: "Failed to delete user",
 };
 
 const hi: LangDict = {
