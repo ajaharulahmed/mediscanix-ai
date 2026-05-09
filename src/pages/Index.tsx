@@ -6,6 +6,7 @@ import HowItWorksSection from "@/components/HowItWorksSection";
 import CapabilitiesSection from "@/components/CapabilitiesSection";
 import TrustBadgesSection from "@/components/TrustBadgesSection";
 import Footer from "@/components/Footer";
+import FeedbackWidget from "@/components/FeedbackWidget";
 import MobileMenu from "@/components/MobileMenu";
 import AuthModal from "@/components/AuthModal";
 import HistoryPanel from "@/components/HistoryPanel";
@@ -90,6 +91,7 @@ const Index = () => {
         <CapabilitiesSection />
         <TrustBadgesSection />
       </main>
+      <FeedbackWidget />
       <Footer />
     </div>
   );
