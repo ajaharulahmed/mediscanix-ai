@@ -84,18 +84,29 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
     setLoading(false);
   };
 
+  const filteredFeedback = useMemo(() => {
+    return feedback.filter(f => {
+      if (feedbackFilter === "guest" && f.user_id) return false;
+      if (feedbackFilter === "registered" && !f.user_id) return false;
+      if (feedbackFilter === "with-image" && !f.image_url) return false;
+      if (["1","2","3","4","5"].includes(feedbackFilter) && f.rating !== Number(feedbackFilter)) return false;
+      const q = feedbackSearch.trim().toLowerCase();
+      if (!q) return true;
+      return (f.comment || "").toLowerCase().includes(q) || (f.user_id || "guest").toLowerCase().includes(q);
+    });
+  }, [feedback, feedbackFilter, feedbackSearch]);
+
+  const currentRows = (): { rows: any[]; filename: string; headers: string[] } => {
+    if (tab === "users") return { rows: users, filename: "users", headers: ["full_name","gender","date_of_birth","blood_group","weight","height","country","phone","medical_conditions","created_at"] };
+    if (tab === "activity") return { rows: logs, filename: "activity", headers: ["created_at","search_type","query","user_id"] };
+    if (tab === "feedback") return { rows: filteredFeedback, filename: "feedback", headers: ["created_at","rating","comment","user_id","image_url"] };
+    if (tab === "audit") return { rows: audit.map(a => ({ ...a, details: JSON.stringify(a.details ?? {}) })), filename: "audit-log", headers: ["created_at","action","admin_user_id","target_user_id","details"] };
+    return { rows: [], filename: "export", headers: [] };
+  };
+
   const exportCsv = () => {
-    let rows: any[] = [];
-    let filename = "export.csv";
-    if (tab === "users") { rows = users; filename = "users.csv"; }
-    else if (tab === "activity") { rows = logs; filename = "activity.csv"; }
-    else if (tab === "feedback") { rows = feedback; filename = "feedback.csv"; }
-    else if (tab === "audit") {
-      rows = audit.map(a => ({ ...a, details: JSON.stringify(a.details ?? {}) }));
-      filename = "audit-log.csv";
-    }
+    const { rows, filename, headers } = currentRows();
     if (rows.length === 0) { toast.error(t("noActivityLogs")); return; }
-    const headers = Object.keys(rows[0]);
     const escape = (v: any) => {
       const s = v === null || v === undefined ? "" : String(v);
       return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -104,9 +115,21 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url; a.download = filename; a.click();
+    a.href = url; a.download = `${filename}.csv`; a.click();
     URL.revokeObjectURL(url);
   };
+
+  const exportPdf = async () => {
+    const { rows, filename, headers } = currentRows();
+    if (rows.length === 0) { toast.error(t("noActivityLogs")); return; }
+    await generateTablePdf({
+      title: filename.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase()),
+      headers,
+      rows: rows.map(r => headers.map(h => r[h])),
+      filename: `${filename}.pdf`,
+    });
+  };
+
 
   const performDelete = async () => {
     if (!confirmTarget) return;
