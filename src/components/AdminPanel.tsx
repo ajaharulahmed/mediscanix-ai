@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { X, Users, Search, Loader2, Trash2, BarChart3 } from "lucide-react";
+import { X, Users, Search, Loader2, Trash2, BarChart3, MessageSquare, Download, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -28,12 +28,16 @@ type UserProfile = {
 };
 
 type SearchLog = { id: string; user_id: string | null; search_type: string; query: string; created_at: string };
+type FeedbackEntry = { id: string; user_id: string | null; rating: number; comment: string | null; created_at: string };
+type AuditEntry = { id: string; admin_user_id: string; target_user_id: string | null; action: string; details: any; created_at: string };
 
 const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   const { t } = useLanguage();
-  const [tab, setTab] = useState<"analytics" | "activity" | "users">("analytics");
+  const [tab, setTab] = useState<"analytics" | "activity" | "users" | "feedback" | "audit">("analytics");
   const [logs, setLogs] = useState<SearchLog[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
+  const [feedback, setFeedback] = useState<FeedbackEntry[]>([]);
+  const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [verified, setVerified] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
@@ -59,8 +63,14 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   const fetchData = async () => {
     setLoading(true);
     if (tab === "activity") {
-      const { data } = await supabase.from("search_logs").select("*").order("created_at", { ascending: false }).limit(100);
+      const { data } = await supabase.from("search_logs").select("*").order("created_at", { ascending: false }).limit(500);
       setLogs((data as any) || []);
+    } else if (tab === "feedback") {
+      const { data } = await supabase.from("feedback").select("*").order("created_at", { ascending: false }).limit(500);
+      setFeedback((data as any) || []);
+    } else if (tab === "audit") {
+      const { data } = await supabase.from("admin_audit_log").select("*").order("created_at", { ascending: false }).limit(500);
+      setAudit((data as any) || []);
     } else {
       const { data } = await supabase
         .from("profiles")
@@ -69,6 +79,30 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
       setUsers((data as any) || []);
     }
     setLoading(false);
+  };
+
+  const exportCsv = () => {
+    let rows: any[] = [];
+    let filename = "export.csv";
+    if (tab === "users") { rows = users; filename = "users.csv"; }
+    else if (tab === "activity") { rows = logs; filename = "activity.csv"; }
+    else if (tab === "feedback") { rows = feedback; filename = "feedback.csv"; }
+    else if (tab === "audit") {
+      rows = audit.map(a => ({ ...a, details: JSON.stringify(a.details ?? {}) }));
+      filename = "audit-log.csv";
+    }
+    if (rows.length === 0) { toast.error(t("noActivityLogs")); return; }
+    const headers = Object.keys(rows[0]);
+    const escape = (v: any) => {
+      const s = v === null || v === undefined ? "" : String(v);
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const csv = [headers.join(","), ...rows.map(r => headers.map(h => escape(r[h])).join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
   };
 
   const performDelete = async () => {
@@ -170,16 +204,27 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
           <button onClick={onClose} className="capsule-btn p-2"><X className="w-4 h-4 text-foreground" /></button>
         </div>
 
-        <div className="flex gap-2 mb-4 overflow-x-auto pb-1">
-          <button onClick={() => setTab("analytics")} className={`capsule-btn px-4 py-2 text-sm font-semibold whitespace-nowrap ${tab === "analytics" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+        <div className="flex flex-wrap items-center gap-2 mb-4 pb-1">
+          <button onClick={() => setTab("analytics")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "analytics" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
             <BarChart3 className="w-3.5 h-3.5 inline mr-1.5" /> Analytics
           </button>
-          <button onClick={() => setTab("users")} className={`capsule-btn px-4 py-2 text-sm font-semibold whitespace-nowrap ${tab === "users" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+          <button onClick={() => setTab("users")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "users" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
             <Users className="w-3.5 h-3.5 inline mr-1.5" /> {t("users")}
           </button>
-          <button onClick={() => setTab("activity")} className={`capsule-btn px-4 py-2 text-sm font-semibold whitespace-nowrap ${tab === "activity" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+          <button onClick={() => setTab("activity")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "activity" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
             <Search className="w-3.5 h-3.5 inline mr-1.5" /> {t("activity")}
           </button>
+          <button onClick={() => setTab("feedback")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "feedback" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+            <MessageSquare className="w-3.5 h-3.5 inline mr-1.5" /> {t("feedback")}
+          </button>
+          <button onClick={() => setTab("audit")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "audit" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+            <ShieldCheck className="w-3.5 h-3.5 inline mr-1.5" /> Audit
+          </button>
+          {tab !== "analytics" && (
+            <button onClick={exportCsv} className="capsule-btn capsule-btn-primary px-3 py-2 text-xs font-semibold whitespace-nowrap ml-auto">
+              <Download className="w-3.5 h-3.5 inline mr-1.5" /> {t("exportCsv")}
+            </button>
+          )}
         </div>
 
         <div className="flex-1 overflow-y-auto">
@@ -218,6 +263,54 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
                     <span className="text-xs text-muted-foreground whitespace-nowrap">{new Date(log.created_at).toLocaleString()}</span>
                   </div>
                 ))}
+              </div>
+            )
+          ) : tab === "feedback" ? (
+            feedback.length === 0 ? (
+              <p className="text-center text-muted-foreground py-8">{t("noFeedback")}</p>
+            ) : (
+              <div className="space-y-2">
+                {feedback.map(f => (
+                  <div key={f.id} className="p-3 rounded-2xl bg-background border border-border">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-sm font-semibold tracking-wide" style={{ color: "#FFD700" }}>
+                        {"★".repeat(f.rating)}{"☆".repeat(Math.max(0, 5 - f.rating))}
+                      </span>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap">{new Date(f.created_at).toLocaleString()}</span>
+                    </div>
+                    {f.comment && <p className="text-sm text-foreground whitespace-pre-wrap break-words">{f.comment}</p>}
+                    <p className="text-[10px] text-muted-foreground mt-1 font-mono">User: {f.user_id || "guest"}</p>
+                  </div>
+                ))}
+              </div>
+            )
+          ) : tab === "audit" ? (
+            audit.length === 0 ? (
+              <p className="text-center text-muted-foreground py-8">{t("noActivityLogs")}</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead className="bg-muted/50">
+                    <tr className="text-left text-muted-foreground">
+                      <th className="p-2">When</th>
+                      <th className="p-2">Action</th>
+                      <th className="p-2">Admin ID</th>
+                      <th className="p-2">Target User ID</th>
+                      <th className="p-2">Snapshot</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {audit.map(a => (
+                      <tr key={a.id} className="border-t border-border hover:bg-muted/30">
+                        <td className="p-2 text-muted-foreground whitespace-nowrap">{new Date(a.created_at).toLocaleString()}</td>
+                        <td className="p-2 text-foreground">{a.action}</td>
+                        <td className="p-2 text-foreground font-mono text-[10px] break-all">{a.admin_user_id}</td>
+                        <td className="p-2 text-foreground font-mono text-[10px] break-all">{a.target_user_id || "—"}</td>
+                        <td className="p-2 text-foreground max-w-[260px] truncate" title={JSON.stringify(a.details)}>{JSON.stringify(a.details)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )
           ) : (
