@@ -325,11 +325,11 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
               </div>
             )
           ) : tab === "feedback" ? (
-            feedback.length === 0 ? (
+            filteredFeedback.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">{t("noFeedback")}</p>
             ) : (
               <div className="space-y-2">
-                {feedback.map(f => (
+                {filteredFeedback.map(f => (
                   <div key={f.id} className="p-3 rounded-2xl bg-background border border-border">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="text-sm font-semibold tracking-wide" style={{ color: "#FFD700" }}>
@@ -338,6 +338,11 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
                       <span className="text-xs text-muted-foreground whitespace-nowrap">{new Date(f.created_at).toLocaleString()}</span>
                     </div>
                     {f.comment && <p className="text-sm text-foreground whitespace-pre-wrap break-words">{f.comment}</p>}
+                    {f.image_url && (
+                      <a href={f.image_url} target="_blank" rel="noreferrer" className="inline-block mt-2">
+                        <img src={f.image_url} alt="Feedback attachment" className="max-h-40 rounded-xl border border-border hover:opacity-90 transition" />
+                      </a>
+                    )}
                     <p className="text-[10px] text-muted-foreground mt-1 font-mono">User: {f.user_id || "guest"}</p>
                   </div>
                 ))}
