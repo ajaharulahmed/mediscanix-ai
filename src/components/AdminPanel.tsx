@@ -63,8 +63,14 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   const fetchData = async () => {
     setLoading(true);
     if (tab === "activity") {
-      const { data } = await supabase.from("search_logs").select("*").order("created_at", { ascending: false }).limit(100);
+      const { data } = await supabase.from("search_logs").select("*").order("created_at", { ascending: false }).limit(500);
       setLogs((data as any) || []);
+    } else if (tab === "feedback") {
+      const { data } = await supabase.from("feedback").select("*").order("created_at", { ascending: false }).limit(500);
+      setFeedback((data as any) || []);
+    } else if (tab === "audit") {
+      const { data } = await supabase.from("admin_audit_log").select("*").order("created_at", { ascending: false }).limit(500);
+      setAudit((data as any) || []);
     } else {
       const { data } = await supabase
         .from("profiles")
@@ -73,6 +79,30 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
       setUsers((data as any) || []);
     }
     setLoading(false);
+  };
+
+  const exportCsv = () => {
+    let rows: any[] = [];
+    let filename = "export.csv";
+    if (tab === "users") { rows = users; filename = "users.csv"; }
+    else if (tab === "activity") { rows = logs; filename = "activity.csv"; }
+    else if (tab === "feedback") { rows = feedback; filename = "feedback.csv"; }
+    else if (tab === "audit") {
+      rows = audit.map(a => ({ ...a, details: JSON.stringify(a.details ?? {}) }));
+      filename = "audit-log.csv";
+    }
+    if (rows.length === 0) { toast.error(t("noActivityLogs")); return; }
+    const headers = Object.keys(rows[0]);
+    const escape = (v: any) => {
+      const s = v === null || v === undefined ? "" : String(v);
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const csv = [headers.join(","), ...rows.map(r => headers.map(h => escape(r[h])).join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
   };
 
   const performDelete = async () => {
