@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo } from "react";
-import { X, Users, Search, Loader2, Trash2, BarChart3, MessageSquare, Download, ShieldCheck } from "lucide-react";
+import { X, Users, Search, Loader2, Trash2, BarChart3, MessageSquare, Download, ShieldCheck, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { generateTablePdf } from "@/lib/pdf";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -28,7 +29,7 @@ type UserProfile = {
 };
 
 type SearchLog = { id: string; user_id: string | null; search_type: string; query: string; created_at: string };
-type FeedbackEntry = { id: string; user_id: string | null; rating: number; comment: string | null; created_at: string };
+type FeedbackEntry = { id: string; user_id: string | null; rating: number; comment: string | null; image_url: string | null; created_at: string };
 type AuditEntry = { id: string; admin_user_id: string; target_user_id: string | null; action: string; details: any; created_at: string };
 
 const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
@@ -42,6 +43,8 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   const [verified, setVerified] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [confirmTarget, setConfirmTarget] = useState<{ id: string; name: string } | null>(null);
+  const [feedbackFilter, setFeedbackFilter] = useState<"all" | "guest" | "registered" | "with-image" | "1" | "2" | "3" | "4" | "5">("all");
+  const [feedbackSearch, setFeedbackSearch] = useState("");
 
   useEffect(() => {
     if (!open) { setVerified(false); return; }
