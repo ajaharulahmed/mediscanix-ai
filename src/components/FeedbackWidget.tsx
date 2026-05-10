@@ -31,6 +31,10 @@ const FeedbackWidget = () => {
     } else {
       toast.success(t("feedbackThanks"));
       setSubmitted(true);
+      setRating(0);
+      setComment("");
+      setHover(0);
+      setTimeout(() => setSubmitted(false), 4000);
     }
   };
 
