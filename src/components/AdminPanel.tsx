@@ -28,12 +28,16 @@ type UserProfile = {
 };
 
 type SearchLog = { id: string; user_id: string | null; search_type: string; query: string; created_at: string };
+type FeedbackEntry = { id: string; user_id: string | null; rating: number; comment: string | null; created_at: string };
+type AuditEntry = { id: string; admin_user_id: string; target_user_id: string | null; action: string; details: any; created_at: string };
 
 const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   const { t } = useLanguage();
-  const [tab, setTab] = useState<"analytics" | "activity" | "users">("analytics");
+  const [tab, setTab] = useState<"analytics" | "activity" | "users" | "feedback" | "audit">("analytics");
   const [logs, setLogs] = useState<SearchLog[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
+  const [feedback, setFeedback] = useState<FeedbackEntry[]>([]);
+  const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [verified, setVerified] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
