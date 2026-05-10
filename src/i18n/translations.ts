@@ -350,6 +350,10 @@ const en = {
   delete: "Delete",
   userDeleted: "User deleted successfully",
   failedDeleteUser: "Failed to delete user",
+  feedback: "Feedback",
+  noFeedback: "No feedback received yet",
+  exportCsv: "Export CSV",
+  cancel: "Cancel",
 };
 
 const hi: LangDict = {
