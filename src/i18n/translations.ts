@@ -353,7 +353,6 @@ const en = {
   feedback: "Feedback",
   noFeedback: "No feedback received yet",
   exportCsv: "Export CSV",
-  cancel: "Cancel",
 };
 
 const hi: LangDict = {
