@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo } from "react";
-import { X, Users, Search, Loader2, Trash2, BarChart3, MessageSquare, Download, ShieldCheck } from "lucide-react";
+import { X, Users, Search, Loader2, Trash2, BarChart3, MessageSquare, Download, ShieldCheck, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { generateTablePdf } from "@/lib/pdf";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -28,7 +29,7 @@ type UserProfile = {
 };
 
 type SearchLog = { id: string; user_id: string | null; search_type: string; query: string; created_at: string };
-type FeedbackEntry = { id: string; user_id: string | null; rating: number; comment: string | null; created_at: string };
+type FeedbackEntry = { id: string; user_id: string | null; rating: number; comment: string | null; image_url: string | null; created_at: string };
 type AuditEntry = { id: string; admin_user_id: string; target_user_id: string | null; action: string; details: any; created_at: string };
 
 const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
@@ -42,6 +43,8 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   const [verified, setVerified] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [confirmTarget, setConfirmTarget] = useState<{ id: string; name: string } | null>(null);
+  const [feedbackFilter, setFeedbackFilter] = useState<"all" | "guest" | "registered" | "with-image" | "1" | "2" | "3" | "4" | "5">("all");
+  const [feedbackSearch, setFeedbackSearch] = useState("");
 
   useEffect(() => {
     if (!open) { setVerified(false); return; }
@@ -81,18 +84,29 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
     setLoading(false);
   };
 
+  const filteredFeedback = useMemo(() => {
+    return feedback.filter(f => {
+      if (feedbackFilter === "guest" && f.user_id) return false;
+      if (feedbackFilter === "registered" && !f.user_id) return false;
+      if (feedbackFilter === "with-image" && !f.image_url) return false;
+      if (["1","2","3","4","5"].includes(feedbackFilter) && f.rating !== Number(feedbackFilter)) return false;
+      const q = feedbackSearch.trim().toLowerCase();
+      if (!q) return true;
+      return (f.comment || "").toLowerCase().includes(q) || (f.user_id || "guest").toLowerCase().includes(q);
+    });
+  }, [feedback, feedbackFilter, feedbackSearch]);
+
+  const currentRows = (): { rows: any[]; filename: string; headers: string[] } => {
+    if (tab === "users") return { rows: users, filename: "users", headers: ["full_name","gender","date_of_birth","blood_group","weight","height","country","phone","medical_conditions","created_at"] };
+    if (tab === "activity") return { rows: logs, filename: "activity", headers: ["created_at","search_type","query","user_id"] };
+    if (tab === "feedback") return { rows: filteredFeedback, filename: "feedback", headers: ["created_at","rating","comment","user_id","image_url"] };
+    if (tab === "audit") return { rows: audit.map(a => ({ ...a, details: JSON.stringify(a.details ?? {}) })), filename: "audit-log", headers: ["created_at","action","admin_user_id","target_user_id","details"] };
+    return { rows: [], filename: "export", headers: [] };
+  };
+
   const exportCsv = () => {
-    let rows: any[] = [];
-    let filename = "export.csv";
-    if (tab === "users") { rows = users; filename = "users.csv"; }
-    else if (tab === "activity") { rows = logs; filename = "activity.csv"; }
-    else if (tab === "feedback") { rows = feedback; filename = "feedback.csv"; }
-    else if (tab === "audit") {
-      rows = audit.map(a => ({ ...a, details: JSON.stringify(a.details ?? {}) }));
-      filename = "audit-log.csv";
-    }
+    const { rows, filename, headers } = currentRows();
     if (rows.length === 0) { toast.error(t("noActivityLogs")); return; }
-    const headers = Object.keys(rows[0]);
     const escape = (v: any) => {
       const s = v === null || v === undefined ? "" : String(v);
       return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -101,9 +115,21 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url; a.download = filename; a.click();
+    a.href = url; a.download = `${filename}.csv`; a.click();
     URL.revokeObjectURL(url);
   };
+
+  const exportPdf = async () => {
+    const { rows, filename, headers } = currentRows();
+    if (rows.length === 0) { toast.error(t("noActivityLogs")); return; }
+    await generateTablePdf({
+      title: filename.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase()),
+      headers,
+      rows: rows.map(r => headers.map(h => r[h])),
+      filename: `${filename}.pdf`,
+    });
+  };
+
 
   const performDelete = async () => {
     if (!confirmTarget) return;
@@ -221,11 +247,44 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
             <ShieldCheck className="w-3.5 h-3.5 inline mr-1.5" /> Audit
           </button>
           {tab !== "analytics" && (
-            <button onClick={exportCsv} className="capsule-btn capsule-btn-primary px-3 py-2 text-xs font-semibold whitespace-nowrap ml-auto">
-              <Download className="w-3.5 h-3.5 inline mr-1.5" /> {t("exportCsv")}
-            </button>
+            <div className="flex gap-1 ml-auto">
+              <button onClick={exportCsv} className="capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap">
+                <Download className="w-3.5 h-3.5 inline mr-1.5" /> CSV
+              </button>
+              <button onClick={exportPdf} className="capsule-btn capsule-btn-primary px-3 py-2 text-xs font-semibold whitespace-nowrap">
+                <FileText className="w-3.5 h-3.5 inline mr-1.5" /> PDF
+              </button>
+            </div>
           )}
         </div>
+
+        {tab === "feedback" && (
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            <div className="relative flex-1 min-w-[180px]">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={feedbackSearch} onChange={e => setFeedbackSearch(e.target.value)}
+                placeholder="Search comments or user id..."
+                className="neu-input w-full pl-8 py-2 text-xs text-foreground placeholder:text-muted-foreground"
+              />
+            </div>
+            <select
+              value={feedbackFilter} onChange={e => setFeedbackFilter(e.target.value as any)}
+              className="neu-input py-2 text-xs text-foreground"
+            >
+              <option value="all">All feedback</option>
+              <option value="guest">Guest only</option>
+              <option value="registered">Registered only</option>
+              <option value="with-image">With photo</option>
+              <option value="5">★★★★★ (5)</option>
+              <option value="4">★★★★ (4)</option>
+              <option value="3">★★★ (3)</option>
+              <option value="2">★★ (2)</option>
+              <option value="1">★ (1)</option>
+            </select>
+            <span className="text-xs text-muted-foreground">{filteredFeedback.length} / {feedback.length}</span>
+          </div>
+        )}
 
         <div className="flex-1 overflow-y-auto">
           {loading ? (
@@ -266,11 +325,11 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
               </div>
             )
           ) : tab === "feedback" ? (
-            feedback.length === 0 ? (
+            filteredFeedback.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">{t("noFeedback")}</p>
             ) : (
               <div className="space-y-2">
-                {feedback.map(f => (
+                {filteredFeedback.map(f => (
                   <div key={f.id} className="p-3 rounded-2xl bg-background border border-border">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="text-sm font-semibold tracking-wide" style={{ color: "#FFD700" }}>
@@ -279,6 +338,11 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
                       <span className="text-xs text-muted-foreground whitespace-nowrap">{new Date(f.created_at).toLocaleString()}</span>
                     </div>
                     {f.comment && <p className="text-sm text-foreground whitespace-pre-wrap break-words">{f.comment}</p>}
+                    {f.image_url && (
+                      <a href={f.image_url} target="_blank" rel="noreferrer" className="inline-block mt-2">
+                        <img src={f.image_url} alt="Feedback attachment" className="max-h-40 rounded-xl border border-border hover:opacity-90 transition" />
+                      </a>
+                    )}
                     <p className="text-[10px] text-muted-foreground mt-1 font-mono">User: {f.user_id || "guest"}</p>
                   </div>
                 ))}
