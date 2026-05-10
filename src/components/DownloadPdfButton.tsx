@@ -53,7 +53,7 @@ const DownloadPdfButton = ({ title, rows, warnings }: DownloadPdfButtonProps) =>
 
   return (
     <>
-      <button onClick={handlePrint} className="capsule-btn p-3 group" aria-label={t("print") || "Print"} title={t("print") || "Print"}>
+      <button onClick={handlePrint} className="capsule-btn p-3 group" aria-label="Print" title="Print">
         <Printer className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
       </button>
       <button onClick={handleDownload} className="capsule-btn p-3 group" aria-label={t("downloadReport")} title={t("downloadReport")}>

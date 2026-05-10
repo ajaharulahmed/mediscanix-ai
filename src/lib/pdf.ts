@@ -26,8 +26,7 @@ function applyWatermark(doc: jsPDF, logo: string | null) {
     doc.setPage(i);
     // Diagonal text watermark
     doc.saveGraphicsState();
-    // @ts-expect-error - GState supported by jspdf
-    doc.setGState(new (doc as any).GState({ opacity: 0.08 }));
+    (doc as any).setGState(new (doc as any).GState({ opacity: 0.08 }));
     doc.setTextColor(0, 100, 120);
     doc.setFontSize(64);
     doc.text("MediScanix AI", w / 2, h / 2, { align: "center", angle: 30 });
