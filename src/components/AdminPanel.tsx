@@ -204,16 +204,27 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
           <button onClick={onClose} className="capsule-btn p-2"><X className="w-4 h-4 text-foreground" /></button>
         </div>
 
-        <div className="flex gap-2 mb-4 overflow-x-auto pb-1">
-          <button onClick={() => setTab("analytics")} className={`capsule-btn px-4 py-2 text-sm font-semibold whitespace-nowrap ${tab === "analytics" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+        <div className="flex flex-wrap items-center gap-2 mb-4 pb-1">
+          <button onClick={() => setTab("analytics")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "analytics" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
             <BarChart3 className="w-3.5 h-3.5 inline mr-1.5" /> Analytics
           </button>
-          <button onClick={() => setTab("users")} className={`capsule-btn px-4 py-2 text-sm font-semibold whitespace-nowrap ${tab === "users" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+          <button onClick={() => setTab("users")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "users" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
             <Users className="w-3.5 h-3.5 inline mr-1.5" /> {t("users")}
           </button>
-          <button onClick={() => setTab("activity")} className={`capsule-btn px-4 py-2 text-sm font-semibold whitespace-nowrap ${tab === "activity" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+          <button onClick={() => setTab("activity")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "activity" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
             <Search className="w-3.5 h-3.5 inline mr-1.5" /> {t("activity")}
           </button>
+          <button onClick={() => setTab("feedback")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "feedback" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+            <MessageSquare className="w-3.5 h-3.5 inline mr-1.5" /> {t("feedback")}
+          </button>
+          <button onClick={() => setTab("audit")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "audit" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+            <ShieldCheck className="w-3.5 h-3.5 inline mr-1.5" /> Audit
+          </button>
+          {tab !== "analytics" && (
+            <button onClick={exportCsv} className="capsule-btn capsule-btn-primary px-3 py-2 text-xs font-semibold whitespace-nowrap ml-auto">
+              <Download className="w-3.5 h-3.5 inline mr-1.5" /> {t("exportCsv")}
+            </button>
+          )}
         </div>
 
         <div className="flex-1 overflow-y-auto">
