@@ -265,6 +265,54 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
                 ))}
               </div>
             )
+          ) : tab === "feedback" ? (
+            feedback.length === 0 ? (
+              <p className="text-center text-muted-foreground py-8">{t("noFeedback")}</p>
+            ) : (
+              <div className="space-y-2">
+                {feedback.map(f => (
+                  <div key={f.id} className="p-3 rounded-2xl bg-background border border-border">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-sm font-semibold tracking-wide" style={{ color: "#FFD700" }}>
+                        {"★".repeat(f.rating)}{"☆".repeat(Math.max(0, 5 - f.rating))}
+                      </span>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap">{new Date(f.created_at).toLocaleString()}</span>
+                    </div>
+                    {f.comment && <p className="text-sm text-foreground whitespace-pre-wrap break-words">{f.comment}</p>}
+                    <p className="text-[10px] text-muted-foreground mt-1 font-mono">User: {f.user_id || "guest"}</p>
+                  </div>
+                ))}
+              </div>
+            )
+          ) : tab === "audit" ? (
+            audit.length === 0 ? (
+              <p className="text-center text-muted-foreground py-8">{t("noActivityLogs")}</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead className="bg-muted/50">
+                    <tr className="text-left text-muted-foreground">
+                      <th className="p-2">When</th>
+                      <th className="p-2">Action</th>
+                      <th className="p-2">Admin ID</th>
+                      <th className="p-2">Target User ID</th>
+                      <th className="p-2">Snapshot</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {audit.map(a => (
+                      <tr key={a.id} className="border-t border-border hover:bg-muted/30">
+                        <td className="p-2 text-muted-foreground whitespace-nowrap">{new Date(a.created_at).toLocaleString()}</td>
+                        <td className="p-2 text-foreground">{a.action}</td>
+                        <td className="p-2 text-foreground font-mono text-[10px] break-all">{a.admin_user_id}</td>
+                        <td className="p-2 text-foreground font-mono text-[10px] break-all">{a.target_user_id || "—"}</td>
+                        <td className="p-2 text-foreground max-w-[260px] truncate" title={JSON.stringify(a.details)}>{JSON.stringify(a.details)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )
           ) : (
             users.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">{t("noUsersRegistered")}</p>
