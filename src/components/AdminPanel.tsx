@@ -448,6 +448,70 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
                 </table>
               </div>
             )
+          ) : tab === "blood" ? (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <StatCard label={t("totalDonors")} value={donors.length} />
+                <StatCard label={t("totalReceivers")} value={receivers.length} />
+                <StatCard label="Male donors" value={bloodStats.byGender["Male"] || 0} />
+                <StatCard label="Female donors" value={bloodStats.byGender["Female"] || 0} />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <BreakdownList title={t("donorsByGroup")} data={bloodStats.byGroup} />
+                <BreakdownList title={t("donorsByGender")} data={bloodStats.byGender} />
+              </div>
+              <div>
+                <h4 className="text-sm font-semibold text-foreground mb-2 inline-flex items-center gap-1.5">
+                  <Droplet className="w-4 h-4 text-destructive" fill="currentColor" /> {t("livedonorList")}
+                </h4>
+                {donors.length === 0 ? (
+                  <p className="text-center text-muted-foreground py-6 text-xs">No donors registered yet.</p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <thead className="bg-muted/50">
+                        <tr className="text-left text-muted-foreground">
+                          <th className="p-2">When</th>
+                          <th className="p-2">Name</th>
+                          <th className="p-2">Group</th>
+                          <th className="p-2">Gender</th>
+                          <th className="p-2">Age</th>
+                          <th className="p-2">Phone</th>
+                          <th className="p-2">PIN</th>
+                          <th className="p-2">City</th>
+                          <th className="p-2"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {donors.map(d => (
+                          <tr key={d.id} className="border-t border-border hover:bg-muted/30">
+                            <td className="p-2 text-muted-foreground whitespace-nowrap">{new Date(d.created_at).toLocaleDateString()}</td>
+                            <td className="p-2 text-foreground font-medium">{d.name}</td>
+                            <td className="p-2 text-destructive font-bold">{d.blood_group}</td>
+                            <td className="p-2 text-foreground">{d.gender}</td>
+                            <td className="p-2 text-foreground">{d.age}</td>
+                            <td className="p-2">
+                              <a href={`tel:${d.phone}`} className="text-primary inline-flex items-center gap-1">
+                                <Phone className="w-3 h-3" /> {d.phone}
+                              </a>
+                            </td>
+                            <td className="p-2 text-foreground">{d.pin_code}</td>
+                            <td className="p-2 text-foreground">{d.city || "—"}</td>
+                            <td className="p-2">
+                              <button onClick={() => deleteDonor(d.id)}
+                                className="capsule-btn p-1.5 text-destructive hover:bg-destructive/10"
+                                title={t("delete")}>
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
           ) : (
             users.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">{t("noUsersRegistered")}</p>
