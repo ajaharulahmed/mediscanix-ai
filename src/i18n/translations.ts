@@ -388,7 +388,6 @@ const en = {
   submitFailed: "Could not submit. Please try again.",
   sending: "Sending...",
   requiredBloodGroup: "Required Blood Group",
-  search: "Search",
   searchAgain: "Search again",
 
   // Reviews aggregate
