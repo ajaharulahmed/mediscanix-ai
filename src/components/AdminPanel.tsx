@@ -110,7 +110,9 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
       if (["1","2","3","4","5"].includes(feedbackFilter) && f.rating !== Number(feedbackFilter)) return false;
       const q = feedbackSearch.trim().toLowerCase();
       if (!q) return true;
-      return (f.comment || "").toLowerCase().includes(q) || (f.user_id || "guest").toLowerCase().includes(q);
+      return (f.comment || "").toLowerCase().includes(q)
+        || (f.user_id || "guest").toLowerCase().includes(q)
+        || userLabel(f.user_id).toLowerCase().includes(q);
     });
   }, [feedback, feedbackFilter, feedbackSearch]);
 
