@@ -5,6 +5,7 @@ import ActionDashboard from "@/components/ActionDashboard";
 import HowItWorksSection from "@/components/HowItWorksSection";
 import CapabilitiesSection from "@/components/CapabilitiesSection";
 import TrustBadgesSection from "@/components/TrustBadgesSection";
+import ReviewsSection from "@/components/ReviewsSection";
 import Footer from "@/components/Footer";
 import FeedbackWidget from "@/components/FeedbackWidget";
 import MobileMenu from "@/components/MobileMenu";
@@ -56,6 +57,11 @@ const Index = () => {
           navigator.clipboard.writeText(window.location.href);
         });
         break;
+      case "reviews":
+        setTimeout(() => {
+          document.getElementById("reviews-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 50);
+        break;
     }
   };
 
@@ -90,6 +96,7 @@ const Index = () => {
         <HowItWorksSection />
         <CapabilitiesSection />
         <TrustBadgesSection />
+        <ReviewsSection />
       </main>
       <FeedbackWidget />
       <Footer />

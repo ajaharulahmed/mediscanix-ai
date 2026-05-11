@@ -63,14 +63,20 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
     fetchData();
   }, [open, verified, tab]);
 
+  const [profileMap, setProfileMap] = useState<Record<string, string>>({});
+
   const fetchData = async () => {
     setLoading(true);
     if (tab === "activity") {
       const { data } = await supabase.from("search_logs").select("*").order("created_at", { ascending: false }).limit(500);
-      setLogs((data as any) || []);
+      const rows = (data as any) || [];
+      setLogs(rows);
+      await hydrateProfiles(rows.map((r: any) => r.user_id).filter(Boolean));
     } else if (tab === "feedback") {
       const { data } = await supabase.from("feedback").select("*").order("created_at", { ascending: false }).limit(500);
-      setFeedback((data as any) || []);
+      const rows = (data as any) || [];
+      setFeedback(rows);
+      await hydrateProfiles(rows.map((r: any) => r.user_id).filter(Boolean));
     } else if (tab === "audit") {
       const { data } = await supabase.from("admin_audit_log").select("*").order("created_at", { ascending: false }).limit(500);
       setAudit((data as any) || []);
@@ -84,6 +90,18 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
     setLoading(false);
   };
 
+  const hydrateProfiles = async (ids: string[]) => {
+    const unique = Array.from(new Set(ids)).filter(id => !(id in profileMap));
+    if (unique.length === 0) return;
+    const { data } = await supabase.from("profiles").select("user_id, full_name").in("user_id", unique);
+    const map: Record<string, string> = { ...profileMap };
+    (data || []).forEach((p: any) => { map[p.user_id] = p.full_name || ""; });
+    setProfileMap(map);
+  };
+
+  const userLabel = (id: string | null) =>
+    !id ? "Guest" : (profileMap[id] || `User ${id.slice(0, 8)}`);
+
   const filteredFeedback = useMemo(() => {
     return feedback.filter(f => {
       if (feedbackFilter === "guest" && f.user_id) return false;
@@ -92,14 +110,24 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
       if (["1","2","3","4","5"].includes(feedbackFilter) && f.rating !== Number(feedbackFilter)) return false;
       const q = feedbackSearch.trim().toLowerCase();
       if (!q) return true;
-      return (f.comment || "").toLowerCase().includes(q) || (f.user_id || "guest").toLowerCase().includes(q);
+      return (f.comment || "").toLowerCase().includes(q)
+        || (f.user_id || "guest").toLowerCase().includes(q)
+        || userLabel(f.user_id).toLowerCase().includes(q);
     });
-  }, [feedback, feedbackFilter, feedbackSearch]);
+  }, [feedback, feedbackFilter, feedbackSearch, profileMap]);
 
   const currentRows = (): { rows: any[]; filename: string; headers: string[] } => {
     if (tab === "users") return { rows: users, filename: "users", headers: ["full_name","gender","date_of_birth","blood_group","weight","height","country","phone","medical_conditions","created_at"] };
-    if (tab === "activity") return { rows: logs, filename: "activity", headers: ["created_at","search_type","query","user_id"] };
-    if (tab === "feedback") return { rows: filteredFeedback, filename: "feedback", headers: ["created_at","rating","comment","user_id","image_url"] };
+    if (tab === "activity") return {
+      rows: logs.map(l => ({ ...l, user_name: userLabel(l.user_id) })),
+      filename: "activity",
+      headers: ["created_at","user_name","search_type","query","user_id"],
+    };
+    if (tab === "feedback") return {
+      rows: filteredFeedback.map(f => ({ ...f, user_name: userLabel(f.user_id) })),
+      filename: "feedback",
+      headers: ["created_at","user_name","rating","comment","user_id"],
+    };
     if (tab === "audit") return { rows: audit.map(a => ({ ...a, details: JSON.stringify(a.details ?? {}) })), filename: "audit-log", headers: ["created_at","action","admin_user_id","target_user_id","details"] };
     return { rows: [], filename: "export", headers: [] };
   };
@@ -313,15 +341,22 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
               <p className="text-center text-muted-foreground py-8">{t("noActivityLogs")}</p>
             ) : (
               <div className="space-y-2">
-                {logs.map(log => (
-                  <div key={log.id} className="flex items-center justify-between p-3 rounded-2xl bg-background gap-2">
-                    <div className="min-w-0 flex-1">
-                      <span className="text-sm font-medium text-foreground truncate block">{log.query}</span>
-                      <span className="text-xs text-muted-foreground capsule-btn px-2 py-0.5 inline-block mt-1">{log.search_type}</span>
+                {logs.map(log => {
+                  const isImg = /image|photo|camera|gallery|ocr|scan/i.test(log.search_type);
+                  return (
+                    <div key={log.id} className="flex items-start justify-between p-3 rounded-2xl bg-background gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-semibold text-foreground">{userLabel(log.user_id)}</span>
+                          <span className="text-xs text-muted-foreground capsule-btn px-2 py-0.5">{log.search_type}</span>
+                          {isImg && <span className="text-[10px] text-primary capsule-btn px-2 py-0.5">📷 image</span>}
+                        </div>
+                        <span className="text-sm text-foreground truncate block mt-1">{log.query}</span>
+                      </div>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap">{new Date(log.created_at).toLocaleString()}</span>
                     </div>
-                    <span className="text-xs text-muted-foreground whitespace-nowrap">{new Date(log.created_at).toLocaleString()}</span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )
           ) : tab === "feedback" ? (
@@ -343,7 +378,7 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
                         <img src={f.image_url} alt="Feedback attachment" className="max-h-40 rounded-xl border border-border hover:opacity-90 transition" />
                       </a>
                     )}
-                    <p className="text-[10px] text-muted-foreground mt-1 font-mono">User: {f.user_id || "guest"}</p>
+                    <p className="text-[11px] text-muted-foreground mt-1">{userLabel(f.user_id)}</p>
                   </div>
                 ))}
               </div>

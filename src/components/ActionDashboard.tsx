@@ -27,11 +27,11 @@ type CardType = {
 };
 
 const cards = [
-  { id: "medical-report", icon: iconMedicalReport, labelKey: "dashMedicalReport", descKey: "dashMedicalReportDesc", color: "from-blue-500/20 to-cyan-500/20", type: "tool" as const },
-  { id: "prescription", icon: iconPrescription, labelKey: "dashPrescription", descKey: "dashPrescriptionDesc", color: "from-green-500/20 to-emerald-500/20", type: "tool" as const },
-  { id: "skin-hair", icon: iconSkinHair, labelKey: "dashSkinHair", descKey: "dashSkinHairDesc", color: "from-pink-500/20 to-purple-500/20", type: "tool" as const },
-  { id: "health-chat", icon: iconHealthChat, labelKey: "dashHealthChat", descKey: "dashHealthChatDesc", color: "from-red-500/20 to-orange-500/20", type: "tool" as const },
   { id: "medicine-search", icon: iconMedicineSearch, labelKey: "dashMedicineSearch", descKey: "dashMedicineSearchDesc", color: "from-indigo-500/20 to-blue-500/20", type: "search" as const, searchCategory: "medicines" as SearchCategory },
+  { id: "health-chat", icon: iconHealthChat, labelKey: "dashHealthChat", descKey: "dashHealthChatDesc", color: "from-red-500/20 to-orange-500/20", type: "tool" as const },
+  { id: "prescription", icon: iconPrescription, labelKey: "dashPrescription", descKey: "dashPrescriptionDesc", color: "from-green-500/20 to-emerald-500/20", type: "tool" as const },
+  { id: "medical-report", icon: iconMedicalReport, labelKey: "dashMedicalReport", descKey: "dashMedicalReportDesc", color: "from-blue-500/20 to-cyan-500/20", type: "tool" as const },
+  { id: "skin-hair", icon: iconSkinHair, labelKey: "dashSkinHair", descKey: "dashSkinHairDesc", color: "from-pink-500/20 to-purple-500/20", type: "tool" as const },
   { id: "fruit-nutrition", icon: iconFruitNutrition, labelKey: "dashFruitNutrition", descKey: "dashFruitNutritionDesc", color: "from-lime-500/20 to-green-500/20", type: "search" as const, searchCategory: "fruits" as SearchCategory },
   { id: "vegetable-guide", icon: iconVegetableGuide, labelKey: "dashVegetableGuide", descKey: "dashVegetableGuideDesc", color: "from-orange-500/20 to-amber-500/20", type: "search" as const, searchCategory: "vegetables" as SearchCategory },
 ];

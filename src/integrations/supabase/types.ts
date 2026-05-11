@@ -253,6 +253,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      get_public_reviews: {
+        Args: { _limit?: number }
+        Returns: {
+          comment: string
+          created_at: string
+          display_name: string
+          id: string
+          rating: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
