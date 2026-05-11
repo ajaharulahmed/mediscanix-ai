@@ -84,6 +84,13 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
     } else if (tab === "audit") {
       const { data } = await supabase.from("admin_audit_log").select("*").order("created_at", { ascending: false }).limit(500);
       setAudit((data as any) || []);
+    } else if (tab === "blood") {
+      const [d, r] = await Promise.all([
+        supabase.from("blood_donors").select("*").order("created_at", { ascending: false }).limit(500),
+        supabase.from("blood_receivers").select("*").order("created_at", { ascending: false }).limit(500),
+      ]);
+      setDonors((d.data as any) || []);
+      setReceivers((r.data as any) || []);
     } else {
       const { data } = await supabase
         .from("profiles")
