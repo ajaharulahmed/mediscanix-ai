@@ -331,15 +331,22 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
               <p className="text-center text-muted-foreground py-8">{t("noActivityLogs")}</p>
             ) : (
               <div className="space-y-2">
-                {logs.map(log => (
-                  <div key={log.id} className="flex items-center justify-between p-3 rounded-2xl bg-background gap-2">
-                    <div className="min-w-0 flex-1">
-                      <span className="text-sm font-medium text-foreground truncate block">{log.query}</span>
-                      <span className="text-xs text-muted-foreground capsule-btn px-2 py-0.5 inline-block mt-1">{log.search_type}</span>
+                {logs.map(log => {
+                  const isImg = /image|photo|camera|gallery|ocr|scan/i.test(log.search_type);
+                  return (
+                    <div key={log.id} className="flex items-start justify-between p-3 rounded-2xl bg-background gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-semibold text-foreground">{userLabel(log.user_id)}</span>
+                          <span className="text-xs text-muted-foreground capsule-btn px-2 py-0.5">{log.search_type}</span>
+                          {isImg && <span className="text-[10px] text-primary capsule-btn px-2 py-0.5">📷 image</span>}
+                        </div>
+                        <span className="text-sm text-foreground truncate block mt-1">{log.query}</span>
+                      </div>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap">{new Date(log.created_at).toLocaleString()}</span>
                     </div>
-                    <span className="text-xs text-muted-foreground whitespace-nowrap">{new Date(log.created_at).toLocaleString()}</span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )
           ) : tab === "feedback" ? (
