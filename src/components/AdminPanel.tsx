@@ -31,14 +31,18 @@ type UserProfile = {
 type SearchLog = { id: string; user_id: string | null; search_type: string; query: string; created_at: string };
 type FeedbackEntry = { id: string; user_id: string | null; rating: number; comment: string | null; image_url: string | null; created_at: string };
 type AuditEntry = { id: string; admin_user_id: string; target_user_id: string | null; action: string; details: any; created_at: string };
+type BloodDonor = { id: string; name: string; blood_group: string; gender: string; age: number; phone: string; pin_code: string; city: string | null; created_at: string };
+type BloodReceiver = { id: string; name: string; gender: string; required_blood_group: string; phone: string; pin_code: string; created_at: string };
 
 const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   const { t } = useLanguage();
-  const [tab, setTab] = useState<"analytics" | "activity" | "users" | "feedback" | "audit">("analytics");
+  const [tab, setTab] = useState<"analytics" | "activity" | "users" | "feedback" | "audit" | "blood">("analytics");
   const [logs, setLogs] = useState<SearchLog[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [feedback, setFeedback] = useState<FeedbackEntry[]>([]);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
+  const [donors, setDonors] = useState<BloodDonor[]>([]);
+  const [receivers, setReceivers] = useState<BloodReceiver[]>([]);
   const [loading, setLoading] = useState(true);
   const [verified, setVerified] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
