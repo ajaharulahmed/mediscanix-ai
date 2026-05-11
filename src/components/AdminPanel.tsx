@@ -63,14 +63,20 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
     fetchData();
   }, [open, verified, tab]);
 
+  const [profileMap, setProfileMap] = useState<Record<string, string>>({});
+
   const fetchData = async () => {
     setLoading(true);
     if (tab === "activity") {
       const { data } = await supabase.from("search_logs").select("*").order("created_at", { ascending: false }).limit(500);
-      setLogs((data as any) || []);
+      const rows = (data as any) || [];
+      setLogs(rows);
+      await hydrateProfiles(rows.map((r: any) => r.user_id).filter(Boolean));
     } else if (tab === "feedback") {
       const { data } = await supabase.from("feedback").select("*").order("created_at", { ascending: false }).limit(500);
-      setFeedback((data as any) || []);
+      const rows = (data as any) || [];
+      setFeedback(rows);
+      await hydrateProfiles(rows.map((r: any) => r.user_id).filter(Boolean));
     } else if (tab === "audit") {
       const { data } = await supabase.from("admin_audit_log").select("*").order("created_at", { ascending: false }).limit(500);
       setAudit((data as any) || []);
@@ -83,6 +89,18 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
     }
     setLoading(false);
   };
+
+  const hydrateProfiles = async (ids: string[]) => {
+    const unique = Array.from(new Set(ids)).filter(id => !(id in profileMap));
+    if (unique.length === 0) return;
+    const { data } = await supabase.from("profiles").select("user_id, full_name").in("user_id", unique);
+    const map: Record<string, string> = { ...profileMap };
+    (data || []).forEach((p: any) => { map[p.user_id] = p.full_name || ""; });
+    setProfileMap(map);
+  };
+
+  const userLabel = (id: string | null) =>
+    !id ? "Guest" : (profileMap[id] || `User ${id.slice(0, 8)}`);
 
   const filteredFeedback = useMemo(() => {
     return feedback.filter(f => {
