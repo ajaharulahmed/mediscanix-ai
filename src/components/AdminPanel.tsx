@@ -368,7 +368,7 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
                         <img src={f.image_url} alt="Feedback attachment" className="max-h-40 rounded-xl border border-border hover:opacity-90 transition" />
                       </a>
                     )}
-                    <p className="text-[10px] text-muted-foreground mt-1 font-mono">User: {f.user_id || "guest"}</p>
+                    <p className="text-[11px] text-muted-foreground mt-1">{userLabel(f.user_id)}</p>
                   </div>
                 ))}
               </div>
