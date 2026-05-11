@@ -307,6 +307,9 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
           <button onClick={() => setTab("audit")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "audit" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
             <ShieldCheck className="w-3.5 h-3.5 inline mr-1.5" /> Audit
           </button>
+          <button onClick={() => setTab("blood")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "blood" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+            <Droplet className="w-3.5 h-3.5 inline mr-1.5" /> {t("bloodBank")}
+          </button>
           {tab !== "analytics" && (
             <div className="flex gap-1 ml-auto">
               <button onClick={exportCsv} className="capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap">
