@@ -353,6 +353,46 @@ const en = {
   feedback: "Feedback",
   noFeedback: "No feedback received yet",
   exportCsv: "Export CSV",
+
+  // Blood Bank
+  donateBlood: "Donate Blood",
+  needBlood: "Need Blood",
+  donateBloodDesc: "Register as a blood donor and save lives in your area.",
+  needBloodDesc: "Find nearby donors by blood group and PIN code instantly.",
+  registerAsDonor: "Register as Donor",
+  searchDonors: "Search Donors",
+  donorRegistered: "You are now registered as a donor. Thank you!",
+  receiverLogged: "Your request has been logged.",
+  noDonorsFound: "No matching donors found in this area.",
+  callDonor: "Call Donor",
+  contact: "Contact",
+  bloodBank: "Blood Bank",
+  totalDonors: "Total Registered Donors",
+  totalReceivers: "People Seeking Blood",
+  donorsByGroup: "Donors by Blood Group",
+  donorsByGender: "Donors by Gender",
+  livedonorList: "Live Donor List",
+
+  // Form / shared
+  name: "Name",
+  gender: "Gender",
+  age: "Age",
+  phone: "Phone Number",
+  pinCode: "PIN Code",
+  cityArea: "City / Area",
+  autoFromPin: "Auto-filled from PIN",
+  fillAllFields: "Please fill in all required fields.",
+  ageRange18to65: "Donor age must be between 18 and 65.",
+  invalidPhone: "Please enter a valid 10-digit phone number.",
+  invalidPin: "PIN code must be 6 digits.",
+  submitFailed: "Could not submit. Please try again.",
+  sending: "Sending...",
+  requiredBloodGroup: "Required Blood Group",
+  searchAgain: "Search again",
+
+  // Reviews aggregate
+  averageRating: "Average Rating",
+  basedOnReviews: "Based on {n} reviews",
 };
 
 const hi: LangDict = {

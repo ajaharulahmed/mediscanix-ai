@@ -59,7 +59,7 @@ const Index = () => {
         break;
       case "reviews":
         setTimeout(() => {
-          document.getElementById("reviews-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          document.getElementById("feedback-widget")?.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 50);
         break;
     }

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { X, Users, Search, Loader2, Trash2, BarChart3, MessageSquare, Download, ShieldCheck, FileText } from "lucide-react";
+import { X, Users, Search, Loader2, Trash2, BarChart3, MessageSquare, Download, ShieldCheck, FileText, Droplet, Phone } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -31,14 +31,18 @@ type UserProfile = {
 type SearchLog = { id: string; user_id: string | null; search_type: string; query: string; created_at: string };
 type FeedbackEntry = { id: string; user_id: string | null; rating: number; comment: string | null; image_url: string | null; created_at: string };
 type AuditEntry = { id: string; admin_user_id: string; target_user_id: string | null; action: string; details: any; created_at: string };
+type BloodDonor = { id: string; name: string; blood_group: string; gender: string; age: number; phone: string; pin_code: string; city: string | null; created_at: string };
+type BloodReceiver = { id: string; name: string; gender: string; required_blood_group: string; phone: string; pin_code: string; created_at: string };
 
 const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   const { t } = useLanguage();
-  const [tab, setTab] = useState<"analytics" | "activity" | "users" | "feedback" | "audit">("analytics");
+  const [tab, setTab] = useState<"analytics" | "activity" | "users" | "feedback" | "audit" | "blood">("analytics");
   const [logs, setLogs] = useState<SearchLog[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [feedback, setFeedback] = useState<FeedbackEntry[]>([]);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
+  const [donors, setDonors] = useState<BloodDonor[]>([]);
+  const [receivers, setReceivers] = useState<BloodReceiver[]>([]);
   const [loading, setLoading] = useState(true);
   const [verified, setVerified] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
@@ -80,6 +84,13 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
     } else if (tab === "audit") {
       const { data } = await supabase.from("admin_audit_log").select("*").order("created_at", { ascending: false }).limit(500);
       setAudit((data as any) || []);
+    } else if (tab === "blood") {
+      const [d, r] = await Promise.all([
+        supabase.from("blood_donors").select("*").order("created_at", { ascending: false }).limit(500),
+        supabase.from("blood_receivers").select("*").order("created_at", { ascending: false }).limit(500),
+      ]);
+      setDonors((d.data as any) || []);
+      setReceivers((r.data as any) || []);
     } else {
       const { data } = await supabase
         .from("profiles")
@@ -129,8 +140,30 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
       headers: ["created_at","user_name","rating","comment","user_id"],
     };
     if (tab === "audit") return { rows: audit.map(a => ({ ...a, details: JSON.stringify(a.details ?? {}) })), filename: "audit-log", headers: ["created_at","action","admin_user_id","target_user_id","details"] };
+    if (tab === "blood") return {
+      rows: donors,
+      filename: "blood-donors",
+      headers: ["created_at","name","blood_group","gender","age","phone","pin_code","city"],
+    };
     return { rows: [], filename: "export", headers: [] };
   };
+
+  const deleteDonor = async (id: string) => {
+    const { error } = await supabase.from("blood_donors").delete().eq("id", id);
+    if (error) { toast.error(t("failedDeleteUser")); return; }
+    setDonors(prev => prev.filter(d => d.id !== id));
+    toast.success(t("delete") + " ✓");
+  };
+
+  const bloodStats = useMemo(() => {
+    const byGroup: Record<string, number> = {};
+    const byGender: Record<string, number> = {};
+    donors.forEach(d => {
+      byGroup[d.blood_group] = (byGroup[d.blood_group] || 0) + 1;
+      byGender[d.gender] = (byGender[d.gender] || 0) + 1;
+    });
+    return { byGroup, byGender };
+  }, [donors]);
 
   const exportCsv = () => {
     const { rows, filename, headers } = currentRows();
@@ -274,6 +307,9 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
           <button onClick={() => setTab("audit")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "audit" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
             <ShieldCheck className="w-3.5 h-3.5 inline mr-1.5" /> Audit
           </button>
+          <button onClick={() => setTab("blood")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "blood" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+            <Droplet className="w-3.5 h-3.5 inline mr-1.5" /> {t("bloodBank")}
+          </button>
           {tab !== "analytics" && (
             <div className="flex gap-1 ml-auto">
               <button onClick={exportCsv} className="capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap">
@@ -412,6 +448,70 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
                 </table>
               </div>
             )
+          ) : tab === "blood" ? (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <StatCard label={t("totalDonors")} value={donors.length} />
+                <StatCard label={t("totalReceivers")} value={receivers.length} />
+                <StatCard label="Male donors" value={bloodStats.byGender["Male"] || 0} />
+                <StatCard label="Female donors" value={bloodStats.byGender["Female"] || 0} />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <BreakdownList title={t("donorsByGroup")} data={bloodStats.byGroup} />
+                <BreakdownList title={t("donorsByGender")} data={bloodStats.byGender} />
+              </div>
+              <div>
+                <h4 className="text-sm font-semibold text-foreground mb-2 inline-flex items-center gap-1.5">
+                  <Droplet className="w-4 h-4 text-destructive" fill="currentColor" /> {t("livedonorList")}
+                </h4>
+                {donors.length === 0 ? (
+                  <p className="text-center text-muted-foreground py-6 text-xs">No donors registered yet.</p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <thead className="bg-muted/50">
+                        <tr className="text-left text-muted-foreground">
+                          <th className="p-2">When</th>
+                          <th className="p-2">Name</th>
+                          <th className="p-2">Group</th>
+                          <th className="p-2">Gender</th>
+                          <th className="p-2">Age</th>
+                          <th className="p-2">Phone</th>
+                          <th className="p-2">PIN</th>
+                          <th className="p-2">City</th>
+                          <th className="p-2"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {donors.map(d => (
+                          <tr key={d.id} className="border-t border-border hover:bg-muted/30">
+                            <td className="p-2 text-muted-foreground whitespace-nowrap">{new Date(d.created_at).toLocaleDateString()}</td>
+                            <td className="p-2 text-foreground font-medium">{d.name}</td>
+                            <td className="p-2 text-destructive font-bold">{d.blood_group}</td>
+                            <td className="p-2 text-foreground">{d.gender}</td>
+                            <td className="p-2 text-foreground">{d.age}</td>
+                            <td className="p-2">
+                              <a href={`tel:${d.phone}`} className="text-primary inline-flex items-center gap-1">
+                                <Phone className="w-3 h-3" /> {d.phone}
+                              </a>
+                            </td>
+                            <td className="p-2 text-foreground">{d.pin_code}</td>
+                            <td className="p-2 text-foreground">{d.city || "—"}</td>
+                            <td className="p-2">
+                              <button onClick={() => deleteDonor(d.id)}
+                                className="capsule-btn p-1.5 text-destructive hover:bg-destructive/10"
+                                title={t("delete")}>
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
           ) : (
             users.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">{t("noUsersRegistered")}</p>
