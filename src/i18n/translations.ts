@@ -375,7 +375,6 @@ const en = {
 
   // Form / shared
   name: "Name",
-  bloodGroup: "Blood Group",
   gender: "Gender",
   age: "Age",
   phone: "Phone Number",
