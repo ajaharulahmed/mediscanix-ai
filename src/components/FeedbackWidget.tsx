@@ -71,7 +71,7 @@ const FeedbackWidget = () => {
   };
 
   return (
-    <section className="container mx-auto px-4 mt-8 mb-4">
+    <section id="feedback-widget" className="container mx-auto px-4 mt-8 mb-4 scroll-mt-24">
       <div className="neu-card max-w-2xl mx-auto text-center">
         <h3 className="font-display text-xl font-bold text-foreground mb-1">{t("rateUsTitle")}</h3>
         <p className="text-sm text-muted-foreground mb-4">{t("rateUsDesc")}</p>
