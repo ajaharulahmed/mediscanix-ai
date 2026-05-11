@@ -4,27 +4,20 @@ import iconMedicalReport from "@/assets/icon-medical-report.png";
 import iconPrescription from "@/assets/icon-prescription.png";
 import iconSkinHair from "@/assets/icon-skin-hair.png";
 import iconHealthChat from "@/assets/icon-health-chat.png";
-
 import iconMedicineSearch from "@/assets/icon-medicine-search.png";
 import iconFruitNutrition from "@/assets/icon-fruit-nutrition.png";
 import iconVegetableGuide from "@/assets/icon-vegetable-guide.png";
+import iconBloodDonate from "@/assets/icon-blood-donate.png";
+import iconBloodReceive from "@/assets/icon-blood-receive.png";
 import ToolModal from "./ToolModal";
 import SearchToolModal from "./SearchToolModal";
+import BloodDonateModal from "./BloodDonateModal";
+import BloodReceiveModal from "./BloodReceiveModal";
 import type { SearchCategory } from "./CategorySelector";
 
 interface ActionDashboardProps {
   onNavigate: (section: string) => void;
 }
-
-type CardType = {
-  id: string;
-  icon: string;
-  labelKey: keyof ReturnType<typeof import("@/i18n/LanguageContext").useLanguage>["t"] extends (k: infer K) => any ? K : string;
-  descKey: keyof ReturnType<typeof import("@/i18n/LanguageContext").useLanguage>["t"] extends (k: infer K) => any ? K : string;
-  color: string;
-  type: "tool" | "search";
-  searchCategory?: SearchCategory;
-};
 
 const cards = [
   { id: "medicine-search", icon: iconMedicineSearch, labelKey: "dashMedicineSearch", descKey: "dashMedicineSearchDesc", color: "from-indigo-500/20 to-blue-500/20", type: "search" as const, searchCategory: "medicines" as SearchCategory },
@@ -34,16 +27,24 @@ const cards = [
   { id: "skin-hair", icon: iconSkinHair, labelKey: "dashSkinHair", descKey: "dashSkinHairDesc", color: "from-pink-500/20 to-purple-500/20", type: "tool" as const },
   { id: "fruit-nutrition", icon: iconFruitNutrition, labelKey: "dashFruitNutrition", descKey: "dashFruitNutritionDesc", color: "from-lime-500/20 to-green-500/20", type: "search" as const, searchCategory: "fruits" as SearchCategory },
   { id: "vegetable-guide", icon: iconVegetableGuide, labelKey: "dashVegetableGuide", descKey: "dashVegetableGuideDesc", color: "from-orange-500/20 to-amber-500/20", type: "search" as const, searchCategory: "vegetables" as SearchCategory },
+  { id: "donate-blood", icon: iconBloodDonate, labelKey: "donateBlood", descKey: "donateBloodDesc", color: "from-rose-500/30 to-red-500/20", type: "blood-donate" as const },
+  { id: "need-blood", icon: iconBloodReceive, labelKey: "needBlood", descKey: "needBloodDesc", color: "from-pink-500/30 to-rose-500/20", type: "blood-receive" as const },
 ];
 
 const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
   const { t } = useLanguage();
   const [activeTool, setActiveTool] = useState<string | null>(null);
   const [activeSearch, setActiveSearch] = useState<{ category: SearchCategory; title: string } | null>(null);
+  const [donateOpen, setDonateOpen] = useState(false);
+  const [receiveOpen, setReceiveOpen] = useState(false);
 
-  const handleClick = (card: typeof cards[0]) => {
+  const handleClick = (card: typeof cards[number]) => {
     if (card.type === "search" && card.searchCategory) {
       setActiveSearch({ category: card.searchCategory, title: t(card.labelKey as any) });
+    } else if (card.type === "blood-donate") {
+      setDonateOpen(true);
+    } else if (card.type === "blood-receive") {
+      setReceiveOpen(true);
     } else {
       setActiveTool(card.id);
     }
@@ -88,18 +89,13 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
         </div>
       </section>
 
-      <ToolModal
-        open={!!activeTool}
-        onClose={() => setActiveTool(null)}
-        toolId={activeTool}
-      />
-
+      <ToolModal open={!!activeTool} onClose={() => setActiveTool(null)} toolId={activeTool} />
       <SearchToolModal
-        open={!!activeSearch}
-        onClose={() => setActiveSearch(null)}
-        category={activeSearch?.category || "medicines"}
-        title={activeSearch?.title || "Search"}
+        open={!!activeSearch} onClose={() => setActiveSearch(null)}
+        category={activeSearch?.category || "medicines"} title={activeSearch?.title || "Search"}
       />
+      <BloodDonateModal open={donateOpen} onClose={() => setDonateOpen(false)} />
+      <BloodReceiveModal open={receiveOpen} onClose={() => setReceiveOpen(false)} />
     </>
   );
 };
