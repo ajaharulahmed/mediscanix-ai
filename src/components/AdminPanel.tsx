@@ -114,7 +114,7 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
         || (f.user_id || "guest").toLowerCase().includes(q)
         || userLabel(f.user_id).toLowerCase().includes(q);
     });
-  }, [feedback, feedbackFilter, feedbackSearch]);
+  }, [feedback, feedbackFilter, feedbackSearch, profileMap]);
 
   const currentRows = (): { rows: any[]; filename: string; headers: string[] } => {
     if (tab === "users") return { rows: users, filename: "users", headers: ["full_name","gender","date_of_birth","blood_group","weight","height","country","phone","medical_conditions","created_at"] };
