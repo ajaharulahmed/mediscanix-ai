@@ -140,8 +140,30 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
       headers: ["created_at","user_name","rating","comment","user_id"],
     };
     if (tab === "audit") return { rows: audit.map(a => ({ ...a, details: JSON.stringify(a.details ?? {}) })), filename: "audit-log", headers: ["created_at","action","admin_user_id","target_user_id","details"] };
+    if (tab === "blood") return {
+      rows: donors,
+      filename: "blood-donors",
+      headers: ["created_at","name","blood_group","gender","age","phone","pin_code","city"],
+    };
     return { rows: [], filename: "export", headers: [] };
   };
+
+  const deleteDonor = async (id: string) => {
+    const { error } = await supabase.from("blood_donors").delete().eq("id", id);
+    if (error) { toast.error(t("failedDeleteUser")); return; }
+    setDonors(prev => prev.filter(d => d.id !== id));
+    toast.success(t("delete") + " ✓");
+  };
+
+  const bloodStats = useMemo(() => {
+    const byGroup: Record<string, number> = {};
+    const byGender: Record<string, number> = {};
+    donors.forEach(d => {
+      byGroup[d.blood_group] = (byGroup[d.blood_group] || 0) + 1;
+      byGender[d.gender] = (byGender[d.gender] || 0) + 1;
+    });
+    return { byGroup, byGender };
+  }, [donors]);
 
   const exportCsv = () => {
     const { rows, filename, headers } = currentRows();
