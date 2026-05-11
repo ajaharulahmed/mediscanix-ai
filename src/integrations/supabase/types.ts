@@ -41,6 +41,78 @@ export type Database = {
         }
         Relationships: []
       }
+      blood_donors: {
+        Row: {
+          age: number
+          blood_group: string
+          city: string | null
+          created_at: string
+          gender: string
+          id: string
+          name: string
+          phone: string
+          pin_code: string
+          user_id: string | null
+        }
+        Insert: {
+          age: number
+          blood_group: string
+          city?: string | null
+          created_at?: string
+          gender: string
+          id?: string
+          name: string
+          phone: string
+          pin_code: string
+          user_id?: string | null
+        }
+        Update: {
+          age?: number
+          blood_group?: string
+          city?: string | null
+          created_at?: string
+          gender?: string
+          id?: string
+          name?: string
+          phone?: string
+          pin_code?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      blood_receivers: {
+        Row: {
+          created_at: string
+          gender: string
+          id: string
+          name: string
+          phone: string
+          pin_code: string
+          required_blood_group: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          gender: string
+          id?: string
+          name: string
+          phone: string
+          pin_code: string
+          required_blood_group: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          gender?: string
+          id?: string
+          name?: string
+          phone?: string
+          pin_code?: string
+          required_blood_group?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       favorites: {
         Row: {
           ai_result: Json | null
