@@ -116,8 +116,16 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
 
   const currentRows = (): { rows: any[]; filename: string; headers: string[] } => {
     if (tab === "users") return { rows: users, filename: "users", headers: ["full_name","gender","date_of_birth","blood_group","weight","height","country","phone","medical_conditions","created_at"] };
-    if (tab === "activity") return { rows: logs, filename: "activity", headers: ["created_at","search_type","query","user_id"] };
-    if (tab === "feedback") return { rows: filteredFeedback, filename: "feedback", headers: ["created_at","rating","comment","user_id","image_url"] };
+    if (tab === "activity") return {
+      rows: logs.map(l => ({ ...l, user_name: userLabel(l.user_id) })),
+      filename: "activity",
+      headers: ["created_at","user_name","search_type","query","user_id"],
+    };
+    if (tab === "feedback") return {
+      rows: filteredFeedback.map(f => ({ ...f, user_name: userLabel(f.user_id) })),
+      filename: "feedback",
+      headers: ["created_at","user_name","rating","comment","user_id"],
+    };
     if (tab === "audit") return { rows: audit.map(a => ({ ...a, details: JSON.stringify(a.details ?? {}) })), filename: "audit-log", headers: ["created_at","action","admin_user_id","target_user_id","details"] };
     return { rows: [], filename: "export", headers: [] };
   };
