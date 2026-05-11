@@ -5,6 +5,7 @@ import ActionDashboard from "@/components/ActionDashboard";
 import HowItWorksSection from "@/components/HowItWorksSection";
 import CapabilitiesSection from "@/components/CapabilitiesSection";
 import TrustBadgesSection from "@/components/TrustBadgesSection";
+import ReviewsSection from "@/components/ReviewsSection";
 import Footer from "@/components/Footer";
 import FeedbackWidget from "@/components/FeedbackWidget";
 import MobileMenu from "@/components/MobileMenu";
