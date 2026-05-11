@@ -96,6 +96,7 @@ const Index = () => {
         <HowItWorksSection />
         <CapabilitiesSection />
         <TrustBadgesSection />
+        <ReviewsSection />
       </main>
       <FeedbackWidget />
       <Footer />
