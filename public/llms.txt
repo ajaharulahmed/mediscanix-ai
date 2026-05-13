@@ -1,0 +1,14 @@
+# MediScanix AI
+
+> AI-powered healthcare platform that scans medicines, decodes prescriptions, analyzes medical reports, and provides nutrition & food calorie guidance — sourced from verified medical databases.
+
+MediScanix AI helps users understand medicines, prescriptions, fruits, vegetables, food calories, skin & hair conditions, and medical reports (MRI, CT, X-Ray, blood). It includes a Smart Health Chat, Voice Assistant, Blood Bank, and a multi-language interface (20+ languages). All AI outputs include a medical disclaimer reminding users to consult a doctor.
+
+## Pages
+
+- [Home](/): Quick-action dashboard for medicine search, prescription OCR, medical report analyzer, skin & hair analyzer, smart health chat, fruit nutrition, vegetable guide, food calories, and blood bank.
+- [Reset Password](/reset-password): Account password reset flow.
+
+## Optional
+
+- [Privacy Policy & Terms](/) — accessible from the footer modal on the home page.
