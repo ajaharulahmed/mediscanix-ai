@@ -81,8 +81,9 @@ const ResetPassword = () => {
             </button>
           </form>
         )}
-      </div>
-    </div>
+        </div>
+      </main>
+    </>
   );
 };
 
