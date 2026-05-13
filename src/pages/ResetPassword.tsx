@@ -40,8 +40,18 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
-      <div className="neu-card w-full max-w-md">
+    <>
+      <Helmet>
+        <title>Reset Password — MediScanix AI</title>
+        <meta name="description" content="Securely reset your MediScanix AI account password to regain access to your personalized health dashboard." />
+        <meta name="robots" content="noindex, follow" />
+        <link rel="canonical" href="https://mediscanix-ai.lovable.app/reset-password" />
+        <meta property="og:title" content="Reset Password — MediScanix AI" />
+        <meta property="og:description" content="Reset your MediScanix AI account password." />
+        <meta property="og:url" content="https://mediscanix-ai.lovable.app/reset-password" />
+      </Helmet>
+      <main className="min-h-screen bg-background flex items-center justify-center px-4">
+        <div className="neu-card w-full max-w-md">
         <h2 className="font-display text-2xl font-bold text-foreground mb-2">Reset Password</h2>
         {!ready ? (
           <p className="text-muted-foreground text-sm">Processing your reset link...</p>
