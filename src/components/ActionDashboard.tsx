@@ -9,10 +9,12 @@ import iconFruitNutrition from "@/assets/icon-fruit-nutrition.png";
 import iconVegetableGuide from "@/assets/icon-vegetable-guide.png";
 import iconBloodDonate from "@/assets/icon-blood-donate.png";
 import iconBloodReceive from "@/assets/icon-blood-receive.png";
+import iconFoodCalories from "@/assets/icon-food-calories.png";
 import ToolModal from "./ToolModal";
 import SearchToolModal from "./SearchToolModal";
 import BloodDonateModal from "./BloodDonateModal";
 import BloodReceiveModal from "./BloodReceiveModal";
+import FoodCaloriesModal from "./FoodCaloriesModal";
 import type { SearchCategory } from "./CategorySelector";
 
 interface ActionDashboardProps {
