@@ -149,8 +149,8 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   };
 
   const deleteDonor = async (id: string) => {
-    const { error } = await supabase.from("blood_donors").delete().eq("id", id);
-    if (error) { toast.error(t("failedDeleteUser")); return; }
+    const { data, error } = await supabase.functions.invoke("admin-delete-blood-donor", { body: { donorId: id } });
+    if (error || data?.error) { toast.error(data?.error || error?.message || t("failedDeleteUser")); return; }
     setDonors(prev => prev.filter(d => d.id !== id));
     toast.success(t("delete") + " ✓");
   };
