@@ -29,6 +29,8 @@ const cards = [
   { id: "skin-hair", icon: iconSkinHair, labelKey: "dashSkinHair", descKey: "dashSkinHairDesc", color: "from-pink-500/20 to-purple-500/20", type: "tool" as const },
   { id: "fruit-nutrition", icon: iconFruitNutrition, labelKey: "dashFruitNutrition", descKey: "dashFruitNutritionDesc", color: "from-lime-500/20 to-green-500/20", type: "search" as const, searchCategory: "fruits" as SearchCategory },
   { id: "vegetable-guide", icon: iconVegetableGuide, labelKey: "dashVegetableGuide", descKey: "dashVegetableGuideDesc", color: "from-orange-500/20 to-amber-500/20", type: "search" as const, searchCategory: "vegetables" as SearchCategory },
+  { id: "vegetable-guide", icon: iconVegetableGuide, labelKey: "dashVegetableGuide", descKey: "dashVegetableGuideDesc", color: "from-orange-500/20 to-amber-500/20", type: "search" as const, searchCategory: "vegetables" as SearchCategory },
+  { id: "food-calories", icon: iconFoodCalories, labelKey: "dashFoodCalories", descKey: "dashFoodCaloriesDesc", color: "from-orange-500/30 to-red-500/20", type: "food-calories" as const },
   { id: "donate-blood", icon: iconBloodDonate, labelKey: "donateBlood", descKey: "donateBloodDesc", color: "from-rose-500/30 to-red-500/20", type: "blood-donate" as const },
   { id: "need-blood", icon: iconBloodReceive, labelKey: "needBlood", descKey: "needBloodDesc", color: "from-pink-500/30 to-rose-500/20", type: "blood-receive" as const },
 ];
