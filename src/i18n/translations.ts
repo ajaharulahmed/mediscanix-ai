@@ -268,6 +268,8 @@ const en = {
   dashFruitNutritionDesc: "Fruit health benefits",
   dashVegetableGuide: "Vegetable Guide",
   dashVegetableGuideDesc: "Vegetable nutrition info",
+  dashFoodCalories: "Food Calories",
+  dashFoodCaloriesDesc: "Calories & nutrition for any food",
 
   // Chat
   chatDisclaimer: "⚠️ Information provided is sourced from the web via AI for educational purposes only. Always consult a certified doctor before taking any medicine or following this advice.",
