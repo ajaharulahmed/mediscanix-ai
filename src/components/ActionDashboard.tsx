@@ -103,6 +103,7 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
       />
       <BloodDonateModal open={donateOpen} onClose={() => setDonateOpen(false)} />
       <BloodReceiveModal open={receiveOpen} onClose={() => setReceiveOpen(false)} />
+      <FoodCaloriesModal open={foodOpen} onClose={() => setFoodOpen(false)} />
     </>
   );
 };
