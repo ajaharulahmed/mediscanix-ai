@@ -41,14 +41,17 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
   const [activeSearch, setActiveSearch] = useState<{ category: SearchCategory; title: string } | null>(null);
   const [donateOpen, setDonateOpen] = useState(false);
   const [receiveOpen, setReceiveOpen] = useState(false);
+  const [foodOpen, setFoodOpen] = useState(false);
 
   const handleClick = (card: typeof cards[number]) => {
-    if (card.type === "search" && card.searchCategory) {
-      setActiveSearch({ category: card.searchCategory, title: t(card.labelKey as any) });
+    if (card.type === "search" && (card as any).searchCategory) {
+      setActiveSearch({ category: (card as any).searchCategory, title: t(card.labelKey as any) });
     } else if (card.type === "blood-donate") {
       setDonateOpen(true);
     } else if (card.type === "blood-receive") {
       setReceiveOpen(true);
+    } else if (card.type === "food-calories") {
+      setFoodOpen(true);
     } else {
       setActiveTool(card.id);
     }
