@@ -6,6 +6,16 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://mediscanix-ai.lovable.app/nutrition-guide</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mediscanix-ai.lovable.app/food-analyzer</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://mediscanix-ai.lovable.app/reset-password</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
