@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useLanguage } from "@/i18n/LanguageContext";
 import iconMedicalReport from "@/assets/icon-medical-report.png";
 import iconPrescription from "@/assets/icon-prescription.png";
 import iconSkinHair from "@/assets/icon-skin-hair.png";
 import iconHealthChat from "@/assets/icon-health-chat.png";
 import iconMedicineSearch from "@/assets/icon-medicine-search.png";
-import iconFruitNutrition from "@/assets/icon-fruit-nutrition.png";
-import iconVegetableGuide from "@/assets/icon-vegetable-guide.png";
+import iconNutritionGuide from "@/assets/icon-nutrition-guide.png";
 import iconBloodDonate from "@/assets/icon-blood-donate.png";
 import iconBloodReceive from "@/assets/icon-blood-receive.png";
 import iconFoodCalories from "@/assets/icon-food-calories.png";
@@ -15,6 +15,7 @@ import SearchToolModal from "./SearchToolModal";
 import BloodDonateModal from "./BloodDonateModal";
 import BloodReceiveModal from "./BloodReceiveModal";
 import FoodCaloriesModal from "./FoodCaloriesModal";
+import NutritionGuideModal from "./NutritionGuideModal";
 import type { SearchCategory } from "./CategorySelector";
 
 interface ActionDashboardProps {
@@ -27,9 +28,7 @@ const cards = [
   { id: "prescription", icon: iconPrescription, labelKey: "dashPrescription", descKey: "dashPrescriptionDesc", color: "from-green-500/20 to-emerald-500/20", type: "tool" as const },
   { id: "medical-report", icon: iconMedicalReport, labelKey: "dashMedicalReport", descKey: "dashMedicalReportDesc", color: "from-blue-500/20 to-cyan-500/20", type: "tool" as const },
   { id: "skin-hair", icon: iconSkinHair, labelKey: "dashSkinHair", descKey: "dashSkinHairDesc", color: "from-pink-500/20 to-purple-500/20", type: "tool" as const },
-  { id: "fruit-nutrition", icon: iconFruitNutrition, labelKey: "dashFruitNutrition", descKey: "dashFruitNutritionDesc", color: "from-lime-500/20 to-green-500/20", type: "search" as const, searchCategory: "fruits" as SearchCategory },
-  { id: "vegetable-guide", icon: iconVegetableGuide, labelKey: "dashVegetableGuide", descKey: "dashVegetableGuideDesc", color: "from-orange-500/20 to-amber-500/20", type: "search" as const, searchCategory: "vegetables" as SearchCategory },
-  { id: "vegetable-guide", icon: iconVegetableGuide, labelKey: "dashVegetableGuide", descKey: "dashVegetableGuideDesc", color: "from-orange-500/20 to-amber-500/20", type: "search" as const, searchCategory: "vegetables" as SearchCategory },
+  { id: "nutrition-guide", icon: iconNutritionGuide, labelKey: "dashNutritionGuide", descKey: "dashNutritionGuideDesc", color: "from-lime-500/20 to-amber-500/20", type: "nutrition-guide" as const },
   { id: "food-calories", icon: iconFoodCalories, labelKey: "dashFoodCalories", descKey: "dashFoodCaloriesDesc", color: "from-orange-500/30 to-red-500/20", type: "food-calories" as const },
   { id: "donate-blood", icon: iconBloodDonate, labelKey: "donateBlood", descKey: "donateBloodDesc", color: "from-rose-500/30 to-red-500/20", type: "blood-donate" as const },
   { id: "need-blood", icon: iconBloodReceive, labelKey: "needBlood", descKey: "needBloodDesc", color: "from-pink-500/30 to-rose-500/20", type: "blood-receive" as const },
@@ -37,11 +36,27 @@ const cards = [
 
 const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
   const { t } = useLanguage();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [activeTool, setActiveTool] = useState<string | null>(null);
   const [activeSearch, setActiveSearch] = useState<{ category: SearchCategory; title: string } | null>(null);
   const [donateOpen, setDonateOpen] = useState(false);
   const [receiveOpen, setReceiveOpen] = useState(false);
   const [foodOpen, setFoodOpen] = useState(false);
+  const [nutritionOpen, setNutritionOpen] = useState(false);
+
+  // Deep-link: /nutrition-guide and /food-analyzer auto-open their modals
+  useEffect(() => {
+    if (location.pathname === "/nutrition-guide") setNutritionOpen(true);
+    if (location.pathname === "/food-analyzer") setFoodOpen(true);
+  }, [location.pathname]);
+
+  const closeDeepLink = (setter: (v: boolean) => void) => {
+    setter(false);
+    if (location.pathname === "/nutrition-guide" || location.pathname === "/food-analyzer") {
+      navigate("/", { replace: true });
+    }
+  };
 
   const handleClick = (card: typeof cards[number]) => {
     if (card.type === "search" && (card as any).searchCategory) {
@@ -51,7 +66,11 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
     } else if (card.type === "blood-receive") {
       setReceiveOpen(true);
     } else if (card.type === "food-calories") {
+      navigate("/food-analyzer");
       setFoodOpen(true);
+    } else if (card.type === "nutrition-guide") {
+      navigate("/nutrition-guide");
+      setNutritionOpen(true);
     } else {
       setActiveTool(card.id);
     }
@@ -103,7 +122,8 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
       />
       <BloodDonateModal open={donateOpen} onClose={() => setDonateOpen(false)} />
       <BloodReceiveModal open={receiveOpen} onClose={() => setReceiveOpen(false)} />
-      <FoodCaloriesModal open={foodOpen} onClose={() => setFoodOpen(false)} />
+      <FoodCaloriesModal open={foodOpen} onClose={() => closeDeepLink(setFoodOpen)} />
+      <NutritionGuideModal open={nutritionOpen} onClose={() => closeDeepLink(setNutritionOpen)} />
     </>
   );
 };
