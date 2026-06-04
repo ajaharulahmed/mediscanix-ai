@@ -359,9 +359,12 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
         )}
 
         <div className="flex-1 overflow-y-auto">
-          {loading ? (
+          {tab === "copilot" ? (
+            <AdminCopilot />
+          ) : loading ? (
             <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 text-primary animate-spin" /></div>
           ) : tab === "analytics" ? (
+
             <div className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <StatCard label="Total Users" value={analytics.total} />
