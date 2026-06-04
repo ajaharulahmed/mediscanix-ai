@@ -87,8 +87,22 @@ const Index = () => {
     // Search is now handled inside SearchToolModal
   };
 
+  const { pathname } = useLocation();
+  const meta = ROUTE_META[pathname] ?? ROUTE_META["/"];
+  const canonical = `https://mediscanix-ai.lovable.app${pathname === "/" ? "/" : pathname}`;
+
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>{meta.title}</title>
+        <meta name="description" content={meta.description} />
+        <link rel="canonical" href={canonical} />
+        <meta property="og:title" content={meta.title} />
+        <meta property="og:description" content={meta.description} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:type" content="website" />
+      </Helmet>
+
       <Header
         onMenuToggle={() => setMenuOpen(true)}
         user={user}
