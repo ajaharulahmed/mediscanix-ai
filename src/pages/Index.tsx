@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
 import ActionDashboard from "@/components/ActionDashboard";
@@ -21,6 +23,22 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { useLanguage } from "@/i18n/LanguageContext";
+
+const ROUTE_META: Record<string, { title: string; description: string }> = {
+  "/": {
+    title: "MediScanix AI — Smart Medicine, Prescription & Nutrition Scanner",
+    description: "AI-powered medicine scanner, prescription OCR, nutrition guide, food calorie analyzer, and health chat. Decode prescriptions and use medicines safely.",
+  },
+  "/nutrition-guide": {
+    title: "Nutrition Guide — Fruits & Vegetables Analyzer | MediScanix AI",
+    description: "Get detailed nutrition profiles, vitamins, minerals, health benefits and best-time-to-eat guidance for any fruit or vegetable, powered by AI.",
+  },
+  "/food-analyzer": {
+    title: "Food Calorie Analyzer — Macros & Calories | MediScanix AI",
+    description: "Instantly estimate calories, protein, carbs and fat for any cooked meal or food item with the MediScanix AI food analyzer.",
+  },
+};
+
 
 const Index = () => {
   const { user } = useAuth();
