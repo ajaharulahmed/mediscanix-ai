@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
-import { X, Users, Search, Loader2, Trash2, BarChart3, MessageSquare, Download, ShieldCheck, FileText, Droplet, Phone } from "lucide-react";
+import { X, Users, Search, Loader2, Trash2, BarChart3, MessageSquare, Download, ShieldCheck, FileText, Droplet, Phone, Sparkles } from "lucide-react";
+import AdminCopilot from "@/components/AdminCopilot";
+
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -36,7 +38,7 @@ type BloodReceiver = { id: string; name: string; gender: string; required_blood_
 
 const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   const { t } = useLanguage();
-  const [tab, setTab] = useState<"analytics" | "activity" | "users" | "feedback" | "audit" | "blood">("analytics");
+  const [tab, setTab] = useState<"analytics" | "activity" | "users" | "feedback" | "audit" | "blood" | "copilot">("analytics");
   const [logs, setLogs] = useState<SearchLog[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [feedback, setFeedback] = useState<FeedbackEntry[]>([]);
@@ -310,7 +312,11 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
           <button onClick={() => setTab("blood")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "blood" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
             <Droplet className="w-3.5 h-3.5 inline mr-1.5" /> {t("bloodBank")}
           </button>
-          {tab !== "analytics" && (
+          <button onClick={() => setTab("copilot")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "copilot" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+            <Sparkles className="w-3.5 h-3.5 inline mr-1.5" /> Copilot
+          </button>
+          {tab !== "analytics" && tab !== "copilot" && (
+
             <div className="flex gap-1 ml-auto">
               <button onClick={exportCsv} className="capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap">
                 <Download className="w-3.5 h-3.5 inline mr-1.5" /> CSV
