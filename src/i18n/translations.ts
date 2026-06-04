@@ -127,7 +127,7 @@ const en = {
   language: "Language",
 
   // Footer
-  version: "Version 0.2.1",
+  version: "Version 0.5.0",
   aiDisclaimer: "AI-generated guidance. Consult a doctor before use.",
   allRightsReserved: "All Rights Reserved",
   privacyPolicy: "Privacy Policy",
@@ -248,7 +248,7 @@ const en = {
   trustLanguagesDesc: "NLP-powered regional translation across all features.",
 
   // Version
-  versionFull: "Version 0.2.1",
+  versionFull: "Version 0.5.0",
 
   // Action Dashboard
   quickActions: "Quick Actions",
@@ -1757,7 +1757,7 @@ const fr: LangDict = {
   completeProfile: "Complétez votre Profil", personalizeDesc: "Aidez-nous à personnaliser vos conseils de santé",
   saveAndContinue: "Enregistrer et Continuer", profileComplete: "Profil complété ! Bienvenue sur MediScanix AI",
   failedSaveProfile: "Échec de l'enregistrement du profil", language: "Langue",
-  version: "Version 0.2.1", aiDisclaimer: "Conseils générés par IA. Consultez un médecin avant utilisation.",
+  version: "Version 0.5.0", aiDisclaimer: "Conseils générés par IA. Consultez un médecin avant utilisation.",
   allRightsReserved: "Tous Droits Réservés", privacyPolicy: "Politique de Confidentialité",
   termsOfService: "Conditions d'Utilisation", contactUs: "Nous Contacter",
   dataPrivacy: "Vos données sont stockées en toute sécurité.", adminDashboard: "Tableau de Bord Admin",
