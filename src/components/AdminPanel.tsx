@@ -66,8 +66,10 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
 
   useEffect(() => {
     if (!open || !verified) return;
+    if (tab === "copilot") { setLoading(false); return; }
     fetchData();
   }, [open, verified, tab]);
+
 
   const [profileMap, setProfileMap] = useState<Record<string, string>>({});
 
