@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { Download } from "lucide-react";
+import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import iconMedicalReport from "@/assets/icon-medical-report.png";
 import iconPrescription from "@/assets/icon-prescription.png";
@@ -17,6 +19,8 @@ import BloodReceiveModal from "./BloodReceiveModal";
 import FoodCaloriesModal from "./FoodCaloriesModal";
 import NutritionGuideModal from "./NutritionGuideModal";
 import type { SearchCategory } from "./CategorySelector";
+
+type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
 interface ActionDashboardProps {
   onNavigate: (section: string) => void;
@@ -44,6 +48,51 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
   const [receiveOpen, setReceiveOpen] = useState(false);
   const [foodOpen, setFoodOpen] = useState(false);
   const [nutritionOpen, setNutritionOpen] = useState(false);
+  const [installEvent, setInstallEvent] = useState<BIPEvent | null>(null);
+  const [installed, setInstalled] = useState(false);
+
+  useEffect(() => {
+    const onBIP = (e: Event) => {
+      e.preventDefault();
+      setInstallEvent(e as BIPEvent);
+    };
+    const onInstalled = () => {
+      setInstalled(true);
+      setInstallEvent(null);
+      toast.success("App installed successfully");
+    };
+    window.addEventListener("beforeinstallprompt", onBIP);
+    window.addEventListener("appinstalled", onInstalled);
+    if (window.matchMedia?.("(display-mode: standalone)").matches) setInstalled(true);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBIP);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  const handleInstall = async () => {
+    toast("Installing App...", { description: "Check notification for status" });
+    if (installEvent) {
+      try {
+        await installEvent.prompt();
+        const { outcome } = await installEvent.userChoice;
+        if (outcome === "accepted") toast.success("Downloading file... Check notification for status");
+        else toast("Installation cancelled");
+        setInstallEvent(null);
+      } catch {
+        toast.error("Could not start installation");
+      }
+    } else if (installed) {
+      toast.success("App is already installed on your device");
+    } else {
+      const ua = navigator.userAgent;
+      const isIOS = /iPad|iPhone|iPod/.test(ua);
+      toast(isIOS ? "Tap Share → Add to Home Screen" : "Open browser menu → Install app / Add to Home Screen", {
+        description: "Your browser will guide you through installation",
+        duration: 6000,
+      });
+    }
+  };
 
   // Deep-link: /nutrition-guide and /food-analyzer auto-open their modals
   useEffect(() => {
