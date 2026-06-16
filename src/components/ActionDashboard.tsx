@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Download } from "lucide-react";
+import { Download, Share2, CloudDownload } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import iconMedicalReport from "@/assets/icon-medical-report.png";
@@ -18,6 +18,8 @@ import BloodDonateModal from "./BloodDonateModal";
 import BloodReceiveModal from "./BloodReceiveModal";
 import FoodCaloriesModal from "./FoodCaloriesModal";
 import NutritionGuideModal from "./NutritionGuideModal";
+import IOSInstallSheet from "./IOSInstallSheet";
+import { downloadOfflineAssets, hasOfflineAssets } from "@/lib/offlineAssets";
 import type { SearchCategory } from "./CategorySelector";
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
@@ -50,6 +52,18 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
   const [nutritionOpen, setNutritionOpen] = useState(false);
   const [installEvent, setInstallEvent] = useState<BIPEvent | null>(null);
   const [installed, setInstalled] = useState(false);
+  const [iosSheetOpen, setIosSheetOpen] = useState(false);
+  const [offlineReady, setOfflineReady] = useState(false);
+  const [downloadingOffline, setDownloadingOffline] = useState(false);
+
+  const isIOS = useMemo(
+    () => typeof navigator !== "undefined" && /iPad|iPhone|iPod/.test(navigator.userAgent) && !(/CriOS|FxiOS/.test(navigator.userAgent)),
+    []
+  );
+  const isStandalone =
+    typeof window !== "undefined" &&
+    (window.matchMedia?.("(display-mode: standalone)").matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true);
 
   useEffect(() => {
     const onBIP = (e: Event) => {
@@ -63,34 +77,85 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
     };
     window.addEventListener("beforeinstallprompt", onBIP);
     window.addEventListener("appinstalled", onInstalled);
-    if (window.matchMedia?.("(display-mode: standalone)").matches) setInstalled(true);
+    if (isStandalone) setInstalled(true);
+    hasOfflineAssets().then(setOfflineReady);
     return () => {
       window.removeEventListener("beforeinstallprompt", onBIP);
       window.removeEventListener("appinstalled", onInstalled);
     };
-  }, []);
+  }, [isStandalone]);
+
+  const canPrompt = !!installEvent && !installed;
+  const installLabel = installed
+    ? "App Installed"
+    : installEvent
+    ? "Install App"
+    : isIOS
+    ? "Install on iPhone"
+    : "Install App";
 
   const handleInstall = async () => {
-    toast("Installing App...", { description: "Check notification for status" });
+    if (installed) {
+      toast.success("App is already installed on your device");
+      return;
+    }
     if (installEvent) {
+      toast("Installing App...", { description: "Opening install dialog" });
       try {
         await installEvent.prompt();
         const { outcome } = await installEvent.userChoice;
-        if (outcome === "accepted") toast.success("Downloading file... Check notification for status");
-        else toast("Installation cancelled");
+        if (outcome === "accepted") {
+          toast.success("Downloading file... Check notification for status");
+        } else {
+          toast("Installation cancelled");
+        }
         setInstallEvent(null);
       } catch {
         toast.error("Could not start installation");
       }
-    } else if (installed) {
-      toast.success("App is already installed on your device");
-    } else {
-      const ua = navigator.userAgent;
-      const isIOS = /iPad|iPhone|iPod/.test(ua);
-      toast(isIOS ? "Tap Share → Add to Home Screen" : "Open browser menu → Install app / Add to Home Screen", {
-        description: "Your browser will guide you through installation",
-        duration: 6000,
-      });
+      return;
+    }
+    if (isIOS) {
+      setIosSheetOpen(true);
+      return;
+    }
+    toast("Install not available yet", {
+      description: "Open your browser menu and choose 'Install app' or 'Add to Home Screen'.",
+      duration: 6000,
+    });
+  };
+
+  const handleShare = async () => {
+    const url = `${window.location.origin}/?ref=share`;
+    const shareData = {
+      title: "MediScanix AI",
+      text: "Install MediScanix AI — your smart guide to safe medicine use.",
+      url,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        return;
+      }
+    } catch {
+      // user cancelled or share failed — fall through to clipboard
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Referral link copied", { description: url });
+    } catch {
+      toast.error("Could not copy link", { description: url });
+    }
+  };
+
+  const handleOfflineDownload = async () => {
+    if (downloadingOffline) return;
+    setDownloadingOffline(true);
+    try {
+      await downloadOfflineAssets();
+      setOfflineReady(await hasOfflineAssets());
+    } finally {
+      setDownloadingOffline(false);
     }
   };
 
