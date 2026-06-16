@@ -228,24 +228,70 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
           ))}
         </div>
 
-        <div className="max-w-4xl mx-auto mt-4 px-1">
+        <div className="max-w-4xl mx-auto mt-4 px-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <button
             onClick={handleInstall}
-            aria-label="Install App"
-            className="w-full neu-card flex items-center justify-center gap-3 p-4 rounded-2xl cursor-pointer
+            disabled={installed || (!canPrompt && !isIOS)}
+            aria-label={installLabel}
+            title={
+              installed
+                ? "App already installed"
+                : canPrompt
+                ? "Install MediScanix AI on your device"
+                : isIOS
+                ? "Show iOS install instructions"
+                : "Install prompt not available — use browser menu"
+            }
+            className="sm:col-span-2 w-full neu-card flex items-center justify-center gap-3 p-4 rounded-2xl cursor-pointer
               bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold
-              transition-all duration-200 hover:scale-[1.02] hover:shadow-xl active:scale-[0.98] active:shadow-inner"
+              transition-all duration-200 hover:scale-[1.02] hover:shadow-xl active:scale-[0.98] active:shadow-inner
+              disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none"
             style={{
               boxShadow: "6px 6px 14px hsl(var(--muted) / 0.5), -4px -4px 12px hsl(var(--background) / 0.9)",
             }}
           >
             <Download className="w-5 h-5" strokeWidth={2.5} />
-            <span className="text-sm sm:text-base tracking-wide">
-              {installed ? "App Installed" : "Install App"}
+            <span className="text-sm sm:text-base tracking-wide">{installLabel}</span>
+          </button>
+
+          <button
+            onClick={handleShare}
+            aria-label="Share App"
+            title="Copy or share the install link"
+            className="w-full neu-card flex items-center justify-center gap-2 p-4 rounded-2xl cursor-pointer
+              bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold
+              transition-all duration-200 hover:scale-[1.02] hover:shadow-xl active:scale-[0.98] active:shadow-inner"
+            style={{
+              boxShadow: "6px 6px 14px hsl(var(--muted) / 0.5), -4px -4px 12px hsl(var(--background) / 0.9)",
+            }}
+          >
+            <Share2 className="w-5 h-5" strokeWidth={2.5} />
+            <span className="text-sm tracking-wide">Share App</span>
+          </button>
+
+          <button
+            onClick={handleOfflineDownload}
+            disabled={downloadingOffline}
+            aria-label="Download offline assets"
+            title={offlineReady ? "Re-download offline assets" : "Download assets for offline use"}
+            className="sm:col-span-3 w-full neu-card flex items-center justify-center gap-2 px-4 py-3 rounded-2xl cursor-pointer
+              bg-card text-foreground font-semibold border border-border
+              transition-all duration-200 hover:scale-[1.01] active:scale-[0.99]
+              disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <CloudDownload className="w-4 h-4" strokeWidth={2.5} />
+            <span className="text-xs sm:text-sm">
+              {downloadingOffline
+                ? "Downloading offline assets..."
+                : offlineReady
+                ? "Offline assets ready — tap to refresh"
+                : "Download offline assets"}
             </span>
           </button>
         </div>
       </section>
+
+      <IOSInstallSheet open={iosSheetOpen} onClose={() => setIosSheetOpen(false)} />
 
       <ToolModal open={!!activeTool} onClose={() => setActiveTool(null)} toolId={activeTool} />
       <SearchToolModal
