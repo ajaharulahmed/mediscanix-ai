@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Download } from "lucide-react";
+import { Download, Share2, CloudDownload } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import iconMedicalReport from "@/assets/icon-medical-report.png";
@@ -18,6 +18,8 @@ import BloodDonateModal from "./BloodDonateModal";
 import BloodReceiveModal from "./BloodReceiveModal";
 import FoodCaloriesModal from "./FoodCaloriesModal";
 import NutritionGuideModal from "./NutritionGuideModal";
+import IOSInstallSheet from "./IOSInstallSheet";
+import { downloadOfflineAssets, hasOfflineAssets } from "@/lib/offlineAssets";
 import type { SearchCategory } from "./CategorySelector";
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
@@ -50,6 +52,18 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
   const [nutritionOpen, setNutritionOpen] = useState(false);
   const [installEvent, setInstallEvent] = useState<BIPEvent | null>(null);
   const [installed, setInstalled] = useState(false);
+  const [iosSheetOpen, setIosSheetOpen] = useState(false);
+  const [offlineReady, setOfflineReady] = useState(false);
+  const [downloadingOffline, setDownloadingOffline] = useState(false);
+
+  const isIOS = useMemo(
+    () => typeof navigator !== "undefined" && /iPad|iPhone|iPod/.test(navigator.userAgent) && !(/CriOS|FxiOS/.test(navigator.userAgent)),
+    []
+  );
+  const isStandalone =
+    typeof window !== "undefined" &&
+    (window.matchMedia?.("(display-mode: standalone)").matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true);
 
   useEffect(() => {
     const onBIP = (e: Event) => {
@@ -63,34 +77,85 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
     };
     window.addEventListener("beforeinstallprompt", onBIP);
     window.addEventListener("appinstalled", onInstalled);
-    if (window.matchMedia?.("(display-mode: standalone)").matches) setInstalled(true);
+    if (isStandalone) setInstalled(true);
+    hasOfflineAssets().then(setOfflineReady);
     return () => {
       window.removeEventListener("beforeinstallprompt", onBIP);
       window.removeEventListener("appinstalled", onInstalled);
     };
-  }, []);
+  }, [isStandalone]);
+
+  const canPrompt = !!installEvent && !installed;
+  const installLabel = installed
+    ? "App Installed"
+    : installEvent
+    ? "Install App"
+    : isIOS
+    ? "Install on iPhone"
+    : "Install App";
 
   const handleInstall = async () => {
-    toast("Installing App...", { description: "Check notification for status" });
+    if (installed) {
+      toast.success("App is already installed on your device");
+      return;
+    }
     if (installEvent) {
+      toast("Installing App...", { description: "Opening install dialog" });
       try {
         await installEvent.prompt();
         const { outcome } = await installEvent.userChoice;
-        if (outcome === "accepted") toast.success("Downloading file... Check notification for status");
-        else toast("Installation cancelled");
+        if (outcome === "accepted") {
+          toast.success("Downloading file... Check notification for status");
+        } else {
+          toast("Installation cancelled");
+        }
         setInstallEvent(null);
       } catch {
         toast.error("Could not start installation");
       }
-    } else if (installed) {
-      toast.success("App is already installed on your device");
-    } else {
-      const ua = navigator.userAgent;
-      const isIOS = /iPad|iPhone|iPod/.test(ua);
-      toast(isIOS ? "Tap Share → Add to Home Screen" : "Open browser menu → Install app / Add to Home Screen", {
-        description: "Your browser will guide you through installation",
-        duration: 6000,
-      });
+      return;
+    }
+    if (isIOS) {
+      setIosSheetOpen(true);
+      return;
+    }
+    toast("Install not available yet", {
+      description: "Open your browser menu and choose 'Install app' or 'Add to Home Screen'.",
+      duration: 6000,
+    });
+  };
+
+  const handleShare = async () => {
+    const url = `${window.location.origin}/?ref=share`;
+    const shareData = {
+      title: "MediScanix AI",
+      text: "Install MediScanix AI — your smart guide to safe medicine use.",
+      url,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        return;
+      }
+    } catch {
+      // user cancelled or share failed — fall through to clipboard
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Referral link copied", { description: url });
+    } catch {
+      toast.error("Could not copy link", { description: url });
+    }
+  };
+
+  const handleOfflineDownload = async () => {
+    if (downloadingOffline) return;
+    setDownloadingOffline(true);
+    try {
+      await downloadOfflineAssets();
+      setOfflineReady(await hasOfflineAssets());
+    } finally {
+      setDownloadingOffline(false);
     }
   };
 
@@ -163,24 +228,70 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
           ))}
         </div>
 
-        <div className="max-w-4xl mx-auto mt-4 px-1">
+        <div className="max-w-4xl mx-auto mt-4 px-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <button
             onClick={handleInstall}
-            aria-label="Install App"
-            className="w-full neu-card flex items-center justify-center gap-3 p-4 rounded-2xl cursor-pointer
+            disabled={installed || (!canPrompt && !isIOS)}
+            aria-label={installLabel}
+            title={
+              installed
+                ? "App already installed"
+                : canPrompt
+                ? "Install MediScanix AI on your device"
+                : isIOS
+                ? "Show iOS install instructions"
+                : "Install prompt not available — use browser menu"
+            }
+            className="sm:col-span-2 w-full neu-card flex items-center justify-center gap-3 p-4 rounded-2xl cursor-pointer
               bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold
-              transition-all duration-200 hover:scale-[1.02] hover:shadow-xl active:scale-[0.98] active:shadow-inner"
+              transition-all duration-200 hover:scale-[1.02] hover:shadow-xl active:scale-[0.98] active:shadow-inner
+              disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none"
             style={{
               boxShadow: "6px 6px 14px hsl(var(--muted) / 0.5), -4px -4px 12px hsl(var(--background) / 0.9)",
             }}
           >
             <Download className="w-5 h-5" strokeWidth={2.5} />
-            <span className="text-sm sm:text-base tracking-wide">
-              {installed ? "App Installed" : "Install App"}
+            <span className="text-sm sm:text-base tracking-wide">{installLabel}</span>
+          </button>
+
+          <button
+            onClick={handleShare}
+            aria-label="Share App"
+            title="Copy or share the install link"
+            className="w-full neu-card flex items-center justify-center gap-2 p-4 rounded-2xl cursor-pointer
+              bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold
+              transition-all duration-200 hover:scale-[1.02] hover:shadow-xl active:scale-[0.98] active:shadow-inner"
+            style={{
+              boxShadow: "6px 6px 14px hsl(var(--muted) / 0.5), -4px -4px 12px hsl(var(--background) / 0.9)",
+            }}
+          >
+            <Share2 className="w-5 h-5" strokeWidth={2.5} />
+            <span className="text-sm tracking-wide">Share App</span>
+          </button>
+
+          <button
+            onClick={handleOfflineDownload}
+            disabled={downloadingOffline}
+            aria-label="Download offline assets"
+            title={offlineReady ? "Re-download offline assets" : "Download assets for offline use"}
+            className="sm:col-span-3 w-full neu-card flex items-center justify-center gap-2 px-4 py-3 rounded-2xl cursor-pointer
+              bg-card text-foreground font-semibold border border-border
+              transition-all duration-200 hover:scale-[1.01] active:scale-[0.99]
+              disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <CloudDownload className="w-4 h-4" strokeWidth={2.5} />
+            <span className="text-xs sm:text-sm">
+              {downloadingOffline
+                ? "Downloading offline assets..."
+                : offlineReady
+                ? "Offline assets ready — tap to refresh"
+                : "Download offline assets"}
             </span>
           </button>
         </div>
       </section>
+
+      <IOSInstallSheet open={iosSheetOpen} onClose={() => setIosSheetOpen(false)} />
 
       <ToolModal open={!!activeTool} onClose={() => setActiveTool(null)} toolId={activeTool} />
       <SearchToolModal
