@@ -162,6 +162,24 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
             </button>
           ))}
         </div>
+
+        <div className="max-w-4xl mx-auto mt-4 px-1">
+          <button
+            onClick={handleInstall}
+            aria-label="Install App"
+            className="w-full neu-card flex items-center justify-center gap-3 p-4 rounded-2xl cursor-pointer
+              bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold
+              transition-all duration-200 hover:scale-[1.02] hover:shadow-xl active:scale-[0.98] active:shadow-inner"
+            style={{
+              boxShadow: "6px 6px 14px hsl(var(--muted) / 0.5), -4px -4px 12px hsl(var(--background) / 0.9)",
+            }}
+          >
+            <Download className="w-5 h-5" strokeWidth={2.5} />
+            <span className="text-sm sm:text-base tracking-wide">
+              {installed ? "App Installed" : "Install App"}
+            </span>
+          </button>
+        </div>
       </section>
 
       <ToolModal open={!!activeTool} onClose={() => setActiveTool(null)} toolId={activeTool} />
