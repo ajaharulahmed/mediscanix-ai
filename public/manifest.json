@@ -1,0 +1,16 @@
+{
+  "name": "MediScanix AI",
+  "short_name": "MediScanix",
+  "description": "AI-powered medicine scanner, prescription reader, food & nutrition analyzer, and health chat.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0d9488",
+  "icons": [
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/favicon.jpg", "sizes": "192x192", "type": "image/jpeg" }
+  ]
+}
