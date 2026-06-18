@@ -60,6 +60,7 @@ const PrivacyContent = () => (
     </ul>
 
     <h4 className="font-semibold mt-4">3. Data Storage & Security</h4>
+    <p className="text-muted-foreground">Your Name, DOB, Blood Group, and physical stats are stored securely for personalized health tracking. We never share your data with third parties.</p>
     <p className="text-muted-foreground">All data is encrypted at rest and in transit using industry-standard AES-256 encryption. We use secure cloud infrastructure with SOC 2 Type II compliance. Uploaded images are processed in real-time and are <strong>never permanently stored</strong> on our servers.</p>
 
     <h4 className="font-semibold mt-4">4. Data Sharing</h4>

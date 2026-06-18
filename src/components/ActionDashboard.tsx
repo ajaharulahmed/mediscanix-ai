@@ -55,6 +55,7 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
   const [iosSheetOpen, setIosSheetOpen] = useState(false);
   const [offlineReady, setOfflineReady] = useState(false);
   const [downloadingOffline, setDownloadingOffline] = useState(false);
+  const [updateWaiting, setUpdateWaiting] = useState<ServiceWorker | null>(null);
 
   const isIOS = useMemo(
     () => typeof navigator !== "undefined" && /iPad|iPhone|iPod/.test(navigator.userAgent) && !(/CriOS|FxiOS/.test(navigator.userAgent)),
@@ -79,14 +80,45 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
     window.addEventListener("appinstalled", onInstalled);
     if (isStandalone) setInstalled(true);
     hasOfflineAssets().then(setOfflineReady);
+
+    // Service Worker update lifecycle: surface "Update App" when a new
+    // version is waiting. No-op when no SW is registered.
+    let cleanupSW: (() => void) | undefined;
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistration().then((reg) => {
+        if (!reg) return;
+        if (reg.waiting) setUpdateWaiting(reg.waiting);
+        const onUpdateFound = () => {
+          const sw = reg.installing;
+          if (!sw) return;
+          sw.addEventListener("statechange", () => {
+            if (sw.state === "installed" && navigator.serviceWorker.controller) {
+              setUpdateWaiting(sw);
+            }
+          });
+        };
+        reg.addEventListener("updatefound", onUpdateFound);
+        const onControllerChange = () => window.location.reload();
+        navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+        cleanupSW = () => {
+          reg.removeEventListener("updatefound", onUpdateFound);
+          navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
+        };
+      }).catch(() => {});
+    }
+
     return () => {
       window.removeEventListener("beforeinstallprompt", onBIP);
       window.removeEventListener("appinstalled", onInstalled);
+      cleanupSW?.();
     };
   }, [isStandalone]);
 
+  const hasUpdate = !!updateWaiting;
   const canPrompt = !!installEvent && !installed;
-  const installLabel = installed
+  const installLabel = hasUpdate
+    ? "Update App"
+    : installed
     ? "App Installed"
     : installEvent
     ? "Install App"
@@ -95,6 +127,16 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
     : "Install App";
 
   const handleInstall = async () => {
+    if (hasUpdate && updateWaiting) {
+      toast("Updating to the latest version...", { description: "The app will reload momentarily" });
+      try {
+        updateWaiting.postMessage({ type: "SKIP_WAITING" });
+        setTimeout(() => window.location.reload(), 800);
+      } catch {
+        window.location.reload();
+      }
+      return;
+    }
     if (installed) {
       toast.success("App is already installed on your device");
       return;
@@ -231,10 +273,12 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
         <div className="max-w-4xl mx-auto mt-4 px-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <button
             onClick={handleInstall}
-            disabled={installed || (!canPrompt && !isIOS)}
+            disabled={!hasUpdate && (installed || (!canPrompt && !isIOS))}
             aria-label={installLabel}
             title={
-              installed
+              hasUpdate
+                ? "A new version is available — tap to update"
+                : installed
                 ? "App already installed"
                 : canPrompt
                 ? "Install MediScanix AI on your device"
@@ -242,10 +286,11 @@ const ActionDashboard = ({ onNavigate }: ActionDashboardProps) => {
                 ? "Show iOS install instructions"
                 : "Install prompt not available — use browser menu"
             }
-            className="sm:col-span-2 w-full neu-card flex items-center justify-center gap-3 p-4 rounded-2xl cursor-pointer
-              bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold
+            className={`sm:col-span-2 w-full neu-card flex items-center justify-center gap-3 p-4 rounded-2xl cursor-pointer
+              ${hasUpdate ? "bg-gradient-to-r from-amber-500 to-orange-600 animate-pulse" : "bg-gradient-to-r from-emerald-500 to-teal-600"}
+              text-white font-bold
               transition-all duration-200 hover:scale-[1.02] hover:shadow-xl active:scale-[0.98] active:shadow-inner
-              disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none"
+              disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-none`}
             style={{
               boxShadow: "6px 6px 14px hsl(var(--muted) / 0.5), -4px -4px 12px hsl(var(--background) / 0.9)",
             }}
