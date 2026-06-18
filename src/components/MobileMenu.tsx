@@ -1,4 +1,5 @@
-import { X, User, History, Star, Globe, Share2, MessageSquare, LogOut, LogIn, Shield } from "lucide-react";
+import { X, User, History, Star, Globe, Share2, MessageSquare, LogOut, LogIn, Shield, Map } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import type { User as AuthUser } from "@supabase/supabase-js";
 import AdSlot from "@/components/AdSlot";
@@ -15,6 +16,7 @@ interface MobileMenuProps {
 const MobileMenu = ({ open, onClose, onAction, user, isAdmin }: MobileMenuProps) => {
   const { signOut } = useAuth();
   const { t } = useLanguage();
+  const navigate = useNavigate();
 
   if (!open) return null;
 
@@ -29,6 +31,7 @@ const MobileMenu = ({ open, onClose, onAction, user, isAdmin }: MobileMenuProps)
     { icon: Globe, label: t("languageSettings"), action: "language" },
     { icon: Share2, label: t("shareWebsite"), action: "share" },
     { icon: MessageSquare, label: t("reviewsFeedback"), action: "reviews" },
+    { icon: Map, label: "Website Roadmap", action: "roadmap" },
     ...(isAdmin ? [
       { icon: Shield, label: t("adminPanel"), action: "admin" },
     ] : []),
@@ -38,6 +41,11 @@ const MobileMenu = ({ open, onClose, onAction, user, isAdmin }: MobileMenuProps)
     if (action === "login") {
       onClose();
       onAction("profile");
+      return;
+    }
+    if (action === "roadmap") {
+      onClose();
+      navigate("/roadmap");
       return;
     }
     onAction(action);
