@@ -1,8 +1,10 @@
+import { useRef, useState, useMemo } from "react";
 import { Volume2, Star, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import DownloadPdfButton from "@/components/DownloadPdfButton";
+import TableTranslateBar from "@/components/TableTranslateBar";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 const LANG_LOCALE: Record<string, string> = { en:"en-US", hi:"hi-IN", bn:"bn-IN", ta:"ta-IN", te:"te-IN", kn:"kn-IN", ml:"ml-IN", mr:"mr-IN", gu:"gu-IN", pa:"pa-IN", ur:"ur-PK", as:"as-IN", or:"or-IN", es:"es-ES", fr:"fr-FR", de:"de-DE", ar:"ar-SA", zh:"zh-CN", pt:"pt-BR" };
@@ -25,13 +27,19 @@ interface FruitTableProps {
 
 const FruitTable = ({ itemName, result, loading }: FruitTableProps) => {
   const { t, language } = useLanguage();
+  const captureRef = useRef<HTMLDivElement>(null);
 
-  const rows = [
+  const baseRows = useMemo(() => [
     { label: t("bestTimeToEat"), value: result.best_time_to_eat },
     { label: t("benefits"), value: result.benefits },
     { label: t("nutrients"), value: result.nutrients },
     { label: t("usageTips"), value: result.usage },
-  ];
+  ], [t, result]);
+
+  const [activeLang, setActiveLang] = useState<string>("en");
+  const [rows, setRows] = useState(baseRows);
+  const [tableWarning, setTableWarning] = useState<string | undefined>(result.warnings);
+  useMemo(() => { setRows(baseRows); setTableWarning(result.warnings); setActiveLang("en"); }, [baseRows, result.warnings]);
 
   const isEmptyResult = !loading && rows.every(r => !r.value || r.value === "N/A");
 
@@ -93,7 +101,17 @@ const FruitTable = ({ itemName, result, loading }: FruitTableProps) => {
 
   return (
     <section className="max-w-2xl mx-auto mb-12 animate-fade-in">
-      <div className="neu-card">
+      <TableTranslateBar
+        values={[...baseRows.map(r => r.value || ""), result.warnings || ""]}
+        baseLanguage="en"
+        activeLanguage={activeLang}
+        onLanguageChange={(lang, translated) => {
+          setActiveLang(lang);
+          setRows(baseRows.map((r, i) => ({ ...r, value: translated[i] ?? r.value })));
+          setTableWarning(translated[baseRows.length] ?? result.warnings);
+        }}
+      />
+      <div ref={captureRef} className="neu-card">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h3 className="font-display text-xl font-bold text-foreground">
@@ -104,7 +122,7 @@ const FruitTable = ({ itemName, result, loading }: FruitTableProps) => {
             )}
           </div>
           <div className="flex gap-2">
-            <DownloadPdfButton title={`Nutritional Breakdown — ${itemName}`} rows={rows} warnings={result.warnings} />
+            <DownloadPdfButton title={`Nutritional Breakdown — ${itemName}`} rows={rows} warnings={tableWarning} captureRef={captureRef} />
             <button onClick={handleFavorite} className="capsule-btn p-3 group" aria-label={t("save")}>
               <Star className="w-5 h-5 text-green-500 group-hover:scale-110 transition-transform" />
             </button>
@@ -123,9 +141,9 @@ const FruitTable = ({ itemName, result, loading }: FruitTableProps) => {
           ))}
         </div>
 
-        {result.warnings && (
+        {tableWarning && (
           <div className="mt-4 p-3 rounded-2xl bg-destructive/10 text-sm text-destructive">
-            ⚠️ {result.warnings}
+            ⚠️ {tableWarning}
           </div>
         )}
 
