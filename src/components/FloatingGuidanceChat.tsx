@@ -6,7 +6,7 @@ import { toast } from "sonner";
 type Msg = { role: "user" | "assistant"; content: string };
 
 const FloatingGuidanceChat = () => {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -81,7 +81,7 @@ const FloatingGuidanceChat = () => {
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          aria-label={t("guidanceAssistant" as never) || "Guidance Assistant"}
+          aria-label="Open Guidance Assistant"
           className="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-teal-500 to-sky-600 text-white shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-transform"
           style={{ boxShadow: "0 12px 28px rgba(13,148,136,0.45), inset 0 -4px 8px rgba(0,0,0,0.15)" }}
         >
