@@ -37,7 +37,7 @@ const BloodDonateModal = ({ open, onClose }: Props) => {
   };
 
   const submit = async () => {
-    if (!user?.id) { toast.error(t("signInRequired") || "Please sign in to continue"); return; }
+    if (!user?.id) { toast.error("Please sign in to continue"); return; }
     const ageNum = parseInt(age, 10);
     if (!name.trim() || !bloodGroup || !gender || !ageNum || !phone.trim() || !pin.trim()) {
       toast.error(t("fillAllFields")); return;
