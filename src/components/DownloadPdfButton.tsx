@@ -1,4 +1,5 @@
-import { Download, Printer } from "lucide-react";
+import { Download, Printer, Loader2 } from "lucide-react";
+import { useState, type RefObject } from "react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { generateReportPdf } from "@/lib/pdf";
 import { toast } from "sonner";
@@ -7,21 +8,87 @@ interface DownloadPdfButtonProps {
   title: string;
   rows: { label: string; value: string }[];
   warnings?: string;
+  /** Optional DOM ref to capture as a high-fidelity image (preserves icons & emojis). */
+  captureRef?: RefObject<HTMLElement>;
 }
 
-const DownloadPdfButton = ({ title, rows, warnings }: DownloadPdfButtonProps) => {
+const DownloadPdfButton = ({ title, rows, warnings, captureRef }: DownloadPdfButtonProps) => {
   const { t } = useLanguage();
+  const [busy, setBusy] = useState(false);
 
   const handleDownload = async () => {
+    if (busy) return;
+    setBusy(true);
     try {
-      await generateReportPdf({
-        title,
-        subtitle: `Date: ${new Date().toLocaleDateString()}`,
-        rows,
-        warnings,
-      });
+      if (captureRef?.current) {
+        // High-fidelity capture: render the DOM node as a canvas and embed in PDF
+        const [{ default: html2canvas }, jsPDFModule] = await Promise.all([
+          import("html2canvas"),
+          import("jspdf"),
+        ]);
+        const jsPDF = jsPDFModule.default;
+        const node = captureRef.current;
+        const canvas = await html2canvas(node, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: getComputedStyle(document.body).backgroundColor || "#ffffff",
+          logging: false,
+        });
+        const imgData = canvas.toDataURL("image/png");
+        const pdf = new jsPDF({ unit: "pt", format: "a4", orientation: "portrait" });
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
+        const margin = 24;
+        const imgW = pageW - margin * 2;
+        const imgH = (canvas.height * imgW) / canvas.width;
+        // Header
+        pdf.setFontSize(13); pdf.setTextColor(20);
+        pdf.text("MediScanix AI", margin, 28);
+        pdf.setFontSize(9); pdf.setTextColor(110);
+        pdf.text(new Date().toLocaleString(), pageW - margin, 28, { align: "right" });
+        // Embed canvas, paginating vertically if needed
+        if (imgH <= pageH - 60) {
+          pdf.addImage(imgData, "PNG", margin, 40, imgW, imgH, undefined, "FAST");
+        } else {
+          // Slice the canvas into page-sized strips
+          const pxPerPt = canvas.width / imgW;
+          const stripHpt = pageH - 60;
+          const stripHpx = stripHpt * pxPerPt;
+          let yPx = 0;
+          let pageIdx = 0;
+          while (yPx < canvas.height) {
+            const slice = document.createElement("canvas");
+            slice.width = canvas.width;
+            slice.height = Math.min(stripHpx, canvas.height - yPx);
+            const ctx = slice.getContext("2d")!;
+            ctx.drawImage(canvas, 0, yPx, canvas.width, slice.height, 0, 0, canvas.width, slice.height);
+            const sliceData = slice.toDataURL("image/png");
+            if (pageIdx > 0) pdf.addPage();
+            const sliceHpt = (slice.height * imgW) / canvas.width;
+            pdf.addImage(sliceData, "PNG", margin, 40, imgW, sliceHpt, undefined, "FAST");
+            yPx += stripHpx;
+            pageIdx++;
+          }
+        }
+        pdf.setFontSize(9); pdf.setTextColor(120);
+        pdf.text(
+          "AI-generated guidance. Always consult your doctor for medical advice.",
+          pageW / 2, pageH - 14, { align: "center" }
+        );
+        pdf.save(`MediScanix_${title.replace(/[^a-zA-Z0-9]/g, "_")}.pdf`);
+      } else {
+        await generateReportPdf({
+          title,
+          subtitle: `Date: ${new Date().toLocaleDateString()}`,
+          rows,
+          warnings,
+        });
+      }
     } catch (e) {
+      console.error(e);
       toast.error("Failed to generate PDF");
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -56,8 +123,8 @@ const DownloadPdfButton = ({ title, rows, warnings }: DownloadPdfButtonProps) =>
       <button onClick={handlePrint} className="capsule-btn p-3 group" aria-label="Print" title="Print">
         <Printer className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
       </button>
-      <button onClick={handleDownload} className="capsule-btn p-3 group" aria-label={t("downloadReport")} title={t("downloadReport")}>
-        <Download className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
+      <button onClick={handleDownload} disabled={busy} className="capsule-btn p-3 group disabled:opacity-60" aria-label={t("downloadReport")} title={t("downloadReport")}>
+        {busy ? <Loader2 className="w-5 h-5 text-primary animate-spin" /> : <Download className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />}
       </button>
     </>
   );

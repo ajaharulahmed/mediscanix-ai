@@ -5,8 +5,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import ResetPassword from "./pages/ResetPassword";
+import Roadmap from "./pages/Roadmap";
 import NotFound from "./pages/NotFound";
 import { LanguageProvider } from "./i18n/LanguageContext";
+import FloatingGuidanceChat from "./components/FloatingGuidanceChat";
 
 const queryClient = new QueryClient();
 
@@ -22,9 +24,11 @@ const App = () => (
             <Route path="/nutrition-guide" element={<Index />} />
             <Route path="/food-analyzer" element={<Index />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/roadmap" element={<Roadmap />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <FloatingGuidanceChat />
         </BrowserRouter>
       </TooltipProvider>
     </LanguageProvider>
