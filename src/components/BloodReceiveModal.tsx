@@ -31,6 +31,7 @@ const BloodReceiveModal = ({ open, onClose }: Props) => {
   };
 
   const search = async () => {
+    if (!user?.id) { toast.error("Please sign in to continue"); return; }
     if (!name.trim() || !gender || !bloodGroup || !phone.trim() || !pin.trim()) {
       toast.error(t("fillAllFields")); return;
     }
@@ -40,7 +41,7 @@ const BloodReceiveModal = ({ open, onClose }: Props) => {
     setSearching(true);
     // Log the request (best-effort)
     await supabase.from("blood_receivers").insert({
-      user_id: user?.id ?? null,
+      user_id: user.id,
       name: name.trim(),
       gender,
       required_blood_group: bloodGroup,
