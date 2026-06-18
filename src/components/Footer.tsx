@@ -39,9 +39,6 @@ const Footer = () => {
               ))}
             </nav>
           </div>
-          <p className="text-xs text-muted-foreground text-center mt-4 max-w-xl mx-auto">
-            {t("dataPrivacy")}
-          </p>
         </div>
       </footer>
       <LegalModal open={legalType !== null} onClose={() => setLegalType(null)} type={legalType || "privacy"} />
