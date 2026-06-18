@@ -37,6 +37,7 @@ const BloodDonateModal = ({ open, onClose }: Props) => {
   };
 
   const submit = async () => {
+    if (!user?.id) { toast.error(t("signInRequired") || "Please sign in to continue"); return; }
     const ageNum = parseInt(age, 10);
     if (!name.trim() || !bloodGroup || !gender || !ageNum || !phone.trim() || !pin.trim()) {
       toast.error(t("fillAllFields")); return;
@@ -47,7 +48,7 @@ const BloodDonateModal = ({ open, onClose }: Props) => {
 
     setSubmitting(true);
     const { error } = await supabase.from("blood_donors").insert({
-      user_id: user?.id ?? null,
+      user_id: user.id,
       name: name.trim(),
       blood_group: bloodGroup,
       gender,
