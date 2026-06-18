@@ -35,12 +35,13 @@ const FeedbackWidget = () => {
 
   const submit = async () => {
     if (rating < 1) { toast.error(t("rateBeforeSubmit")); return; }
+    if (!user?.id) { toast.error("Please sign in to submit feedback"); return; }
     setSubmitting(true);
 
     let image_url: string | null = null;
     if (imageFile) {
       const ext = imageFile.name.split(".").pop() || "png";
-      const path = `${user?.id || "guest"}/${Date.now()}.${ext}`;
+      const path = `${user.id}/${Date.now()}.${ext}`;
       const { error: upErr } = await supabase.storage
         .from("feedback-images")
         .upload(path, imageFile, { contentType: imageFile.type, upsert: false });
@@ -56,7 +57,7 @@ const FeedbackWidget = () => {
     const { error } = await supabase.from("feedback").insert({
       rating,
       comment: comment.trim() || null,
-      user_id: user?.id ?? null,
+      user_id: user.id,
       image_url,
     });
     setSubmitting(false);
