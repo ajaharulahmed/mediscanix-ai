@@ -146,6 +146,20 @@ const FloatingGuidanceChat = () => {
             ))}
           </div>
 
+          <div className="px-3 py-2 border-t border-border bg-muted/30 flex items-center justify-between gap-2">
+            <span className="text-[10px] text-muted-foreground">Still need help?</span>
+            <button
+              onClick={escalate}
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow hover:scale-[1.03] transition-transform"
+              title="Email human support with your question prefilled"
+            >
+              <LifeBuoy className="w-3 h-3" />
+              Talk to a human
+            </button>
+          </div>
+
+
+
           <div className="p-2 border-t border-border bg-card">
             <div className="flex items-end gap-2">
               <textarea
