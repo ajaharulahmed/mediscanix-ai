@@ -29,6 +29,12 @@ const Footer = () => {
               © {new Date().getFullYear()} {t("allRightsReserved")} — <span className="font-semibold text-foreground">MediScanix AI</span> | {t("versionFull")}
             </p>
             <nav className="flex items-center gap-6">
+              <Link
+                to="/trust"
+                className="text-sm text-muted-foreground hover:text-primary transition-colors"
+              >
+                Trust &amp; Security
+              </Link>
               {footerLinks.map((link) => (
                 <button
                   key={link.action}
