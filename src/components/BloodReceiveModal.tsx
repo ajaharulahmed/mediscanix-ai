@@ -49,13 +49,11 @@ const BloodReceiveModal = ({ open, onClose }: Props) => {
       pin_code: pin,
     });
 
-    const { data, error } = await supabase
-      .from("blood_donors")
-      .select("id, name, blood_group, gender, age, phone, pin_code, city")
-      .eq("blood_group", bloodGroup)
-      .eq("pin_code", pin)
-      .order("created_at", { ascending: false })
-      .limit(50);
+    const { data, error } = await supabase.rpc("search_blood_donors", {
+      _blood_group: bloodGroup,
+      _pin_code: pin,
+      _limit: 50,
+    });
     setSearching(false);
     if (error) { toast.error(t("submitFailed")); return; }
     setResults((data as any) || []);
