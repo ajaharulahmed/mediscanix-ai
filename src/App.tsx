@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import ResetPassword from "./pages/ResetPassword";
 import Roadmap from "./pages/Roadmap";
+import Trust from "./pages/Trust";
 import NotFound from "./pages/NotFound";
 import { LanguageProvider } from "./i18n/LanguageContext";
 import FloatingGuidanceChat from "./components/FloatingGuidanceChat";
