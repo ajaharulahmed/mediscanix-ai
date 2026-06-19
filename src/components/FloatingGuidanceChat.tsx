@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { MessageCircleHeart, X, Send, Loader2 } from "lucide-react";
+import { MessageCircleHeart, X, Send, Loader2, LifeBuoy } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { toast } from "sonner";
+
+const SUPPORT_EMAIL = "mrajaharulahmed.business@gmail.com";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -75,6 +77,30 @@ const FloatingGuidanceChat = () => {
       setBusy(false);
     }
   };
+  const escalate = () => {
+    const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content || "(no question typed yet)";
+    const transcript = messages
+      .slice(-6)
+      .map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.content}`)
+      .join("\n\n");
+    const subject = `MediScanix Support — Help with: ${lastUser.slice(0, 80)}`;
+    const body = [
+      "Hi MediScanix Support team,",
+      "",
+      "I need help with the following question:",
+      lastUser,
+      "",
+      "--- Recent conversation with Guidance Assistant ---",
+      transcript,
+      "",
+      "Please reach out at your earliest convenience.",
+      "Thank you.",
+    ].join("\n");
+    const mailto = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailto;
+    toast.success("Opening your email app with a prefilled support request");
+  };
+
 
   return (
     <>
