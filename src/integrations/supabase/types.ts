@@ -342,6 +342,19 @@ export type Database = {
         }
         Returns: boolean
       }
+      search_blood_donors: {
+        Args: { _blood_group: string; _limit?: number; _pin_code: string }
+        Returns: {
+          age: number
+          blood_group: string
+          city: string
+          gender: string
+          id: string
+          name: string
+          phone: string
+          pin_code: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
