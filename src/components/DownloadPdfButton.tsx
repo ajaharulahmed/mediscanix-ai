@@ -93,8 +93,18 @@ const DownloadPdfButton = ({ title, rows, warnings, captureRef }: DownloadPdfBut
   };
 
   const handlePrint = () => {
+    // Escape every interpolated value: title/rows/warnings can originate from
+    // AI output and must never be rendered as raw HTML in the print window.
+    const esc = (s: string) =>
+      String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
     const html = `
-      <html><head><title>${title}</title>
+      <html><head><title>${esc(title)}</title>
       <style>
         body{font-family:system-ui,sans-serif;padding:32px;color:#111;position:relative}
         h1{font-size:18px;margin:0 0 8px}
@@ -107,10 +117,10 @@ const DownloadPdfButton = ({ title, rows, warnings, captureRef }: DownloadPdfBut
         .wm{position:fixed;top:40%;left:0;right:0;text-align:center;font-size:80px;color:#0f766e;opacity:.07;transform:rotate(-25deg);pointer-events:none;font-weight:800}
       </style></head><body>
       <div class="wm">MediScanix AI</div>
-      <h1>MediScanix AI — ${title}</h1>
-      <div class="sub">Generated ${new Date().toLocaleString()}</div>
-      <table>${rows.map(r => `<tr><td class="l">${r.label}</td><td>${r.value || "—"}</td></tr>`).join("")}</table>
-      ${warnings ? `<div class="warn">⚠️ ${warnings}</div>` : ""}
+      <h1>MediScanix AI — ${esc(title)}</h1>
+      <div class="sub">Generated ${esc(new Date().toLocaleString())}</div>
+      <table>${rows.map(r => `<tr><td class="l">${esc(r.label)}</td><td>${esc(r.value) || "—"}</td></tr>`).join("")}</table>
+      ${warnings ? `<div class="warn">⚠️ ${esc(warnings)}</div>` : ""}
       <div class="foot">AI-generated guidance. Always consult your doctor for medical advice.</div>
       <script>window.onload=()=>{window.print();setTimeout(()=>window.close(),300)}</script>
       </body></html>`;
