@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { X, Users, Search, Loader2, Trash2, BarChart3, MessageSquare, Download, ShieldCheck, FileText, Droplet, Phone, Sparkles } from "lucide-react";
 import AdminCopilot from "@/components/AdminCopilot";
+import FeedbackImage from "@/components/FeedbackImage";
 
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
