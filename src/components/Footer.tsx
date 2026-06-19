@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import AdSlot from "@/components/AdSlot";
 import { useLanguage } from "@/i18n/LanguageContext";
 import LegalModal from "@/components/LegalModal";
