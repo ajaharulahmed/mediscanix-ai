@@ -15,9 +15,19 @@ serve(async (req) => {
   try {
     const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL");
     const ADMIN_PASSWORD = Deno.env.get("ADMIN_PASSWORD");
-    if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+    const BOOTSTRAP_SECRET = Deno.env.get("BOOTSTRAP_SECRET");
+    if (!ADMIN_EMAIL || !ADMIN_PASSWORD || !BOOTSTRAP_SECRET) {
       return new Response(JSON.stringify({ error: "Admin credentials not configured" }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Shared-secret gate: prevents unauthenticated callers from probing or
+    // resetting the admin account and leaking the admin UUID.
+    const provided = req.headers.get("x-bootstrap-secret") || "";
+    if (provided !== BOOTSTRAP_SECRET) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
