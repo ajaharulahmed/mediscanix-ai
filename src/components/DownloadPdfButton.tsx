@@ -1,5 +1,5 @@
-import { Download, Printer, Loader2 } from "lucide-react";
-import { useState, type RefObject } from "react";
+import { Download, Printer, Loader2, Sparkles, Image as ImageIcon } from "lucide-react";
+import { useEffect, useState, type RefObject } from "react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { generateReportPdf } from "@/lib/pdf";
 import { toast } from "sonner";
@@ -12,9 +12,29 @@ interface DownloadPdfButtonProps {
   captureRef?: RefObject<HTMLElement>;
 }
 
+type Quality = "standard" | "high";
+const QUALITY_KEY = "mediscanix:pdf-quality";
+
 const DownloadPdfButton = ({ title, rows, warnings, captureRef }: DownloadPdfButtonProps) => {
   const { t } = useLanguage();
   const [busy, setBusy] = useState(false);
+  const [quality, setQuality] = useState<Quality>("standard");
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(QUALITY_KEY);
+      if (saved === "standard" || saved === "high") setQuality(saved);
+    } catch { /* ignore */ }
+  }, []);
+
+  const updateQuality = (q: Quality) => {
+    setQuality(q);
+    try { localStorage.setItem(QUALITY_KEY, q); } catch { /* ignore */ }
+  };
+
+  const scale = quality === "high" ? 3 : 1.5;
+  const imgFormat: "PNG" | "JPEG" = quality === "high" ? "PNG" : "JPEG";
+  const imgQuality = quality === "high" ? 1.0 : 0.85;
 
   const handleDownload = async () => {
     if (busy) return;
@@ -29,12 +49,12 @@ const DownloadPdfButton = ({ title, rows, warnings, captureRef }: DownloadPdfBut
         const jsPDF = jsPDFModule.default;
         const node = captureRef.current;
         const canvas = await html2canvas(node, {
-          scale: 2,
+          scale,
           useCORS: true,
           backgroundColor: getComputedStyle(document.body).backgroundColor || "#ffffff",
           logging: false,
         });
-        const imgData = canvas.toDataURL("image/png");
+        const imgData = canvas.toDataURL(imgFormat === "PNG" ? "image/png" : "image/jpeg", imgQuality);
         const pdf = new jsPDF({ unit: "pt", format: "a4", orientation: "portrait" });
         const pageW = pdf.internal.pageSize.getWidth();
         const pageH = pdf.internal.pageSize.getHeight();
