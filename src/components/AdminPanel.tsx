@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { X, Users, Search, Loader2, Trash2, BarChart3, MessageSquare, Download, ShieldCheck, FileText, Droplet, Phone, Sparkles } from "lucide-react";
 import AdminCopilot from "@/components/AdminCopilot";
+import FeedbackImage from "@/components/FeedbackImage";
 
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -420,11 +421,7 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
                       <span className="text-xs text-muted-foreground whitespace-nowrap">{new Date(f.created_at).toLocaleString()}</span>
                     </div>
                     {f.comment && <p className="text-sm text-foreground whitespace-pre-wrap break-words">{f.comment}</p>}
-                    {f.image_url && (
-                      <a href={f.image_url} target="_blank" rel="noreferrer" className="inline-block mt-2">
-                        <img src={f.image_url} alt="Feedback attachment" className="max-h-40 rounded-xl border border-border hover:opacity-90 transition" />
-                      </a>
-                    )}
+                    {f.image_url && <FeedbackImage value={f.image_url} />}
                     <p className="text-[11px] text-muted-foreground mt-1">{userLabel(f.user_id)}</p>
                   </div>
                 ))}
