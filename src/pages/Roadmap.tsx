@@ -1,6 +1,9 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Sparkles, Brain, ShieldCheck, Globe2, Stethoscope, Smartphone } from "lucide-react";
+import { ArrowLeft, Sparkles, Brain, ShieldCheck, Globe2, Stethoscope, Smartphone, Bookmark, BookmarkCheck, CheckCircle2, Circle } from "lucide-react";
 import Footer from "@/components/Footer";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const milestones = [
   {
@@ -78,7 +81,55 @@ const milestones = [
   },
 ];
 
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 80);
+type Status = "saved" | "completed" | null;
+
 const Roadmap = () => {
+  const [userId, setUserId] = useState<string | null>(null);
+  const [progress, setProgress] = useState<Record<string, Status>>({});
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase.auth.getUser();
+      const uid = data.user?.id ?? null;
+      setUserId(uid);
+      if (uid) {
+        const { data: rows } = await supabase
+          .from("roadmap_progress")
+          .select("item_key,status")
+          .eq("user_id", uid);
+        if (rows) {
+          const map: Record<string, Status> = {};
+          for (const r of rows) map[r.item_key] = r.status as Status;
+          setProgress(map);
+        }
+      }
+      setLoading(false);
+    })();
+  }, []);
+
+  const cycle = async (item: string) => {
+    if (!userId) {
+      toast.error("Sign in to save your roadmap progress");
+      return;
+    }
+    const key = slug(item);
+    const current = progress[key] ?? null;
+    const next: Status = current === null ? "saved" : current === "saved" ? "completed" : null;
+    setProgress((p) => ({ ...p, [key]: next }));
+
+    if (next === null) {
+      const { error } = await supabase.from("roadmap_progress").delete().eq("user_id", userId).eq("item_key", key);
+      if (error) toast.error("Could not update");
+    } else {
+      const { error } = await supabase
+        .from("roadmap_progress")
+        .upsert({ user_id: userId, item_key: key, status: next }, { onConflict: "user_id,item_key" });
+      if (error) toast.error("Could not save");
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       <header className="px-4 py-4 border-b border-border bg-background/80 backdrop-blur sticky top-0 z-30">
@@ -95,8 +146,11 @@ const Roadmap = () => {
         <section className="text-center mb-10">
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-foreground mb-2">Where MediScanix AI is going</h2>
           <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
-            A transparent look at upcoming features. Dates are targets — quality and safety always come first.
+            A transparent look at upcoming features. Tap an item to bookmark or mark it complete — your progress is saved to your profile.
           </p>
+          {!userId && !loading && (
+            <p className="text-xs text-amber-600 dark:text-amber-400 mt-2">Sign in to save your roadmap progress.</p>
+          )}
         </section>
 
         <ol className="relative border-l-2 border-border ml-3 space-y-8">
@@ -116,12 +170,32 @@ const Roadmap = () => {
                   </div>
                   <h3 className="font-display text-lg font-bold text-foreground mb-3">{m.title}</h3>
                   <ul className="space-y-1.5">
-                    {m.items.map((item) => (
-                      <li key={item} className="text-sm text-muted-foreground flex items-start gap-2">
-                        <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
+                    {m.items.map((item) => {
+                      const key = slug(item);
+                      const st = progress[key] ?? null;
+                      return (
+                        <li key={item} className="text-sm flex items-start gap-2 group">
+                          <button
+                            onClick={() => cycle(item)}
+                            className="mt-0.5 shrink-0 p-0.5 rounded-md hover:bg-primary/10 transition-colors"
+                            aria-label={`Toggle progress for ${item}`}
+                            title={st === "completed" ? "Completed (click to clear)" : st === "saved" ? "Saved (click to mark complete)" : "Click to bookmark"}
+                          >
+                            {st === "completed"
+                              ? <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                              : st === "saved"
+                              ? <BookmarkCheck className="w-4 h-4 text-primary" />
+                              : <Circle className="w-4 h-4 text-muted-foreground group-hover:text-primary" />}
+                          </button>
+                          <span className={`${st === "completed" ? "line-through text-muted-foreground" : "text-muted-foreground"}`}>
+                            {item}
+                          </span>
+                          {st === "saved" && (
+                            <Bookmark className="w-3 h-3 text-primary/60 mt-1 ml-1" />
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               </li>

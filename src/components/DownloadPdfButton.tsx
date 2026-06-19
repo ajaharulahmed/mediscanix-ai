@@ -1,5 +1,5 @@
-import { Download, Printer, Loader2 } from "lucide-react";
-import { useState, type RefObject } from "react";
+import { Download, Printer, Loader2, Sparkles, Image as ImageIcon } from "lucide-react";
+import { useEffect, useState, type RefObject } from "react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { generateReportPdf } from "@/lib/pdf";
 import { toast } from "sonner";
@@ -12,9 +12,29 @@ interface DownloadPdfButtonProps {
   captureRef?: RefObject<HTMLElement>;
 }
 
+type Quality = "standard" | "high";
+const QUALITY_KEY = "mediscanix:pdf-quality";
+
 const DownloadPdfButton = ({ title, rows, warnings, captureRef }: DownloadPdfButtonProps) => {
   const { t } = useLanguage();
   const [busy, setBusy] = useState(false);
+  const [quality, setQuality] = useState<Quality>("standard");
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(QUALITY_KEY);
+      if (saved === "standard" || saved === "high") setQuality(saved);
+    } catch { /* ignore */ }
+  }, []);
+
+  const updateQuality = (q: Quality) => {
+    setQuality(q);
+    try { localStorage.setItem(QUALITY_KEY, q); } catch { /* ignore */ }
+  };
+
+  const scale = quality === "high" ? 3 : 1.5;
+  const imgFormat: "PNG" | "JPEG" = quality === "high" ? "PNG" : "JPEG";
+  const imgQuality = quality === "high" ? 1.0 : 0.85;
 
   const handleDownload = async () => {
     if (busy) return;
@@ -29,12 +49,12 @@ const DownloadPdfButton = ({ title, rows, warnings, captureRef }: DownloadPdfBut
         const jsPDF = jsPDFModule.default;
         const node = captureRef.current;
         const canvas = await html2canvas(node, {
-          scale: 2,
+          scale,
           useCORS: true,
           backgroundColor: getComputedStyle(document.body).backgroundColor || "#ffffff",
           logging: false,
         });
-        const imgData = canvas.toDataURL("image/png");
+        const imgData = canvas.toDataURL(imgFormat === "PNG" ? "image/png" : "image/jpeg", imgQuality);
         const pdf = new jsPDF({ unit: "pt", format: "a4", orientation: "portrait" });
         const pageW = pdf.internal.pageSize.getWidth();
         const pageH = pdf.internal.pageSize.getHeight();
@@ -48,7 +68,7 @@ const DownloadPdfButton = ({ title, rows, warnings, captureRef }: DownloadPdfBut
         pdf.text(new Date().toLocaleString(), pageW - margin, 28, { align: "right" });
         // Embed canvas, paginating vertically if needed
         if (imgH <= pageH - 60) {
-          pdf.addImage(imgData, "PNG", margin, 40, imgW, imgH, undefined, "FAST");
+          pdf.addImage(imgData, imgFormat, margin, 40, imgW, imgH, undefined, "FAST");
         } else {
           // Slice the canvas into page-sized strips
           const pxPerPt = canvas.width / imgW;
@@ -62,10 +82,10 @@ const DownloadPdfButton = ({ title, rows, warnings, captureRef }: DownloadPdfBut
             slice.height = Math.min(stripHpx, canvas.height - yPx);
             const ctx = slice.getContext("2d")!;
             ctx.drawImage(canvas, 0, yPx, canvas.width, slice.height, 0, 0, canvas.width, slice.height);
-            const sliceData = slice.toDataURL("image/png");
+            const sliceData = slice.toDataURL(imgFormat === "PNG" ? "image/png" : "image/jpeg", imgQuality);
             if (pageIdx > 0) pdf.addPage();
             const sliceHpt = (slice.height * imgW) / canvas.width;
-            pdf.addImage(sliceData, "PNG", margin, 40, imgW, sliceHpt, undefined, "FAST");
+            pdf.addImage(sliceData, imgFormat, margin, 40, imgW, sliceHpt, undefined, "FAST");
             yPx += stripHpx;
             pageIdx++;
           }
@@ -130,10 +150,25 @@ const DownloadPdfButton = ({ title, rows, warnings, captureRef }: DownloadPdfBut
 
   return (
     <>
+      <div className="relative group/q">
+        <button
+          onClick={() => updateQuality(quality === "standard" ? "high" : "standard")}
+          className="capsule-btn p-3 group"
+          aria-label={`PDF quality: ${quality}`}
+          title={`PDF Quality: ${quality === "high" ? "High-Res" : "Standard"} (click to toggle)`}
+        >
+          {quality === "high"
+            ? <Sparkles className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
+            : <ImageIcon className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />}
+          <span className="absolute -bottom-1 -right-1 text-[8px] font-bold px-1 rounded-full bg-primary text-primary-foreground">
+            {quality === "high" ? "HD" : "SD"}
+          </span>
+        </button>
+      </div>
       <button onClick={handlePrint} className="capsule-btn p-3 group" aria-label="Print" title="Print">
         <Printer className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
       </button>
-      <button onClick={handleDownload} disabled={busy} className="capsule-btn p-3 group disabled:opacity-60" aria-label={t("downloadReport")} title={t("downloadReport")}>
+      <button onClick={handleDownload} disabled={busy} className="capsule-btn p-3 group disabled:opacity-60" aria-label={t("downloadReport")} title={`${t("downloadReport")} (${quality === "high" ? "High-Res" : "Standard"})`}>
         {busy ? <Loader2 className="w-5 h-5 text-primary animate-spin" /> : <Download className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />}
       </button>
     </>

@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import ResetPassword from "./pages/ResetPassword";
 import Roadmap from "./pages/Roadmap";
 import Trust from "./pages/Trust";
+import AssetCheck from "./pages/AssetCheck";
 import NotFound from "./pages/NotFound";
 import { LanguageProvider } from "./i18n/LanguageContext";
 import FloatingGuidanceChat from "./components/FloatingGuidanceChat";
@@ -27,6 +28,7 @@ const App = () => (
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/roadmap" element={<Roadmap />} />
             <Route path="/trust" element={<Trust />} />
+            <Route path="/internal/asset-check" element={<AssetCheck />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
