@@ -50,8 +50,8 @@ const FeedbackWidget = () => {
         toast.error("Image upload failed");
         return;
       }
-      const { data: pub } = supabase.storage.from("feedback-images").getPublicUrl(path);
-      image_url = pub.publicUrl;
+      // Store storage path only; bucket is private, viewers must use signed URLs
+      image_url = path;
     }
 
     const { error } = await supabase.from("feedback").insert({
