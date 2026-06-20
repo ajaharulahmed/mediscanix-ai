@@ -226,4 +226,94 @@
   .safe-top {
     padding-top: env(safe-area-inset-top, 0px);
   }
+
+  /* ============================================================
+     v0.6.0 — Liquid Glass + Soft Neumorphism design system
+     ============================================================ */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.25);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6),
+      0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+
+  .dark .glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
+  .glass-header {
+    background: rgba(255, 255, 255, 0.7);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .dark .glass-header {
+    background: rgba(15, 23, 42, 0.8);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .v6-gradient-text {
+    background: linear-gradient(135deg, #0891b2, #3b82f6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  .v6-bg {
+    background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 50%, #f0f9ff 100%);
+  }
+
+  .dark .v6-bg {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+  }
+
+  .neumorphic-pill {
+    border-radius: 9999px;
+    padding: 12px 28px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow:
+      4px 4px 10px rgba(0, 0, 0, 0.12),
+      -4px -4px 10px rgba(255, 255, 255, 0.9);
+  }
+
+  .dark .neumorphic-pill {
+    box-shadow:
+      4px 4px 10px rgba(0, 0, 0, 0.5),
+      -2px -2px 6px rgba(255, 255, 255, 0.05);
+  }
 }
+
+@layer utilities {
+  @keyframes v6-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes v6-pulse-ring {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+  @keyframes v6-slide-down {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes v6-shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .v6-float { animation: v6-float 6s ease-in-out infinite; }
+  .v6-pulse-ring { animation: v6-pulse-ring 1.5s ease-out infinite; }
+  .v6-slide-down { animation: v6-slide-down 0.3s ease; }
+}
+
