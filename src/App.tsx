@@ -8,6 +8,10 @@ import ResetPassword from "./pages/ResetPassword";
 import Roadmap from "./pages/Roadmap";
 import Trust from "./pages/Trust";
 import AssetCheck from "./pages/AssetCheck";
+import Dashboard from "./pages/Dashboard";
+import Family from "./pages/Family";
+import Medicines from "./pages/Medicines";
+import Assistant from "./pages/Assistant";
 import NotFound from "./pages/NotFound";
 import { LanguageProvider } from "./i18n/LanguageContext";
 import FloatingGuidanceChat from "./components/FloatingGuidanceChat";
@@ -29,6 +33,10 @@ const App = () => (
             <Route path="/roadmap" element={<Roadmap />} />
             <Route path="/trust" element={<Trust />} />
             <Route path="/internal/asset-check" element={<AssetCheck />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/family" element={<Family />} />
+            <Route path="/medicines" element={<Medicines />} />
+            <Route path="/assistant" element={<Assistant />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
@@ -40,3 +48,4 @@ const App = () => (
 );
 
 export default App;
+

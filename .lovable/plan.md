@@ -1,80 +1,71 @@
-# MediScanix AI v0.6.0 — Phased Implementation Plan
+## MediScanix AI v0.6.0 — Full Build Plan
 
-The request combines **5 small enhancements** + a **full website redesign** + **~10 new product systems**. Shipping all of it in one turn would be unsafe (breaks existing pages, balloons DB schema, no time to verify). I'll split into phases. You approve, I build phase by phase.
+Adapting the spec into the existing Vite + React + Lovable Cloud architecture. Reusing auth, RLS, edge functions, i18n, and the current design system. Liquid-glass tokens, capsule buttons, theme toggle, and SOS overlay become global utilities. All new data goes through Lovable Cloud with proper RLS; localStorage is only a per-device fallback (PDF quality, last-active thread, theme).
 
----
+### Scope this turn
 
-## Phase 0 — Quick Wins (small, isolated)
-Self-contained items already requested. ~1 turn.
+A single large turn would explode in size and bug surface. I'll split into **two contiguous turns** that you don't need to re-approve between — turn A ships and is verifiable, turn B starts immediately after.
 
-1. **Logo/Icon Health page** — internal route `/internal/asset-check` that fetches `/manifest.webmanifest`, `/favicon.ico`, header logo URL, splash icons; shows ✅/❌ per asset.
-2. **Inline translation UX** — loading spinner + "AI translation, verify before use" note in `TableTranslateBar`; retry button on failure.
-3. **PDF export quality toggle** — Standard / High-Res switch in `DownloadPdfButton`, persisted in `localStorage` per device.
-4. **Roadmap progress persistence** — new `roadmap_progress` table (user_id, item_id, status); hydrate on `/roadmap` load.
-5. **Guidance Assistant → Human escalation** — button in `FloatingGuidanceChat` that opens a prefilled mailto/support form with the last user question + conversation summary.
+### Turn A — Foundation + Dashboard + Family + Medicines
 
----
+**1. Design system v0.6.0 (global)**
+- Add tokens to `src/index.css`: liquid-glass surfaces (light/dark), neumorphic button shadows, capsule radius, gradient heading, `--emergency`, `--success`, `--warning`, animations (`float`, `pulse-ring`, `slideDown`, `shimmer`).
+- Extend `tailwind.config.ts` with `glass`, `glass-dark`, `capsule`, and the new color tokens.
+- Bump version to `0.6.0` in `Footer.tsx` and `package.json` (display only).
 
-## Phase 1 — v0.6.0 Foundation
-- Bump version to **0.6.0** everywhere (footer, manifest, package.json).
-- New color tokens in `index.css`: medical teal primary, soft blue accent, emergency red, success green.
-- Liquid glass + neumorphism utility classes.
-- Remove Install App popup from hero; move install prompt to header/mobile menu/profile menu, gated on `!installed && loggedIn`.
+**2. Global shell**
+- Rewrite `Header.tsx`: sticky glass, logo + v0.6.0 badge, desktop nav (Home / Dashboard / Family / Vault / Medicines / Roadmap / Assistant), Install App pill (guarded on `!installed && loggedIn` via `beforeinstallprompt`), notification bell w/ unread badge, theme toggle, profile avatar w/ dropdown, hamburger.
+- Rewrite `MobileMenu.tsx` to match the new item list including Install App (same guard).
+- New `src/components/NotificationCenter.tsx` — slide-down glass panel, mark-all-read, type icons; backed by `notifications` table + realtime; falls back to localStorage when signed-out.
+- New `src/components/FloatingSOS.tsx` (rendered in `App.tsx` once, on every route): pulsing red FAB → modal with 4 actions (Notify Family / Send Location / Trigger Alarm via WebAudio / Emergency Broadcast). Each action writes to `sos_events`, calls the `sos-broadcast` edge function, and adds a notification.
+- New `src/components/Toast.tsx` light wrapper around existing `sonner` for the requested style.
+- New `src/hooks/usePWAInstall.ts` for `beforeinstallprompt` + `appinstalled`.
+- New `src/hooks/useTheme.ts` (replaces inline logic in Header) — persists to `localStorage('mediscanix_theme')` and applies on `<html>`.
 
-## Phase 2 — Dashboard & Navigation Shell
-- New `/dashboard` route: Today's Medicines, Appointments, Unread Notifications, Family Members, Health Score, Recent Reports, Quick Actions grid.
-- Notification Center bell in header with unread badge + history drawer.
-- Floating SOS button on every page (UI only in this phase).
+**3. Dashboard (`/dashboard`, gated to authed users)**
+- `src/pages/Dashboard.tsx` with sidebar (Overview / Medicines / Family / Vault / Reports / Settings) and cards: Health Score ring (animated count-up), Today's Medicines (from `medicines` + `reminders`), Upcoming Appointments, Notifications preview, Family snapshot, Streak card, Quick Actions grid.
+- Recharts donut for health score; reuses existing `useCountUp`.
 
-## Phase 3 — Family Connection System
-- DB: `family_ids` (permanent MED-XXXNNN), `family_members`, `family_invites`, `family_roles` enum.
-- Methods: search by ID, QR scan, invite link, phone request.
-- Roles: Admin/Parent/Child/Caregiver/Emergency/Doctor/Custom.
-- `/family` hub page.
+**4. Family system**
+- Migration: `family_groups` (owner_id, code `MED-XXXNNN`), `family_members` (group_id, user_id, role enum `admin|parent|child|caregiver|emergency|doctor|custom`, display_name), `family_invites` (group_id, code, expires_at, accepted_by).
+- All with `GRANT … TO authenticated`, RLS scoped via a security-definer `is_family_member(group_id, user_id)` helper, plus owner-only writes for invites.
+- `src/pages/Family.tsx`: search by family code, generate invite link/QR, accept invite flow, role assignment, member cards w/ status + score + med adherence.
 
-## Phase 4 — Medicine Management + Reminders
-- DB: `medicines` (name, dosage, freq, schedule, duration, stock, expiry, notes), `reminders`, `reminder_acks`.
-- Stock tracker w/ 7/3/1-day + expired alerts.
-- Interactive reminder actions (Taken/Missed/Snooze/Reschedule).
-- Reminder types: Medicine/Water/Exercise/Appointment/Nutrition/Custom.
+**5. Medicines + Reminders**
+- Migration: `medicines` (user_id, name, dosage, frequency, schedule jsonb, duration_days, stock, expiry, notes), `reminders` (medicine_id, due_at, status `pending|taken|missed|snoozed`).
+- Edge function `reminder-tick` (cron-style, invoked from client on app open) to materialize the next 24h of reminders and surface low-stock / expiry notifications (7/3/1 day).
+- `src/pages/Medicines.tsx`: list, add modal, per-medicine actions (Taken / Missed / Snooze 10m / Reschedule), stock + expiry badges.
+- PDF export quality (Standard / High-Res) wired into existing `DownloadPdfButton` is already done — just surface the toggle next to the new "Export Medicines" button too.
 
-## Phase 5 — Health Vault + Timeline
-- Private Supabase storage bucket `health-vault` with signed URLs.
-- DB: `vault_documents` (type, signed path, family-scoped RLS).
-- Auto-built `health_timeline` view.
+**6. AI Assistant (`/assistant`)**
+- New edge function `assistant-chat` using AI SDK + Lovable AI Gateway (`google/gemini-3-flash-preview`), streaming via `toUIMessageStreamResponse`, per-user rate limit (30/hr), health-profile injection, mandatory medical disclaimer appended.
+- `src/pages/Assistant.tsx` using `@ai-sdk/react` `useChat` against `/functions/v1/assistant-chat`. Single conversation persisted to new `assistant_messages` table (user-scoped RLS). Markdown rendering via existing renderer. Language selector reuses `LanguageContext`. "Talk to a human" escalate stays available.
 
-## Phase 6 — SOS System (functional)
-- DB: `sos_events`, geolocation capture, family broadcast via edge function.
-- Audible alarm + location share.
+### Turn B — Vault + SOS persistence + Doctor/Caregiver + polish
 
-## Phase 7 — AI Assistant Upgrades, Nutrition, Streaks
-- Voice + multilingual on existing chat.
-- Nutrition tasks, water tracking, daily diet.
-- Streak engine: 7/30/90/365-day animated achievement cards.
+- Migration: `vault_documents` (user_id, name, category, doc_date, storage_path, family_visible bool); private storage bucket `health-vault` with signed URLs only.
+- `src/pages/Vault.tsx`: upload (PDF/image), category filter, family-visible toggle, signed-URL preview, delete.
+- Migration: `sos_events` (user_id, family_group_id, action, payload jsonb, created_at) + edge function `sos-broadcast` that fans out notifications to all family members.
+- Doctor portal stub: `doctors` table (read-only public directory), `appointments` (patient_id, doctor_id, scheduled_at, status). Booking UI on `/dashboard`.
+- Caregiver mode: extend family role → permissions matrix (`can_view_vault`, `can_manage_meds`, `can_receive_sos`).
+- Admin: extend existing `AdminPanel` with Activity Radar (last 24h actions from `admin_audit_log` + `sos_events`, counts only, no PHI).
+- Roadmap progress: already persisted in `roadmap_progress` — just re-style cards with new glass tokens.
 
-## Phase 8 — Doctor Portal + Caregiver Mode + Admin upgrades
-- Doctor profiles, appointment booking, digital prescriptions.
-- Caregiver permissions layer.
-- Admin: Live Activity Radar, audit logs, system monitoring (privacy-preserving — no medicine names / reports).
+### Technical notes
 
-## Phase 9 — PWA App Mode polish
-- Dedicated post-install dashboard, push notifications (FCM messaging worker), background sync.
+- All new tables follow the required pattern: `CREATE TABLE` → `GRANT` to `authenticated` + `service_role` → `ENABLE RLS` → policies via `auth.uid()` / `is_family_member()` / `has_role()`.
+- Edge functions: `verify_jwt = false` default, but each function calls `supabase.auth.getUser(jwt)` and rejects on null user. All AI inputs sanitized, output gets the mandatory disclaimer.
+- Realtime: enable for `notifications` and `reminders` so the bell + dashboard update live.
+- i18n: every new string goes through `useLanguage().t(...)` with English fallback.
+- Tests: add Playwright smoke for `/dashboard`, `/family`, `/medicines`, `/assistant` after Turn A.
+- Existing pages (Index, Trust, Roadmap, AssetCheck, ResetPassword) keep their routes; new shell wraps them.
 
----
+### Risk + non-goals
 
-## Technical notes (for reference)
-- Every new `public` table: GRANTs + RLS + family-scoped policies via `has_role` / membership check.
-- All AI outputs keep mandatory disclaimer.
-- Encrypted vault content never readable by admins (RLS + signed URLs only).
-- Rate limits on all new edge functions.
-- Sanitize all AI inputs; inject health profile into prompts.
+- **Push notifications (FCM)** and **2FA** are explicitly **deferred** — they need extra provider setup. I'll leave clear TODOs in `assistant-chat` + `Notifications` for the FCM hook.
+- **Background Sync / true Offline shell** is deferred to a later phase — the existing PWA install path stays; no service worker rewrite this round.
+- **Teleconsult video** is deferred; the Doctor portal ships as profiles + appointment booking only.
 
----
+### Approval
 
-## What I need from you
-
-1. **Approve the phasing** (or tell me to merge/split phases).
-2. **Pick a starting point.** I recommend: **Phase 0 now**, then **Phase 1 + 2** next turn so you see the new look + dashboard shell before we commit to the deeper Family/Medicine schema.
-3. Anything in the spec to **drop or defer** (e.g. Doctor Portal teleconsult, 2FA, push notifications often need extra provider setup)?
-
-Reply with which phase(s) to start and I'll build immediately.
+Reply "go" and I'll start Turn A. If you want to drop or defer any of the above (e.g. skip Doctor portal entirely, skip Vault, ship Assistant later), say so and I'll trim before starting.
