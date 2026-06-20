@@ -62,12 +62,13 @@ Deno.serve(async (req) => {
     if (user) {
       const { data: profile } = await supabase
         .from("profiles")
-        .select("age, weight, height, blood_group, allergies, conditions")
+        .select("date_of_birth, weight, height, blood_group, gender, medical_conditions")
         .eq("user_id", user.id)
         .maybeSingle();
       if (profile) {
-        profileNote = `\nUser profile: ${JSON.stringify(profile)}`;
+        profileNote = `\nUser profile (use only if directly relevant): ${JSON.stringify(profile)}`;
       }
+
     }
 
     const cleaned = messages.slice(-12).map((m) => ({
