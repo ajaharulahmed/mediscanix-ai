@@ -41,6 +41,30 @@ export type Database = {
         }
         Relationships: []
       }
+      assistant_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       blood_donors: {
         Row: {
           age: number
@@ -113,6 +137,121 @@ export type Database = {
         }
         Relationships: []
       }
+      family_groups: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      family_invites: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          code: string
+          created_at: string
+          created_by: string
+          expires_at: string
+          group_id: string
+          id: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          code: string
+          created_at?: string
+          created_by: string
+          expires_at?: string
+          group_id: string
+          id?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          code?: string
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          group_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_invites_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "family_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      family_members: {
+        Row: {
+          can_manage_meds: boolean
+          can_receive_sos: boolean
+          can_view_vault: boolean
+          created_at: string
+          display_name: string | null
+          group_id: string
+          id: string
+          role: Database["public"]["Enums"]["family_role"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          can_manage_meds?: boolean
+          can_receive_sos?: boolean
+          can_view_vault?: boolean
+          created_at?: string
+          display_name?: string | null
+          group_id: string
+          id?: string
+          role?: Database["public"]["Enums"]["family_role"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          can_manage_meds?: boolean
+          can_receive_sos?: boolean
+          can_view_vault?: boolean
+          created_at?: string
+          display_name?: string | null
+          group_id?: string
+          id?: string
+          role?: Database["public"]["Enums"]["family_role"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "family_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       favorites: {
         Row: {
           ai_result: Json | null
@@ -161,6 +300,87 @@ export type Database = {
           image_url?: string | null
           rating?: number
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      medicines: {
+        Row: {
+          active: boolean
+          created_at: string
+          dosage: string | null
+          duration_days: number
+          expiry: string | null
+          frequency: string
+          id: string
+          name: string
+          notes: string | null
+          schedule: Json
+          stock: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          dosage?: string | null
+          duration_days?: number
+          expiry?: string | null
+          frequency?: string
+          id?: string
+          name: string
+          notes?: string | null
+          schedule?: Json
+          stock?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          dosage?: string | null
+          duration_days?: number
+          expiry?: string | null
+          frequency?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          schedule?: Json
+          stock?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          meta: Json | null
+          read: boolean
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          meta?: Json | null
+          read?: boolean
+          title: string
+          type?: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          meta?: Json | null
+          read?: boolean
+          title?: string
+          type?: Database["public"]["Enums"]["notification_type"]
+          user_id?: string
         }
         Relationships: []
       }
@@ -244,6 +464,47 @@ export type Database = {
           window_start?: string
         }
         Relationships: []
+      }
+      reminders: {
+        Row: {
+          acted_at: string | null
+          created_at: string
+          due_at: string
+          id: string
+          medicine_id: string
+          status: Database["public"]["Enums"]["reminder_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          acted_at?: string | null
+          created_at?: string
+          due_at: string
+          id?: string
+          medicine_id: string
+          status?: Database["public"]["Enums"]["reminder_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          acted_at?: string | null
+          created_at?: string
+          due_at?: string
+          id?: string
+          medicine_id?: string
+          status?: Database["public"]["Enums"]["reminder_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reminders_medicine_id_fkey"
+            columns: ["medicine_id"]
+            isOneToOne: false
+            referencedRelation: "medicines"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       roadmap_progress: {
         Row: {
@@ -369,6 +630,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_family_admin: {
+        Args: { _group_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_family_member: {
+        Args: { _group_id: string; _user_id: string }
+        Returns: boolean
+      }
       search_blood_donors: {
         Args: { _blood_group: string; _limit?: number; _pin_code: string }
         Returns: {
@@ -385,6 +654,16 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
+      family_role:
+        | "admin"
+        | "parent"
+        | "child"
+        | "caregiver"
+        | "emergency"
+        | "doctor"
+        | "custom"
+      notification_type: "info" | "success" | "warning" | "emergency"
+      reminder_status: "pending" | "taken" | "missed" | "snoozed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -513,6 +792,17 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "moderator", "user"],
+      family_role: [
+        "admin",
+        "parent",
+        "child",
+        "caregiver",
+        "emergency",
+        "doctor",
+        "custom",
+      ],
+      notification_type: ["info", "success", "warning", "emergency"],
+      reminder_status: ["pending", "taken", "missed", "snoozed"],
     },
   },
 } as const
