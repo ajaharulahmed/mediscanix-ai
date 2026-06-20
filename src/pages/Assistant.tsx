@@ -58,7 +58,7 @@ const Assistant = () => {
 
     try {
       // Use existing health-chat edge function — already deployed, rate-limited, profile-injected.
-      const { data, error } = await supabase.functions.invoke("health-chat", {
+      const { data, error } = await supabase.functions.invoke("assistant-chat", {
         body: {
           messages: [...messages, { role: "user", content: trimmed }].map((m) => ({
             role: m.role,
@@ -68,10 +68,9 @@ const Assistant = () => {
       });
       if (error) throw error;
       const reply =
-        (data as { reply?: string; message?: string; content?: string })?.reply ||
-        (data as { message?: string })?.message ||
-        (data as { content?: string })?.content ||
+        (data as { reply?: string })?.reply ||
         "I couldn't process that. Please try again.";
+
       setMessages((p) => [...p, { role: "assistant", content: reply }]);
       if (user) {
         await supabase.from("assistant_messages").insert({ user_id: user.id, role: "assistant", content: reply });
