@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AlertTriangle, X, Home, MapPin, Volume2, Radio } from "lucide-react";
 import { toast } from "sonner";
 import { useNotifications } from "@/hooks/useNotifications";
+import { supabase } from "@/integrations/supabase/client";
 
 type SosLog = { time: string; date: string; action: string };
 const LS_KEY = "mediscanix_soslogs";
@@ -70,10 +71,36 @@ const FloatingSOS = () => {
     logSos("Alarm Triggered");
   };
 
-  const broadcast = () => {
-    add("📡 Emergency broadcast sent to all family members!", "emergency");
-    toast.error("Emergency broadcast sent!");
-    logSos("Emergency Broadcast");
+  const broadcast = async () => {
+    toast("📡 Broadcasting emergency...");
+    try {
+      const coords = await new Promise<GeolocationCoordinates | null>((resolve) => {
+        if (!navigator.geolocation) return resolve(null);
+        navigator.geolocation.getCurrentPosition(
+          (p) => resolve(p.coords),
+          () => resolve(null),
+          { timeout: 4000 }
+        );
+      });
+      const { data, error } = await supabase.functions.invoke("sos-broadcast", {
+        body: {
+          message: "Emergency! I need help.",
+          latitude: coords?.latitude ?? null,
+          longitude: coords?.longitude ?? null,
+          eventType: "emergency",
+        },
+      });
+      if (error) throw error;
+      const count = (data as { recipients_count?: number } | null)?.recipients_count ?? 0;
+      add(`📡 SOS broadcast sent to ${count} family member(s)!`, "emergency");
+      toast.error(`Emergency broadcast sent to ${count} recipient(s)`);
+      logSos(`Emergency Broadcast (${count} recipients)`);
+    } catch (e) {
+      const msg = (e as Error).message || "Broadcast failed";
+      add("📡 Emergency broadcast recorded locally.", "emergency");
+      toast.error(msg);
+      logSos("Emergency Broadcast (local)");
+    }
   };
 
   return (
