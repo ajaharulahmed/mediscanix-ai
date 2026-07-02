@@ -41,6 +41,56 @@ export type Database = {
         }
         Relationships: []
       }
+      appointments: {
+        Row: {
+          created_at: string
+          doctor_id: string
+          duration_minutes: number
+          id: string
+          mode: string
+          notes: string | null
+          patient_id: string
+          reason: string | null
+          scheduled_at: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          doctor_id: string
+          duration_minutes?: number
+          id?: string
+          mode?: string
+          notes?: string | null
+          patient_id: string
+          reason?: string | null
+          scheduled_at: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          doctor_id?: string
+          duration_minutes?: number
+          id?: string
+          mode?: string
+          notes?: string | null
+          patient_id?: string
+          reason?: string | null
+          scheduled_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       assistant_messages: {
         Row: {
           content: string
@@ -134,6 +184,108 @@ export type Database = {
           pin_code?: string
           required_blood_group?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      caregiver_permissions: {
+        Row: {
+          can_book_appointments: boolean
+          can_manage_medicines: boolean
+          can_manage_vault: boolean
+          can_receive_sos: boolean
+          can_view_medicines: boolean
+          can_view_reminders: boolean
+          can_view_vault: boolean
+          caregiver_id: string
+          created_at: string
+          id: string
+          owner_id: string
+          updated_at: string
+        }
+        Insert: {
+          can_book_appointments?: boolean
+          can_manage_medicines?: boolean
+          can_manage_vault?: boolean
+          can_receive_sos?: boolean
+          can_view_medicines?: boolean
+          can_view_reminders?: boolean
+          can_view_vault?: boolean
+          caregiver_id: string
+          created_at?: string
+          id?: string
+          owner_id: string
+          updated_at?: string
+        }
+        Update: {
+          can_book_appointments?: boolean
+          can_manage_medicines?: boolean
+          can_manage_vault?: boolean
+          can_receive_sos?: boolean
+          can_view_medicines?: boolean
+          can_view_reminders?: boolean
+          can_view_vault?: boolean
+          caregiver_id?: string
+          created_at?: string
+          id?: string
+          owner_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      doctors: {
+        Row: {
+          available: boolean
+          avatar_url: string | null
+          bio: string | null
+          city: string | null
+          clinic_name: string | null
+          created_at: string
+          email: string | null
+          full_name: string
+          id: string
+          phone: string | null
+          qualifications: string | null
+          rating: number | null
+          specialty: string
+          updated_at: string
+          user_id: string | null
+          years_experience: number | null
+        }
+        Insert: {
+          available?: boolean
+          avatar_url?: string | null
+          bio?: string | null
+          city?: string | null
+          clinic_name?: string | null
+          created_at?: string
+          email?: string | null
+          full_name: string
+          id?: string
+          phone?: string | null
+          qualifications?: string | null
+          rating?: number | null
+          specialty: string
+          updated_at?: string
+          user_id?: string | null
+          years_experience?: number | null
+        }
+        Update: {
+          available?: boolean
+          avatar_url?: string | null
+          bio?: string | null
+          city?: string | null
+          clinic_name?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          phone?: string | null
+          qualifications?: string | null
+          rating?: number | null
+          specialty?: string
+          updated_at?: string
+          user_id?: string | null
+          years_experience?: number | null
         }
         Relationships: []
       }
@@ -581,6 +733,56 @@ export type Database = {
         }
         Relationships: []
       }
+      sos_events: {
+        Row: {
+          created_at: string
+          event_type: string
+          group_id: string | null
+          id: string
+          latitude: number | null
+          longitude: number | null
+          message: string | null
+          recipients_count: number
+          resolved_at: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_type?: string
+          group_id?: string | null
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          message?: string | null
+          recipients_count?: number
+          resolved_at?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          group_id?: string | null
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          message?: string | null
+          recipients_count?: number
+          resolved_at?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sos_events_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "family_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -598,6 +800,59 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      vault_documents: {
+        Row: {
+          category: string
+          created_at: string
+          group_id: string | null
+          id: string
+          mime_type: string | null
+          notes: string | null
+          shared_with_family: boolean
+          size_bytes: number | null
+          storage_path: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          group_id?: string | null
+          id?: string
+          mime_type?: string | null
+          notes?: string | null
+          shared_with_family?: boolean
+          size_bytes?: number | null
+          storage_path: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          group_id?: string | null
+          id?: string
+          mime_type?: string | null
+          notes?: string | null
+          shared_with_family?: boolean
+          size_bytes?: number | null
+          storage_path?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vault_documents_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "family_groups"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
