@@ -12,6 +12,9 @@ import Dashboard from "./pages/Dashboard";
 import Family from "./pages/Family";
 import Medicines from "./pages/Medicines";
 import Assistant from "./pages/Assistant";
+import Vault from "./pages/Vault";
+import Doctors from "./pages/Doctors";
+import Caregivers from "./pages/Caregivers";
 import NotFound from "./pages/NotFound";
 import { LanguageProvider } from "./i18n/LanguageContext";
 import FloatingGuidanceChat from "./components/FloatingGuidanceChat";
@@ -37,6 +40,9 @@ const App = () => (
             <Route path="/family" element={<Family />} />
             <Route path="/medicines" element={<Medicines />} />
             <Route path="/assistant" element={<Assistant />} />
+            <Route path="/vault" element={<Vault />} />
+            <Route path="/doctors" element={<Doctors />} />
+            <Route path="/caregivers" element={<Caregivers />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
