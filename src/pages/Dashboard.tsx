@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, Navigate } from "react-router-dom";
-import { Activity, Pill, Users, FolderHeart, FileText, Settings, Sparkles, Stethoscope, Shield, Bell, Clock } from "lucide-react";
+import { Activity, Pill, Users, FolderHeart, FileText, Settings, Sparkles, Stethoscope, Shield, Bell, Clock, AlertTriangle, ExternalLink, CheckCircle2, XCircle } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import V6Header from "@/components/V6Header";
 import Footer from "@/components/Footer";
 import FloatingSOS from "@/components/FloatingSOS";
@@ -27,7 +28,7 @@ const Dashboard = () => {
   const { user, loading } = useAuth();
   const [meds, setMeds] = useState<Medicine[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
-  const [docs, setDocs] = useState<Doc[]>([]);
+  const [docs, setDocs] = useState<DocWithUrl[] | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -41,11 +42,27 @@ const Dashboard = () => {
           .gte("due_at", new Date().toISOString())
           .order("due_at", { ascending: true })
           .limit(5),
-        supabase.from("vault_documents").select("id, title, category, shared_with_family, created_at").order("created_at", { ascending: false }).limit(4),
+        supabase
+          .from("vault_documents")
+          .select("id, title, category, shared_with_family, created_at, file_path")
+          .eq("shared_with_family", true)
+          .order("created_at", { ascending: false })
+          .limit(4),
       ]);
       setMeds((medsRes.data as Medicine[]) ?? []);
       setReminders((remRes.data as Reminder[]) ?? []);
-      setDocs((docsRes.data as Doc[]) ?? []);
+
+      const rawDocs = (docsRes.data as Doc[]) ?? [];
+      const withUrls: DocWithUrl[] = await Promise.all(
+        rawDocs.map(async (d) => {
+          if (!d.file_path) return { ...d, signedUrl: null, urlOk: false };
+          const { data: signed, error } = await supabase.storage
+            .from("health-vault")
+            .createSignedUrl(d.file_path, 300);
+          return { ...d, signedUrl: signed?.signedUrl ?? null, urlOk: !error && !!signed?.signedUrl };
+        }),
+      );
+      setDocs(withUrls);
     })();
   }, [user]);
 
