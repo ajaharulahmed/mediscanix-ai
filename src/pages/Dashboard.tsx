@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 type Medicine = { id: string; name: string; dosage: string | null; schedule: unknown };
 type Reminder = { id: string; due_at: string; status: string; medicine_id: string | null };
-type Doc = { id: string; title: string; category: string; shared_with_family: boolean; created_at: string; file_path: string | null };
+type Doc = { id: string; title: string; category: string; shared_with_family: boolean; created_at: string; storage_path: string | null };
 type DocWithUrl = Doc & { signedUrl: string | null; urlOk: boolean };
 
 const QUICK = [
@@ -44,7 +44,7 @@ const Dashboard = () => {
           .limit(5),
         supabase
           .from("vault_documents")
-          .select("id, title, category, shared_with_family, created_at, file_path")
+          .select("id, title, category, shared_with_family, created_at, storage_path")
           .eq("shared_with_family", true)
           .order("created_at", { ascending: false })
           .limit(4),
@@ -55,10 +55,10 @@ const Dashboard = () => {
       const rawDocs = (docsRes.data as Doc[]) ?? [];
       const withUrls: DocWithUrl[] = await Promise.all(
         rawDocs.map(async (d) => {
-          if (!d.file_path) return { ...d, signedUrl: null, urlOk: false };
+          if (!d.storage_path) return { ...d, signedUrl: null, urlOk: false };
           const { data: signed, error } = await supabase.storage
             .from("health-vault")
-            .createSignedUrl(d.file_path, 300);
+            .createSignedUrl(d.storage_path, 300);
           return { ...d, signedUrl: signed?.signedUrl ?? null, urlOk: !error && !!signed?.signedUrl };
         }),
       );
