@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, Navigate } from "react-router-dom";
-import { Activity, Pill, Users, FolderHeart, FileText, Settings, Sparkles, Stethoscope, Shield, Bell, Clock } from "lucide-react";
+import { Activity, Pill, Users, FolderHeart, FileText, Settings, Sparkles, Stethoscope, Shield, Bell, Clock, AlertTriangle, ExternalLink, CheckCircle2, XCircle } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import V6Header from "@/components/V6Header";
 import Footer from "@/components/Footer";
 import FloatingSOS from "@/components/FloatingSOS";
@@ -10,7 +11,8 @@ import { supabase } from "@/integrations/supabase/client";
 
 type Medicine = { id: string; name: string; dosage: string | null; schedule: unknown };
 type Reminder = { id: string; due_at: string; status: string; medicine_id: string | null };
-type Doc = { id: string; title: string; category: string; shared_with_family: boolean; created_at: string };
+type Doc = { id: string; title: string; category: string; shared_with_family: boolean; created_at: string; storage_path: string | null };
+type DocWithUrl = Doc & { signedUrl: string | null; urlOk: boolean };
 
 const QUICK = [
   { to: "/medicines", icon: Pill, label: "Medicines", desc: "Manage prescriptions" },
@@ -26,7 +28,7 @@ const Dashboard = () => {
   const { user, loading } = useAuth();
   const [meds, setMeds] = useState<Medicine[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
-  const [docs, setDocs] = useState<Doc[]>([]);
+  const [docs, setDocs] = useState<DocWithUrl[] | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -40,11 +42,27 @@ const Dashboard = () => {
           .gte("due_at", new Date().toISOString())
           .order("due_at", { ascending: true })
           .limit(5),
-        supabase.from("vault_documents").select("id, title, category, shared_with_family, created_at").order("created_at", { ascending: false }).limit(4),
+        supabase
+          .from("vault_documents")
+          .select("id, title, category, shared_with_family, created_at, storage_path")
+          .eq("shared_with_family", true)
+          .order("created_at", { ascending: false })
+          .limit(4),
       ]);
       setMeds((medsRes.data as Medicine[]) ?? []);
       setReminders((remRes.data as Reminder[]) ?? []);
-      setDocs((docsRes.data as Doc[]) ?? []);
+
+      const rawDocs = (docsRes.data as Doc[]) ?? [];
+      const withUrls: DocWithUrl[] = await Promise.all(
+        rawDocs.map(async (d) => {
+          if (!d.storage_path) return { ...d, signedUrl: null, urlOk: false };
+          const { data: signed, error } = await supabase.storage
+            .from("health-vault")
+            .createSignedUrl(d.storage_path, 300);
+          return { ...d, signedUrl: signed?.signedUrl ?? null, urlOk: !error && !!signed?.signedUrl };
+        }),
+      );
+      setDocs(withUrls);
     })();
   }, [user]);
 
@@ -145,22 +163,81 @@ const Dashboard = () => {
 
         <section className="glass-card p-5 mb-6">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="font-bold text-foreground flex items-center gap-2"><FolderHeart className="w-4 h-4 text-primary" /> Health Vault Highlights</h2>
+            <h2 className="font-bold text-foreground flex items-center gap-2">
+              <FolderHeart className="w-4 h-4 text-primary" /> Health Vault Highlights
+              <span className="text-[10px] font-normal text-muted-foreground ml-1">(latest shared)</span>
+            </h2>
             <Link to="/vault" className="text-xs text-primary hover:underline">Open vault →</Link>
           </div>
-          {docs.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No documents in your vault yet.</p>
+          {docs === null ? (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {[0, 1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-14 w-full rounded-xl" />
+              ))}
+            </div>
+          ) : docs.length === 0 ? (
+            <div className="text-center py-6">
+              <FolderHeart className="w-8 h-8 text-muted-foreground/50 mx-auto mb-2" />
+              <p className="text-sm font-semibold text-foreground">No shared documents yet</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Upload a report in your vault and toggle "Share with family" to see it here.
+              </p>
+              <Link to="/vault" className="inline-block mt-3 text-xs text-primary hover:underline">
+                Go to Health Vault →
+              </Link>
+            </div>
           ) : (
             <div className="grid gap-2 sm:grid-cols-2">
               {docs.map((d) => (
-                <div key={d.id} className="neumorphic-pill flex items-center justify-between !cursor-default text-sm">
-                  <span className="font-semibold truncate">{d.title}</span>
-                  <span className="text-[10px] text-muted-foreground">{d.category}{d.shared_with_family ? " • shared" : ""}</span>
+                <div key={d.id} className="neumorphic-pill flex items-center justify-between !cursor-default text-sm gap-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold truncate">{d.title}</p>
+                    <p className="text-[10px] text-muted-foreground truncate">
+                      {d.category} • {new Date(d.created_at).toLocaleDateString()}
+                    </p>
+                  </div>
+                  {d.urlOk && d.signedUrl ? (
+                    <a
+                      href={d.signedUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[10px] text-emerald-600 hover:underline shrink-0"
+                      title="Signed URL available"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Open
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ) : (
+                    <span
+                      className="inline-flex items-center gap-1 text-[10px] text-red-500 shrink-0"
+                      title="File unavailable or link failed"
+                    >
+                      <XCircle className="w-3.5 h-3.5" /> Unavailable
+                    </span>
+                  )}
                 </div>
               ))}
             </div>
           )}
         </section>
+
+        <Link
+          to="/sos-events"
+          className="glass-card p-5 mb-6 flex items-center justify-between hover:scale-[1.01] transition-transform"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-red-500/15 text-red-500 flex items-center justify-center">
+              <AlertTriangle className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="font-bold text-foreground">SOS Broadcast History</p>
+              <p className="text-xs text-muted-foreground">See timestamps, recipients, and GPS locations.</p>
+            </div>
+          </div>
+          <span className="text-xs text-primary">Open →</span>
+        </Link>
+
 
         <h2 className="text-xl font-bold text-foreground mb-3">Quick Actions</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

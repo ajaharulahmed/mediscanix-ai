@@ -15,6 +15,7 @@ import Assistant from "./pages/Assistant";
 import Vault from "./pages/Vault";
 import Doctors from "./pages/Doctors";
 import Caregivers from "./pages/Caregivers";
+import SosEvents from "./pages/SosEvents";
 import NotFound from "./pages/NotFound";
 import { LanguageProvider } from "./i18n/LanguageContext";
 import FloatingGuidanceChat from "./components/FloatingGuidanceChat";
@@ -43,6 +44,7 @@ const App = () => (
             <Route path="/vault" element={<Vault />} />
             <Route path="/doctors" element={<Doctors />} />
             <Route path="/caregivers" element={<Caregivers />} />
+            <Route path="/sos-events" element={<SosEvents />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
