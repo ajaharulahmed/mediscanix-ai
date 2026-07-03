@@ -10,7 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
 
 type Medicine = { id: string; name: string; dosage: string | null; schedule: unknown };
 type Reminder = { id: string; due_at: string; status: string; medicine_id: string | null };
-type Doc = { id: string; title: string; category: string; shared_with_family: boolean; created_at: string };
+type Doc = { id: string; title: string; category: string; shared_with_family: boolean; created_at: string; file_path: string | null };
+type DocWithUrl = Doc & { signedUrl: string | null; urlOk: boolean };
 
 const QUICK = [
   { to: "/medicines", icon: Pill, label: "Medicines", desc: "Manage prescriptions" },
