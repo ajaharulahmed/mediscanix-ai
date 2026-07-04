@@ -289,6 +289,36 @@ export type Database = {
         }
         Relationships: []
       }
+      family_connections: {
+        Row: {
+          admin_id: string
+          created_at: string
+          id: string
+          member_id: string
+          permissions: Json
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          admin_id: string
+          created_at?: string
+          id?: string
+          member_id: string
+          permissions?: Json
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          admin_id?: string
+          created_at?: string
+          id?: string
+          member_id?: string
+          permissions?: Json
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       family_groups: {
         Row: {
           code: string
@@ -536,6 +566,48 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_requests: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          txn_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          txn_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          txn_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -543,6 +615,7 @@ export type Database = {
           country: string | null
           created_at: string
           date_of_birth: string | null
+          family_id: string | null
           full_name: string | null
           gender: string | null
           height: number | null
@@ -550,6 +623,8 @@ export type Database = {
           medical_conditions: string | null
           onboarding_complete: boolean
           phone: string | null
+          plan: string
+          plan_activated_at: string | null
           preferred_language: string | null
           updated_at: string
           user_id: string
@@ -561,6 +636,7 @@ export type Database = {
           country?: string | null
           created_at?: string
           date_of_birth?: string | null
+          family_id?: string | null
           full_name?: string | null
           gender?: string | null
           height?: number | null
@@ -568,6 +644,8 @@ export type Database = {
           medical_conditions?: string | null
           onboarding_complete?: boolean
           phone?: string | null
+          plan?: string
+          plan_activated_at?: string | null
           preferred_language?: string | null
           updated_at?: string
           user_id: string
@@ -579,6 +657,7 @@ export type Database = {
           country?: string | null
           created_at?: string
           date_of_birth?: string | null
+          family_id?: string | null
           full_name?: string | null
           gender?: string | null
           height?: number | null
@@ -586,6 +665,8 @@ export type Database = {
           medical_conditions?: string | null
           onboarding_complete?: boolean
           phone?: string | null
+          plan?: string
+          plan_activated_at?: string | null
           preferred_language?: string | null
           updated_at?: string
           user_id?: string
@@ -856,7 +937,27 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      family_id_directory: {
+        Row: {
+          avatar_url: string | null
+          family_id: string | null
+          full_name: string | null
+          user_id: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          family_id?: string | null
+          full_name?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          family_id?: string | null
+          full_name?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       check_rate_limit: {
@@ -868,6 +969,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      generate_family_id: { Args: never; Returns: string }
       get_public_reviews: {
         Args: { _limit?: number }
         Returns: {
