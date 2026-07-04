@@ -39,8 +39,7 @@ const PremiumUpgradeModal = ({ userId, open, onClose }: Props) => {
       return;
     }
     setBusy(true);
-    const { error } = await supabase
-      .from("payment_requests" as never)
+    const { error } = await (supabase.from("payment_requests" as never) as any)
       .insert({ user_id: userId, amount: 46, txn_id: cleaned, status: "pending" });
     setBusy(false);
     if (error) {
