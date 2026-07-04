@@ -136,8 +136,7 @@ const ConnectFamilyPanel = ({ userId, onConnected, onPremiumRequired }: Props) =
       }
     }
 
-    const { error } = await supabase
-      .from("family_connections" as never)
+    const { error } = await (supabase.from("family_connections" as never) as any)
       .insert({ admin_id: userId, member_id: preview.user_id, status: "pending" });
 
     setBusy(false);
@@ -147,11 +146,11 @@ const ConnectFamilyPanel = ({ userId, onConnected, onPremiumRequired }: Props) =
     }
 
     // Notify target
-    await supabase.from("notifications").insert({
+    await (supabase.from("notifications") as any).insert({
       user_id: preview.user_id,
       title: "New family connection request",
-      message: `A user wants to connect with your Family ID ${preview.family_id}`,
-      type: "family_request",
+      body: `A user wants to connect with your Family ID ${preview.family_id}`,
+      type: "info",
     });
 
     toast.success("Connection request sent");
