@@ -1,125 +1,120 @@
 import { Helmet } from "react-helmet-async";
 import { Navigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { Users, Plus, Copy, Check } from "lucide-react";
+import { useEffect, useState, useCallback } from "react";
+import { Users, Inbox, Check, X, Crown, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import V6Header from "@/components/V6Header";
 import Footer from "@/components/Footer";
 import FloatingSOS from "@/components/FloatingSOS";
+import FamilyIdCard from "@/components/FamilyIdCard";
+import ConnectFamilyPanel from "@/components/ConnectFamilyPanel";
+import PremiumUpgradeModal from "@/components/PremiumUpgradeModal";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 
-type Group = { id: string; name: string; code: string; owner_id: string };
-type Member = { id: string; user_id: string; role: string; display_name: string | null };
+type Connection = {
+  id: string;
+  admin_id: string;
+  member_id: string;
+  status: "pending" | "accepted" | "rejected" | "blocked";
+  created_at: string;
+};
 
-function genCode() {
-  const L = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-  return (
-    "MED-" +
-    Array.from({ length: 3 }, () => L[Math.floor(Math.random() * L.length)]).join("") +
-    Math.floor(100 + Math.random() * 900)
-  );
-}
+type ProfileLite = {
+  user_id: string;
+  full_name: string | null;
+  family_id: string | null;
+  avatar_url: string | null;
+};
 
 const Family = () => {
   const { user, loading } = useAuth();
-  const [group, setGroup] = useState<Group | null>(null);
-  const [members, setMembers] = useState<Member[]>([]);
-  const [joinCode, setJoinCode] = useState("");
-  const [copied, setCopied] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [outgoing, setOutgoing] = useState<Connection[]>([]);
+  const [incoming, setIncoming] = useState<Connection[]>([]);
+  const [profiles, setProfiles] = useState<Record<string, ProfileLite>>({});
+  const [plan, setPlan] = useState<string>("free");
+  const [premiumOpen, setPremiumOpen] = useState(false);
 
-  useEffect(() => {
+  const load = useCallback(async () => {
     if (!user) return;
-    (async () => {
-      const { data: mem } = await supabase
-        .from("family_members")
-        .select("group_id")
-        .eq("user_id", user.id)
-        .limit(1)
-        .maybeSingle();
-      if (mem?.group_id) {
-        const { data: g } = await supabase
-          .from("family_groups")
-          .select("*")
-          .eq("id", mem.group_id)
-          .maybeSingle();
-        setGroup(g as Group | null);
-        if (g) {
-          const { data: ms } = await supabase
-            .from("family_members")
-            .select("id, user_id, role, display_name")
-            .eq("group_id", g.id);
-          setMembers((ms as Member[]) || []);
-        }
-      }
-    })();
+    const [{ data: out }, { data: inc }, { data: me }] = await Promise.all([
+      (supabase.from("family_connections" as never) as any)
+        .select("id, admin_id, member_id, status, created_at")
+        .eq("admin_id", user.id),
+      (supabase.from("family_connections" as never) as any)
+        .select("id, admin_id, member_id, status, created_at")
+        .eq("member_id", user.id),
+      supabase.from("profiles").select("plan").eq("user_id", user.id).maybeSingle(),
+    ]);
+    const outArr = (out as Connection[]) ?? [];
+    const incArr = (inc as Connection[]) ?? [];
+    setOutgoing(outArr);
+    setIncoming(incArr);
+    setPlan(((me as { plan: string } | null)?.plan) ?? "free");
+
+    const ids = Array.from(
+      new Set([...outArr.map((c) => c.member_id), ...incArr.map((c) => c.admin_id)])
+    );
+    if (ids.length) {
+      const { data: profs } = await supabase
+        .from("profiles")
+        .select("user_id, full_name, family_id, avatar_url")
+        .in("user_id", ids);
+      const map: Record<string, ProfileLite> = {};
+      ((profs as ProfileLite[]) ?? []).forEach((p) => { map[p.user_id] = p; });
+      setProfiles(map);
+    }
   }, [user]);
 
-  const createGroup = async () => {
+  useEffect(() => { load(); }, [load]);
+
+  // Realtime sync
+  useEffect(() => {
     if (!user) return;
-    setBusy(true);
-    const code = genCode();
-    const { data: g, error } = await supabase
-      .from("family_groups")
-      .insert({ owner_id: user.id, code, name: "My Family" })
-      .select()
-      .single();
-    if (error || !g) {
-      toast.error(error?.message || "Could not create family group");
-      setBusy(false);
-      return;
-    }
-    await supabase
-      .from("family_members")
-      .insert({ group_id: g.id, user_id: user.id, role: "admin", display_name: user.email });
-    setGroup(g as Group);
-    const { data: ms } = await supabase
-      .from("family_members")
-      .select("id, user_id, role, display_name")
-      .eq("group_id", g.id);
-    setMembers((ms as Member[]) || []);
-    setBusy(false);
-    toast.success("Family group created!");
+    const channel = supabase
+      .channel("family-conn-" + user.id)
+      .on("postgres_changes", { event: "*", schema: "public", table: "family_connections" }, () => load())
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [user, load]);
+
+  const respond = async (id: string, status: "accepted" | "rejected") => {
+    const { error } = await (supabase.from("family_connections" as never) as any)
+      .update({ status })
+      .eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success(status === "accepted" ? "Connection accepted" : "Request rejected");
+    load();
   };
 
-  const joinByCode = async () => {
-    if (!user || !joinCode.trim()) return;
-    setBusy(true);
-    const { data: g } = await supabase
-      .from("family_groups")
-      .select("*")
-      .eq("code", joinCode.trim().toUpperCase())
-      .maybeSingle();
-    if (!g) {
-      toast.error("Family code not found");
-      setBusy(false);
-      return;
-    }
-    const { error } = await supabase
-      .from("family_members")
-      .insert({ group_id: g.id, user_id: user.id, role: "custom", display_name: user.email });
-    if (error) {
-      toast.error(error.message);
-      setBusy(false);
-      return;
-    }
-    setGroup(g as Group);
-    toast.success(`Joined ${(g as Group).name}`);
-    setBusy(false);
+  const remove = async (id: string) => {
+    const { error } = await (supabase.from("family_connections" as never) as any)
+      .delete()
+      .eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Removed");
+    load();
   };
 
   if (!loading && !user) return <Navigate to="/" replace />;
+  if (!user) return null;
+
+  const acceptedOutgoing = outgoing.filter((c) => c.status === "accepted");
+  const pendingOutgoing = outgoing.filter((c) => c.status === "pending");
+  const pendingIncoming = incoming.filter((c) => c.status === "pending");
+  const acceptedIncoming = incoming.filter((c) => c.status === "accepted");
+  const totalActive = acceptedOutgoing.length + pendingOutgoing.length;
+  const capReached = plan !== "premium" && totalActive >= 2;
 
   return (
     <div className="min-h-screen v6-bg">
       <Helmet>
         <title>Family | MediScanix AI v0.6.0</title>
-        <meta name="description" content="Connect with your family. Share health updates, medicines, and emergency SOS." />
+        <meta name="description" content="Connect with family via unique Family ID and QR code. Share medicines, reminders and health updates." />
       </Helmet>
       <V6Header onMenuToggle={() => {}} user={user} onAuthClick={() => {}} />
 
-      <main className="container mx-auto px-4 py-8 pb-32">
+      <main className="container mx-auto px-4 py-8 pb-32 max-w-5xl">
         <div className="mb-8 flex items-center gap-3">
           <Users className="w-8 h-8 text-primary" />
           <div>
@@ -128,77 +123,133 @@ const Family = () => {
           </div>
         </div>
 
-        {!group ? (
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="glass-card p-6">
-              <h2 className="font-semibold text-foreground mb-2 flex items-center gap-2">
-                <Plus className="w-4 h-4 text-primary" /> Create a family group
-              </h2>
-              <p className="text-sm text-muted-foreground mb-4">
-                You'll get a unique family code to share with relatives.
-              </p>
-              <button onClick={createGroup} disabled={busy} className="neumorphic-pill text-primary disabled:opacity-50">
-                {busy ? "Creating…" : "Create group"}
-              </button>
-            </div>
-            <div className="glass-card p-6">
-              <h2 className="font-semibold text-foreground mb-2">Join existing family</h2>
-              <p className="text-sm text-muted-foreground mb-4">Enter a family code like <span className="font-mono">MED-ABC123</span></p>
-              <input
-                value={joinCode}
-                onChange={(e) => setJoinCode(e.target.value)}
-                placeholder="MED-XXXNNN"
-                className="neu-input w-full mb-3 font-mono uppercase"
-              />
-              <button onClick={joinByCode} disabled={busy || !joinCode.trim()} className="neumorphic-pill text-primary disabled:opacity-50">
-                Join
-              </button>
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="glass-card p-6 mb-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs text-muted-foreground">Family code</p>
-                  <p className="text-2xl font-mono font-bold v6-gradient-text">{group.code}</p>
-                </div>
-                <button
-                  onClick={() => {
-                    navigator.clipboard.writeText(group.code);
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 1500);
-                    toast.success("Code copied!");
-                  }}
-                  className="neumorphic-pill text-primary flex items-center gap-2"
-                >
-                  {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  {copied ? "Copied" : "Copy"}
-                </button>
-              </div>
-              <p className="text-xs text-muted-foreground mt-2">Share this code with relatives — they can join from this page.</p>
-            </div>
+        <div className="grid lg:grid-cols-2 gap-4 mb-6">
+          <FamilyIdCard userId={user.id} />
+          <ConnectFamilyPanel
+            userId={user.id}
+            onConnected={load}
+            onPremiumRequired={() => setPremiumOpen(true)}
+          />
+        </div>
 
-            <h2 className="text-xl font-bold mb-3 text-foreground">Members ({members.length})</h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {members.map((m) => (
-                <div key={m.id} className="glass-card p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center">
-                      {(m.display_name || "?")[0]?.toUpperCase()}
+        {capReached && (
+          <div className="glass-card p-4 mb-6 border border-amber-500/30 bg-amber-500/5 flex items-center gap-3">
+            <Crown className="w-5 h-5 text-amber-500 shrink-0" />
+            <div className="flex-1">
+              <p className="font-semibold text-foreground text-sm">Free plan limit reached</p>
+              <p className="text-xs text-muted-foreground">
+                You've used your 2 free family slots. Existing connections remain active. Upgrade for unlimited connections.
+              </p>
+            </div>
+            <button onClick={() => setPremiumOpen(true)} className="capsule-btn-primary capsule-btn px-4 py-2 text-sm font-semibold">
+              Upgrade
+            </button>
+          </div>
+        )}
+
+        {pendingIncoming.length > 0 && (
+          <>
+            <h2 className="text-lg font-bold mb-3 text-foreground flex items-center gap-2">
+              <Inbox className="w-5 h-5 text-primary" />
+              Incoming requests ({pendingIncoming.length})
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2 mb-6">
+              {pendingIncoming.map((c) => {
+                const p = profiles[c.admin_id];
+                return (
+                  <div key={c.id} className="glass-card p-4">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-10 h-10 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center">
+                        {(p?.full_name || "?")[0]?.toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-foreground truncate">{p?.full_name || "Family member"}</p>
+                        <p className="text-xs font-mono text-muted-foreground">{p?.family_id}</p>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <p className="font-semibold text-foreground truncate">{m.display_name || "Member"}</p>
-                      <p className="text-xs text-muted-foreground capitalize">{m.role}</p>
+                    <div className="flex gap-2">
+                      <button onClick={() => respond(c.id, "accepted")} className="capsule-btn-primary capsule-btn flex-1 py-1.5 text-xs font-semibold flex items-center justify-center gap-1">
+                        <Check className="w-3.5 h-3.5" /> Accept
+                      </button>
+                      <button onClick={() => respond(c.id, "rejected")} className="neumorphic-pill text-muted-foreground text-xs">
+                        <X className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        <h2 className="text-lg font-bold mb-3 text-foreground">
+          Connected members ({acceptedOutgoing.length + acceptedIncoming.length})
+        </h2>
+        {acceptedOutgoing.length + acceptedIncoming.length === 0 ? (
+          <div className="glass-card p-6 text-center text-sm text-muted-foreground">
+            No connections yet. Share your Family ID or QR code above to get started.
+          </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {[...acceptedOutgoing.map((c) => ({ c, otherId: c.member_id, isAdmin: true })),
+              ...acceptedIncoming.map((c) => ({ c, otherId: c.admin_id, isAdmin: false }))]
+              .map(({ c, otherId, isAdmin }) => {
+                const p = profiles[otherId];
+                return (
+                  <div key={c.id} className="glass-card p-4">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center">
+                        {(p?.full_name || "?")[0]?.toUpperCase()}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-foreground truncate">{p?.full_name || "Member"}</p>
+                        <p className="text-xs font-mono text-muted-foreground">{p?.family_id}</p>
+                        <p className="text-[10px] uppercase tracking-wide text-primary mt-1">
+                          {isAdmin ? "You are admin" : "They are admin"}
+                        </p>
+                      </div>
+                      {isAdmin && (
+                        <button onClick={() => remove(c.id)} className="text-muted-foreground hover:text-destructive">
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+        )}
+
+        {pendingOutgoing.length > 0 && (
+          <>
+            <h2 className="text-lg font-bold mt-6 mb-3 text-foreground">Pending sent requests ({pendingOutgoing.length})</h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {pendingOutgoing.map((c) => {
+                const p = profiles[c.member_id];
+                return (
+                  <div key={c.id} className="glass-card p-4 opacity-70">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-muted text-muted-foreground font-bold flex items-center justify-center">
+                        {(p?.full_name || "?")[0]?.toUpperCase()}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-foreground truncate">{p?.full_name || "Pending"}</p>
+                        <p className="text-xs font-mono text-muted-foreground">{p?.family_id}</p>
+                        <p className="text-[10px] uppercase text-amber-500 mt-1">Awaiting response</p>
+                      </div>
+                      <button onClick={() => remove(c.id)} className="text-muted-foreground hover:text-destructive">
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </>
         )}
       </main>
 
+      <PremiumUpgradeModal userId={user.id} open={premiumOpen} onClose={() => setPremiumOpen(false)} />
       <Footer />
       <FloatingSOS />
     </div>
