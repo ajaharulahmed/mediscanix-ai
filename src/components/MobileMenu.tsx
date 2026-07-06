@@ -51,6 +51,11 @@ const MobileMenu = ({ open, onClose, onAction, user, isAdmin }: MobileMenuProps)
       navigate("/roadmap");
       return;
     }
+    if (action === "family-connection") {
+      onClose();
+      navigate("/family-connection");
+      return;
+    }
     onAction(action);
   };
 
