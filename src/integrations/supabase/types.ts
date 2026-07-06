@@ -698,6 +698,42 @@ export type Database = {
         }
         Relationships: []
       }
+      reminder_history: {
+        Row: {
+          channel: string
+          created_at: string
+          delivery_status: string
+          id: string
+          medicine_name: string | null
+          message: string | null
+          recipient_id: string
+          scheduled_for: string | null
+          sender_id: string
+        }
+        Insert: {
+          channel?: string
+          created_at?: string
+          delivery_status?: string
+          id?: string
+          medicine_name?: string | null
+          message?: string | null
+          recipient_id: string
+          scheduled_for?: string | null
+          sender_id: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          delivery_status?: string
+          id?: string
+          medicine_name?: string | null
+          message?: string | null
+          recipient_id?: string
+          scheduled_for?: string | null
+          sender_id?: string
+        }
+        Relationships: []
+      }
       reminders: {
         Row: {
           acted_at: string | null
@@ -961,6 +997,10 @@ export type Database = {
     }
     Functions: {
       accept_family_invite: { Args: { _code: string }; Returns: string }
+      can_send_reminder: {
+        Args: { _recipient: string; _sender: string }
+        Returns: boolean
+      }
       check_rate_limit: {
         Args: {
           _function_name: string
@@ -1004,6 +1044,10 @@ export type Database = {
           id: string
         }[]
       }
+      review_payment_request: {
+        Args: { _approve: boolean; _notes?: string; _request_id: string }
+        Returns: undefined
+      }
       search_blood_donors: {
         Args: { _blood_group: string; _limit?: number; _pin_code: string }
         Returns: {
@@ -1016,6 +1060,15 @@ export type Database = {
           phone: string
           pin_code: string
         }[]
+      }
+      send_manual_reminder: {
+        Args: {
+          _medicine_name: string
+          _message: string
+          _recipient: string
+          _scheduled_for?: string
+        }
+        Returns: string
       }
     }
     Enums: {
