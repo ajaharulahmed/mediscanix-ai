@@ -960,6 +960,7 @@ export type Database = {
       }
     }
     Functions: {
+      accept_family_invite: { Args: { _code: string }; Returns: string }
       check_rate_limit: {
         Args: {
           _function_name: string
@@ -994,6 +995,14 @@ export type Database = {
       is_family_member: {
         Args: { _group_id: string; _user_id: string }
         Returns: boolean
+      }
+      lookup_family_invite: {
+        Args: { _code: string }
+        Returns: {
+          expires_at: string
+          group_id: string
+          id: string
+        }[]
       }
       search_blood_donors: {
         Args: { _blood_group: string; _limit?: number; _pin_code: string }
