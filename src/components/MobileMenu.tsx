@@ -78,9 +78,18 @@ const MobileMenu = ({ open, onClose, onAction, user, isAdmin }: MobileMenuProps)
               className="w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-left text-foreground hover:bg-accent transition-colors"
             >
               <div className="capsule-btn p-2.5">
-                <item.icon className="w-4 h-4 text-primary" />
+                {item.emoji ? (
+                  <span className="text-base leading-none">{item.emoji}</span>
+                ) : (
+                  <item.icon className="w-4 h-4 text-primary" />
+                )}
               </div>
-              <span className="text-sm font-medium">{item.label}</span>
+              <div className="min-w-0">
+                <span className="text-sm font-medium block truncate">{item.label}</span>
+                {item.description && (
+                  <span className="text-[11px] text-muted-foreground block truncate">{item.description}</span>
+                )}
+              </div>
             </button>
           ))}
         </nav>
