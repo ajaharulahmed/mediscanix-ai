@@ -1,4 +1,4 @@
-import { X, User, History, Star, Globe, Share2, MessageSquare, LogOut, LogIn, Shield, Map, Users2 } from "lucide-react";
+import { X, User, History, Star, Globe, Share2, MessageSquare, LogOut, LogIn, Shield, Map, HeartHandshake } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import type { User as AuthUser } from "@supabase/supabase-js";
