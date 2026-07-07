@@ -165,14 +165,14 @@ const ConnectFamilyPanel = ({ userId, onConnected, onPremiumRequired }: Props) =
         <UserPlus className="w-4 h-4 text-primary" /> Connect a family member
       </h2>
       <p className="text-sm text-muted-foreground mb-4">
-        Enter their Family ID (AJ-XXXXXX) or scan their QR code.
+        Enter their Family ID (AB-123456) or scan their QR code.
       </p>
 
       <div className="flex gap-2 mb-3">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="AJ-123456"
+          placeholder="AB-123456"
           className="neu-input flex-1 font-mono uppercase"
         />
         <button
