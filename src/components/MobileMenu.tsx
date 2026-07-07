@@ -37,7 +37,7 @@ const MobileMenu = ({ open, onClose, onAction, user, isAdmin }: MobileMenuProps)
       { icon: Shield, label: t("adminPanel"), action: "admin" },
     ] : []),
     ...(user ? [
-      { icon: HeartHandshake, label: "Family Connection", action: "family-connection", emoji: "👨‍👩‍👧‍👦", description: "Family ID, QR, members, reminders & vault" },
+      { icon: HeartHandshake, label: "Family Connection", action: "family-connection", description: "Family ID, QR, members, reminders & vault" },
     ] : []),
   ] as Array<{ icon: typeof Map; label: string; action: string; emoji?: string; description?: string }>;
 
