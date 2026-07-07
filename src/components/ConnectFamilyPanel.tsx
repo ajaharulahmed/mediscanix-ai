@@ -29,7 +29,7 @@ const ConnectFamilyPanel = ({ userId, onConnected, onPremiumRequired }: Props) =
   const verifyId = async (raw: string) => {
     const fid = raw.trim().toUpperCase();
     if (!FID_RX.test(fid)) {
-      toast.error("Family ID must look like AJ-123456");
+      toast.error("Family ID looks like AB-123456 (2 letters + 6 digits)");
       return;
     }
     if (fid === (await currentFid())) {
