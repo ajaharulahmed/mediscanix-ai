@@ -31,7 +31,7 @@ const EmergencyCallButtons = ({ compact = false }: Props) => {
         // Best-effort audit log — never blocks the call
         await (supabase.from("sos_events") as any).insert({
           user_id: user.id,
-          trigger_type: "emergency_call",
+          event_type: "emergency_call",
           message: `Called ${num} (${desc})`,
           status: "initiated",
         }).then(() => {}, () => {});
