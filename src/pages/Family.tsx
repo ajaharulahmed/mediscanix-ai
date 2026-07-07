@@ -133,6 +133,12 @@ const Family = () => {
           />
         </div>
 
+        <div className="mb-6">
+          <EmergencyCallButtons />
+        </div>
+
+
+
         {capReached && (
           <div className="glass-card p-4 mb-6 border border-amber-500/30 bg-amber-500/5 flex items-center gap-3">
             <Crown className="w-5 h-5 text-amber-500 shrink-0" />
