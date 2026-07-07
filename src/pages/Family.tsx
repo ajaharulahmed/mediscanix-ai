@@ -9,6 +9,7 @@ import FloatingSOS from "@/components/FloatingSOS";
 import FamilyIdCard from "@/components/FamilyIdCard";
 import ConnectFamilyPanel from "@/components/ConnectFamilyPanel";
 import PremiumUpgradeModal from "@/components/PremiumUpgradeModal";
+import EmergencyCallButtons from "@/components/EmergencyCallButtons";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 
