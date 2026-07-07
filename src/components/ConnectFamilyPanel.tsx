@@ -17,7 +17,7 @@ type Preview = {
   avatar_url: string | null;
 };
 
-const FID_RX = /^AJ-\d{6}$/;
+const FID_RX = /^[A-Z]{2}-\d{6,7}$/;
 
 const ConnectFamilyPanel = ({ userId, onConnected, onPremiumRequired }: Props) => {
   const [input, setInput] = useState("");
