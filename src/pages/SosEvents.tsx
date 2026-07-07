@@ -5,6 +5,7 @@ import { AlertTriangle, MapPin, Users, Clock, ArrowLeft } from "lucide-react";
 import V6Header from "@/components/V6Header";
 import Footer from "@/components/Footer";
 import FloatingSOS from "@/components/FloatingSOS";
+import EmergencyCallButtons from "@/components/EmergencyCallButtons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
