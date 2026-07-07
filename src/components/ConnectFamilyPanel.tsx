@@ -17,7 +17,7 @@ type Preview = {
   avatar_url: string | null;
 };
 
-const FID_RX = /^AJ-\d{6}$/;
+const FID_RX = /^[A-Z]{2}-\d{6,7}$/;
 
 const ConnectFamilyPanel = ({ userId, onConnected, onPremiumRequired }: Props) => {
   const [input, setInput] = useState("");
@@ -29,7 +29,7 @@ const ConnectFamilyPanel = ({ userId, onConnected, onPremiumRequired }: Props) =
   const verifyId = async (raw: string) => {
     const fid = raw.trim().toUpperCase();
     if (!FID_RX.test(fid)) {
-      toast.error("Family ID must look like AJ-123456");
+      toast.error("Family ID looks like AB-123456 (2 letters + 6 digits)");
       return;
     }
     if (fid === (await currentFid())) {
@@ -165,14 +165,14 @@ const ConnectFamilyPanel = ({ userId, onConnected, onPremiumRequired }: Props) =
         <UserPlus className="w-4 h-4 text-primary" /> Connect a family member
       </h2>
       <p className="text-sm text-muted-foreground mb-4">
-        Enter their Family ID (AJ-XXXXXX) or scan their QR code.
+        Enter their Family ID (AB-123456) or scan their QR code.
       </p>
 
       <div className="flex gap-2 mb-3">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="AJ-123456"
+          placeholder="AB-123456"
           className="neu-input flex-1 font-mono uppercase"
         />
         <button

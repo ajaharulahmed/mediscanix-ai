@@ -9,6 +9,7 @@ import FloatingSOS from "@/components/FloatingSOS";
 import FamilyIdCard from "@/components/FamilyIdCard";
 import ConnectFamilyPanel from "@/components/ConnectFamilyPanel";
 import PremiumUpgradeModal from "@/components/PremiumUpgradeModal";
+import EmergencyCallButtons from "@/components/EmergencyCallButtons";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -131,6 +132,12 @@ const Family = () => {
             onPremiumRequired={() => setPremiumOpen(true)}
           />
         </div>
+
+        <div className="mb-6">
+          <EmergencyCallButtons />
+        </div>
+
+
 
         {capReached && (
           <div className="glass-card p-4 mb-6 border border-amber-500/30 bg-amber-500/5 flex items-center gap-3">

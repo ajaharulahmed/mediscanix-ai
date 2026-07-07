@@ -1,4 +1,5 @@
-import { X, User, History, Star, Globe, Share2, MessageSquare, LogOut, LogIn, Shield, Map, Users2 } from "lucide-react";
+import { X, User, History, Star, Globe, Share2, MessageSquare, LogOut, LogIn, Shield, Map, HeartHandshake } from "lucide-react";
+import FamilyIcon3D from "@/components/FamilyIcon3D";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import type { User as AuthUser } from "@supabase/supabase-js";
@@ -36,7 +37,7 @@ const MobileMenu = ({ open, onClose, onAction, user, isAdmin }: MobileMenuProps)
       { icon: Shield, label: t("adminPanel"), action: "admin" },
     ] : []),
     ...(user ? [
-      { icon: Users2, label: "Family Connection", action: "family-connection", emoji: "👨‍👩‍👧‍👦", description: "Family ID, QR, members, reminders & vault" },
+      { icon: HeartHandshake, label: "Family Connection", action: "family-connection", description: "Family ID, QR, members, reminders & vault" },
     ] : []),
   ] as Array<{ icon: typeof Map; label: string; action: string; emoji?: string; description?: string }>;
 
@@ -78,7 +79,9 @@ const MobileMenu = ({ open, onClose, onAction, user, isAdmin }: MobileMenuProps)
               className="w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-left text-foreground hover:bg-accent transition-colors"
             >
               <div className="capsule-btn p-2.5">
-                {item.emoji ? (
+                {item.action === "family-connection" ? (
+                  <FamilyIcon3D className="w-4 h-4" />
+                ) : item.emoji ? (
                   <span className="text-base leading-none">{item.emoji}</span>
                 ) : (
                   <item.icon className="w-4 h-4 text-primary" />

@@ -1010,7 +1010,9 @@ export type Database = {
         }
         Returns: boolean
       }
-      generate_family_id: { Args: never; Returns: string }
+      generate_family_id:
+        | { Args: never; Returns: string }
+        | { Args: { _name?: string }; Returns: string }
       get_public_reviews: {
         Args: { _limit?: number }
         Returns: {

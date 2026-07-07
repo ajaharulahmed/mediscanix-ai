@@ -56,7 +56,7 @@ const PremiumUpgradeModal = ({ userId, open, onClose }: Props) => {
   const openUpi = () => {
     // Encoded merchant handle (base64) — decoded only at click time so it
     // does not sit in the DOM. Replace via env if needed later.
-    const enc = "bWVkaXNjYW5peGFpQGF4aXNiYW5r"; // mediscanixai@axisbank (placeholder)
+    const enc = "dHJpbmFkLnN1cHBvcnRAYXhs"; // hidden merchant handle — never rendered
     const pa = atob(enc);
     const url = `upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(
       "MediScanix AI"
