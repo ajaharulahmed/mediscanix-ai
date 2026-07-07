@@ -79,7 +79,9 @@ const MobileMenu = ({ open, onClose, onAction, user, isAdmin }: MobileMenuProps)
               className="w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-left text-foreground hover:bg-accent transition-colors"
             >
               <div className="capsule-btn p-2.5">
-                {item.emoji ? (
+                {item.action === "family-connection" ? (
+                  <FamilyIcon3D className="w-4 h-4" />
+                ) : item.emoji ? (
                   <span className="text-base leading-none">{item.emoji}</span>
                 ) : (
                   <item.icon className="w-4 h-4 text-primary" />
