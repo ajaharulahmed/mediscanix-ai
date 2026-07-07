@@ -72,6 +72,9 @@ const SosEvents = () => {
             <p className="text-muted-foreground text-sm">Every emergency broadcast fanned out to your family.</p>
           </div>
         </div>
+        <div className="mb-6">
+          <EmergencyCallButtons />
+        </div>
 
         {events === null ? (
           <div className="space-y-3">
