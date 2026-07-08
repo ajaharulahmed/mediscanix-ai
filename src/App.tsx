@@ -42,6 +42,7 @@ const App = () => (
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/family" element={<Family />} />
             <Route path="/family-connection" element={<FamilyConnection />} />
+            <Route path="/family-connection/requests/:id" element={<FamilyRequestDetails />} />
             <Route path="/medicines" element={<Medicines />} />
             <Route path="/assistant" element={<Assistant />} />
             <Route path="/vault" element={<Vault />} />
