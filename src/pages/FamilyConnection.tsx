@@ -217,6 +217,8 @@ const FamilyConnection = () => {
             {plan === "premium" ? "Premium" : "Free plan"}
           </span>
         </div>
+        <EmergencyCallButtons />
+
 
         <div className="flex gap-2 overflow-x-auto pb-2 mb-6">
           {TABS.map((t) => (
