@@ -1,47 +1,83 @@
 
-# Family ID + Premium Plan (₹46) System
+# Turn 4 — Family Connection full-stack build
 
-Big scope — splitting into 3 turns. This plan covers everything; I'll ship it in phases and check in between.
+Scope covers all four slices in one turn, plus dropping EmergencyCallButtons onto /family-connection. Delivered in ordered phases so each layer builds on a verified foundation.
 
-## Turn 1 — Core Family ID + QR + Connect flow
-**DB migration**
-- `profiles`: add `family_id TEXT UNIQUE` (format `AJ-NNNNNN`, 6 unique digits, no repeated char). Backfill for existing users.
-- `profiles`: add `plan TEXT DEFAULT 'free'`, `plan_activated_at TIMESTAMPTZ`.
-- New `family_connections` (admin_id, member_id, status: pending/accepted/rejected/blocked, permissions JSONB, created_at). Unique (admin_id, member_id). RLS: both sides can read; admin can write; member can accept/reject.
-- New `payment_requests` (user_id, amount, txn_id, upi_ref, status: pending/approved/rejected, reviewed_by, reviewed_at, notes). RLS: user reads own + insert; admin full.
-- Trigger `handle_new_user` updated to generate a unique `family_id` (retry-on-collision, 6 digits with no duplicate digits, prefix `AJ-`).
-- Audit log entries via existing `admin_audit_log` for connection actions.
+## Phase 1 — Doctors safe-view verification + rescan
 
-**Edge functions**
-- `family-generate-id`: idempotent — assigns family_id to any user missing one.
-- `family-connect-request`: verifies target family_id, enforces Free-plan 2-member cap, creates pending row, notifies target.
-- `family-connect-respond`: accept/reject.
-- `send-reminder`: admin/caregiver → creates `notifications` + `reminders` row for connected member (permission-checked).
-- `payment-submit-txn`: user submits UPI txn id → row in `payment_requests`, notifies admin.
-- `payment-approve` (admin only): flips profile.plan to `premium`.
+- Audit `src/pages/Doctors.tsx`: confirm the public directory only reads from `doctors_public` (no phone/email in props, state, exports, or JSX). The doctor-portal "my record" section keeps reading `doctors` because RLS now scopes it to the owner.
+- Add `src/test/doctorsRls.test.ts` (Vitest) that hits the project's anon REST endpoint with the publishable key and asserts:
+  - `SELECT * FROM doctors` returns 0 rows (RLS blocks anon).
+  - `SELECT phone, email FROM doctors_public` returns HTTP 400 (columns don't exist on the view).
+  - `SELECT * FROM doctors_public` returns rows with no `phone`/`email` keys.
+- Run `security--run_security_scan` after Phase 1 and report the result inline.
 
-**Frontend**
-- `Family.tsx`: show own **Family ID pill** + **QR code** (`qrcode.react`, encodes JSON `{fid, sig}` where sig is HMAC-ish opaque token from profile — user only sees the QR image, never the payload).
-- Connect panel: input Family ID OR scan QR (using `html5-qrcode`). On submit → preview target profile (name, avatar, family_id) → confirm → sends request.
-- Requests inbox with Accept/Reject.
-- Members list shows plan-cap indicator; 3rd add triggers **Premium Upgrade modal**.
-- Real-time sync via `supabase.channel` on `family_connections` + `notifications`.
+## Phase 2 — Medicine schedules schema (migration)
 
-## Turn 2 — Reminders, Vault sharing, Premium payment UI
-- Admin dashboard section: send manual reminder to any connected member (medicine picker + message + schedule optional).
-- Automatic reminders: cron-lite via existing `reminders` table + client-side scheduler that pushes `notifications` at trigger time (in-app + Web Push where installed).
-- Reminder history view per member.
-- Vault: extend existing `caregiver_permissions` to also cover family_connections; enforce via RLS helper.
-- **Premium modal**: shows ₹46 price, "Pay via UPI" button → opens `upi://pay?...` link with hidden merchant UPI ID (kept in edge-function env `PREMIUM_UPI_ID`, never sent to client — client only calls `payment-initiate` which returns the pre-built deep link). After payment, user pastes txn id → `payment-submit-txn`.
-- Payment status banner on profile: pending / approved / rejected.
+New table `public.medicine_schedules` owned by the connected member, editable by the Family Admin when caregiver permission allows.
 
-## Turn 3 — Admin Panel extensions
-- New Admin tabs: **Family IDs** (search/filter, view QR, view members), **Connections** (approve/reject/block, history), **Payments** (pending txn queue → Approve/Reject buttons calling `payment-approve`), **Audit log** viewer for all family + reminder + vault + permission events, **Real-time monitors** (SOS, reminders, vault activity via realtime channels).
+Columns: `owner_id` (member), `created_by` (admin/self), `medicine_name`, `medicine_type`, `purpose`, `strength`, `dosage`, `quantity`, `morning bool`, `afternoon bool`, `evening bool`, `night bool`, `exact_time time[]`, `food_relation` (enum-ish text), `duration_days`, `start_date`, `end_date`, `repeat_schedule`, `reminder_frequency_min`, `instructions`, `notes`, `doctor_name`, `status` (active/paused/completed), timestamps.
+
+New table `public.medicine_doses` — one row per scheduled reminder tick, generated on insert/update via trigger: `schedule_id`, `owner_id`, `scheduled_at`, `status` (pending/taken/missed/skipped/snoozed), `taken_at`, `notes`.
+
+RLS:
+- Owner: full access to own schedules and doses.
+- Family Admin (via `family_connections` accepted + `permissions->>'medicines' = 'true'`) OR caregiver (`caregiver_permissions.can_manage_medicines`): SELECT + INSERT + UPDATE (no DELETE unless `can_delete_medicines`).
+- Helper SDF `can_manage_medicines(_actor, _owner)` mirrors `can_send_reminder`.
+
+RPCs (SECURITY DEFINER):
+- `mark_dose_taken(_dose_id)` — owner or admin flips to `taken`, notifies admin, logs audit.
+- `mark_dose_skipped(_dose_id, _reason)` — owner marks skip, notifies admin.
+- `snooze_dose(_dose_id, _minutes)` — reschedules the dose row.
+- `send_reminder_now(_schedule_id)` — admin-only manual push using `send_manual_reminder` under the hood.
+
+Realtime: add `medicine_schedules` and `medicine_doses` to `supabase_realtime` publication.
+
+Audit: every RPC writes to `admin_audit_log`.
+
+## Phase 3 — Family Connection request flow
+
+- Add `/family-connection/requests/:id` route rendering new page `src/pages/FamilyRequestDetails.tsx`.
+- `NotificationCenter` — when notification `meta.kind = 'family_request'`, clicking navigates to that route (currently no-op).
+- Details page loads sender via `profiles` (photo, full_name, family_id), invite/connection row, computes verification status (family_id present + email confirmed), shows Request Time.
+- Three buttons wired to new RPCs:
+  - `accept_family_request(_connection_id)` — sets status accepted, seeds default permissions, notifies sender, audit-logs.
+  - `decline_family_request(_connection_id)` — status declined, notify, audit.
+  - `block_family_request(_connection_id)` — status blocked, prevents future requests from that sender (new `family_blocklist` table), audit.
+- Realtime subscription on `family_connections` in `FamilyConnection.tsx` already exists from Turn 3; extend to also refresh medicine tab when a new accepted connection arrives.
+
+## Phase 4 — Medicine Schedule Builder UI (per connected member)
+
+- New component `src/components/MedicineScheduleBuilder.tsx` — full form with every field listed in the request. Uses shadcn inputs, respects design tokens.
+- New component `src/components/MedicineScheduleTable.tsx` — structured table with Pause/Resume/Edit/Delete buttons gated by permission checks returned from a `can_manage_medicines_rpc` helper.
+- Add "Medicines" sub-tab to `FamilyConnection.tsx` per selected connected member — dropdown of accepted connections → schedules for that member. Admin sees builder; member sees read-only view of their own schedules.
+
+## Phase 5 — Reminder engine + dose actions
+
+- Edge function `supabase/functions/generate-doses/index.ts` — cron-invoked every 5 min: finds active schedules where the next configured tick is ≤ now+5m and no dose row exists, inserts pending doses, and enqueues notifications for members whose device is subscribed.
+- `pg_cron` job (via `supabase--insert`, not migration) hitting the function every minute.
+- Push: reuse existing `notifications` table (already has realtime); dose payload includes medicine name, dosage, purpose, time, food instructions, quantity, special instructions.
+- Dose card UI in `FamilyConnection.tsx` Reminders tab: Mark as Taken / Snooze 10m / Skip buttons calling the RPCs.
+- Missed logic: doses older than `scheduled_at + reminder_frequency_min * 2` still pending get flipped to `missed` by the same cron function, which also inserts a warning notification for the admin.
+- Family Dashboard tile: last activity, next dose, adherence% (`taken / (taken+missed+skipped)` over last 30d).
+
+## Phase 6 — EmergencyCallButtons on /family-connection
+
+Import and drop `<EmergencyCallButtons />` above the tab list in `FamilyConnection.tsx`. Component already implements confirm-before-dial and writes to `sos_events`, satisfying the audit-log requirement.
+
+## Phase 7 — Verification
+
+- `bun run tsgo` — typecheck.
+- `bunx vitest run src/test/doctorsRls.test.ts` — RLS regression passes.
+- Playwright smoke: `/family-connection` renders, Emergency buttons visible, Medicines tab loads schedule table without console errors (authenticated session via `LOVABLE_BROWSER_SUPABASE_*`).
+- Final `security--run_security_scan` — confirm no new findings introduced by the new tables/RPCs.
 
 ## Technical notes
-- Family ID generator: pick 6 digits from `0-9` without repetition (`Math.random` shuffled), retry on unique-violation. ~151k combinations — plenty for early scale; will bump to 7 digits when >100k users.
-- QR payload is opaque token, not the raw family_id; scanner calls edge function `family-resolve-token` to swap token → family_id, so scraped screenshots don't leak the ID.
-- All new tables get GRANTs + RLS + `has_role('admin')` bypass.
-- New secret needed: `PREMIUM_UPI_ID` — I'll request it before Turn 2.
 
-**Confirm and I'll start with Turn 1 (schema + generator + QR + connect flow).** Reply "go" or tell me which turn to prioritize.
+- `family_id` immutability already enforced by `protect_family_id_trg` — no change needed.
+- Admin cannot touch member profile fields: all new RPCs act only on `medicine_schedules` / `medicine_doses`; no policy grants admin write on `profiles` and none will be added.
+- All new tables get explicit `GRANT SELECT, INSERT, UPDATE, DELETE ... TO authenticated` + `GRANT ALL ... TO service_role`, then `ENABLE ROW LEVEL SECURITY`, then policies — per project standard.
+- Every RPC and mutation logs to `admin_audit_log` for the Admin Dashboard.
+- No mock data, no placeholder buttons: every UI action calls a real RPC or query.
+
+Reply "go" and I'll execute Phases 1-7 in order in the next turn.
