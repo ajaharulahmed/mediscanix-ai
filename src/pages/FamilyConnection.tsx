@@ -15,6 +15,7 @@ import PremiumUpgradeModal from "@/components/PremiumUpgradeModal";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { supabase } from "@/integrations/supabase/client";
+import EmergencyCallButtons from "@/components/EmergencyCallButtons";
 
 type Connection = {
   id: string;
