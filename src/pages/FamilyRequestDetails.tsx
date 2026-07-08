@@ -66,8 +66,7 @@ const FamilyRequestDetails = () => {
   const call = async (fn: "accept_family_request" | "decline_family_request" | "block_family_request") => {
     if (!isRecipient) return;
     setBusy(true);
-    // @ts-expect-error rpc name not yet in generated types
-    const { error } = await supabase.rpc(fn, { _connection_id: row.id });
+    const { error } = await (supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => Promise<{ error: { message: string } | null }>)(fn, { _connection_id: row.id });
     setBusy(false);
     if (error) return toast.error(error.message);
     toast.success(fn === "accept_family_request" ? "Connection accepted" : fn === "decline_family_request" ? "Request declined" : "Sender blocked");
