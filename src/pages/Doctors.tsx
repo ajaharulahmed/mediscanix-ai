@@ -39,7 +39,10 @@ const Doctors = () => {
 
   useEffect(() => {
     (async () => {
-      const { data: docs } = await supabase.from("doctors").select("*").eq("available", true).order("rating", { ascending: false });
+      const { data: docs } = await (supabase as unknown as { from: (t: string) => { select: (s: string) => { order: (c: string, o: { ascending: boolean }) => Promise<{ data: Doctor[] | null }> } } })
+        .from("doctors_public")
+        .select("id, user_id, full_name, specialty, clinic_name, city, years_experience, rating, bio")
+        .order("rating", { ascending: false });
       setDoctors((docs as Doctor[]) ?? []);
     })();
   }, []);
