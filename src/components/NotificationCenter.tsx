@@ -60,7 +60,7 @@ const NotificationCenter = ({ open, onClose, items, onMarkAllRead, onItemClick }
             return (
               <li key={n.id}>
                 <button
-                  onClick={() => onItemClick(n.id)}
+                  onClick={() => onItemClick(n)}
                   className="w-full flex items-start gap-3 p-3 rounded-xl hover:bg-foreground/5 transition text-left"
                 >
                   <Icon className={`w-5 h-5 shrink-0 mt-0.5 ${color}`} />
