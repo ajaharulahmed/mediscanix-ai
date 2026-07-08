@@ -126,7 +126,13 @@ const V6Header = ({ onMenuToggle, user, onAuthClick, onProfileClick }: Props) =>
               onClose={() => setNotifOpen(false)}
               items={items}
               onMarkAllRead={markAllRead}
-              onItemClick={markRead}
+              onItemClick={(n) => {
+                markRead(n.id);
+                const meta = (n.meta || {}) as { kind?: string; connection_id?: string };
+                if (meta.kind === "family_request" && meta.connection_id) {
+                  window.location.href = `/family-connection/requests/${meta.connection_id}`;
+                }
+              }}
             />
           </div>
 
