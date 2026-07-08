@@ -14,7 +14,7 @@ interface Props {
   onClose: () => void;
   items: AppNotification[];
   onMarkAllRead: () => void;
-  onItemClick: (id: string) => void;
+  onItemClick: (n: AppNotification) => void;
 }
 
 const NotificationCenter = ({ open, onClose, items, onMarkAllRead, onItemClick }: Props) => {
