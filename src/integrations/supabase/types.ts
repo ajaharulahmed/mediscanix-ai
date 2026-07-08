@@ -197,6 +197,7 @@ export type Database = {
       caregiver_permissions: {
         Row: {
           can_book_appointments: boolean
+          can_delete_medicines: boolean | null
           can_manage_medicines: boolean
           can_manage_vault: boolean
           can_receive_sos: boolean
@@ -211,6 +212,7 @@ export type Database = {
         }
         Insert: {
           can_book_appointments?: boolean
+          can_delete_medicines?: boolean | null
           can_manage_medicines?: boolean
           can_manage_vault?: boolean
           can_receive_sos?: boolean
@@ -225,6 +227,7 @@ export type Database = {
         }
         Update: {
           can_book_appointments?: boolean
+          can_delete_medicines?: boolean | null
           can_manage_medicines?: boolean
           can_manage_vault?: boolean
           can_receive_sos?: boolean
@@ -293,6 +296,27 @@ export type Database = {
           updated_at?: string
           user_id?: string | null
           years_experience?: number | null
+        }
+        Relationships: []
+      }
+      family_blocklist: {
+        Row: {
+          blocked_user_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          blocked_user_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          blocked_user_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -489,6 +513,137 @@ export type Database = {
           image_url?: string | null
           rating?: number
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      medicine_doses: {
+        Row: {
+          created_at: string
+          id: string
+          notes: string | null
+          owner_id: string
+          schedule_id: string
+          scheduled_at: string
+          status: string
+          taken_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          owner_id: string
+          schedule_id: string
+          scheduled_at: string
+          status?: string
+          taken_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          owner_id?: string
+          schedule_id?: string
+          scheduled_at?: string
+          status?: string
+          taken_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medicine_doses_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "medicine_schedules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      medicine_schedules: {
+        Row: {
+          afternoon: boolean | null
+          created_at: string
+          created_by: string
+          doctor_name: string | null
+          dosage: string | null
+          duration_days: number | null
+          end_date: string | null
+          evening: boolean | null
+          exact_times: string[] | null
+          food_relation: string | null
+          id: string
+          instructions: string | null
+          medicine_name: string
+          medicine_type: string | null
+          morning: boolean | null
+          night: boolean | null
+          notes: string | null
+          owner_id: string
+          purpose: string | null
+          quantity: number | null
+          reminder_frequency_min: number | null
+          repeat_schedule: string | null
+          start_date: string
+          status: string
+          strength: string | null
+          updated_at: string
+        }
+        Insert: {
+          afternoon?: boolean | null
+          created_at?: string
+          created_by: string
+          doctor_name?: string | null
+          dosage?: string | null
+          duration_days?: number | null
+          end_date?: string | null
+          evening?: boolean | null
+          exact_times?: string[] | null
+          food_relation?: string | null
+          id?: string
+          instructions?: string | null
+          medicine_name: string
+          medicine_type?: string | null
+          morning?: boolean | null
+          night?: boolean | null
+          notes?: string | null
+          owner_id: string
+          purpose?: string | null
+          quantity?: number | null
+          reminder_frequency_min?: number | null
+          repeat_schedule?: string | null
+          start_date?: string
+          status?: string
+          strength?: string | null
+          updated_at?: string
+        }
+        Update: {
+          afternoon?: boolean | null
+          created_at?: string
+          created_by?: string
+          doctor_name?: string | null
+          dosage?: string | null
+          duration_days?: number | null
+          end_date?: string | null
+          evening?: boolean | null
+          exact_times?: string[] | null
+          food_relation?: string | null
+          id?: string
+          instructions?: string | null
+          medicine_name?: string
+          medicine_type?: string | null
+          morning?: boolean | null
+          night?: boolean | null
+          notes?: string | null
+          owner_id?: string
+          purpose?: string | null
+          quantity?: number | null
+          reminder_frequency_min?: number | null
+          repeat_schedule?: string | null
+          start_date?: string
+          status?: string
+          strength?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
@@ -1049,6 +1204,18 @@ export type Database = {
     }
     Functions: {
       accept_family_invite: { Args: { _code: string }; Returns: string }
+      accept_family_request: {
+        Args: { _connection_id: string }
+        Returns: undefined
+      }
+      block_family_request: {
+        Args: { _connection_id: string }
+        Returns: undefined
+      }
+      can_manage_medicines: {
+        Args: { _actor: string; _owner: string }
+        Returns: boolean
+      }
       can_send_reminder: {
         Args: { _recipient: string; _sender: string }
         Returns: boolean
@@ -1061,6 +1228,10 @@ export type Database = {
           _window_ms?: number
         }
         Returns: boolean
+      }
+      decline_family_request: {
+        Args: { _connection_id: string }
+        Returns: undefined
       }
       generate_family_id:
         | { Args: never; Returns: string }
@@ -1098,6 +1269,11 @@ export type Database = {
           id: string
         }[]
       }
+      mark_dose_skipped: {
+        Args: { _dose_id: string; _reason?: string }
+        Returns: undefined
+      }
+      mark_dose_taken: { Args: { _dose_id: string }; Returns: undefined }
       review_payment_request: {
         Args: { _approve: boolean; _notes?: string; _request_id: string }
         Returns: undefined
@@ -1123,6 +1299,11 @@ export type Database = {
           _scheduled_for?: string
         }
         Returns: string
+      }
+      send_reminder_now: { Args: { _schedule_id: string }; Returns: string }
+      snooze_dose: {
+        Args: { _dose_id: string; _minutes?: number }
+        Returns: undefined
       }
     }
     Enums: {

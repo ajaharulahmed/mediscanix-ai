@@ -11,6 +11,7 @@ import AssetCheck from "./pages/AssetCheck";
 import Dashboard from "./pages/Dashboard";
 import Family from "./pages/Family";
 import FamilyConnection from "./pages/FamilyConnection";
+import FamilyRequestDetails from "./pages/FamilyRequestDetails";
 import Medicines from "./pages/Medicines";
 import Assistant from "./pages/Assistant";
 import Vault from "./pages/Vault";
@@ -41,6 +42,7 @@ const App = () => (
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/family" element={<Family />} />
             <Route path="/family-connection" element={<FamilyConnection />} />
+            <Route path="/family-connection/requests/:id" element={<FamilyRequestDetails />} />
             <Route path="/medicines" element={<Medicines />} />
             <Route path="/assistant" element={<Assistant />} />
             <Route path="/vault" element={<Vault />} />

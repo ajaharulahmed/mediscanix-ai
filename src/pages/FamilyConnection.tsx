@@ -15,6 +15,7 @@ import PremiumUpgradeModal from "@/components/PremiumUpgradeModal";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { supabase } from "@/integrations/supabase/client";
+import EmergencyCallButtons from "@/components/EmergencyCallButtons";
 
 type Connection = {
   id: string;
@@ -216,6 +217,8 @@ const FamilyConnection = () => {
             {plan === "premium" ? "Premium" : "Free plan"}
           </span>
         </div>
+        <EmergencyCallButtons />
+
 
         <div className="flex gap-2 overflow-x-auto pb-2 mb-6">
           {TABS.map((t) => (

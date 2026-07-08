@@ -11,6 +11,7 @@ export type AppNotification = {
   body?: string | null;
   read: boolean;
   created_at: string;
+  meta?: Record<string, unknown> | null;
 };
 
 const LS_KEY = "mediscanix_notifications";
