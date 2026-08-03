@@ -158,6 +158,15 @@ const FamilyConnection = () => {
     () => connections.filter((c) => c.member_id === user?.id && c.status === "accepted"),
     [connections, user]
   );
+  const incomingPending = useMemo(
+    () => connections.filter((c) => c.member_id === user?.id && c.status === "pending"),
+    [connections, user]
+  );
+  const outgoingPending = useMemo(
+    () => connections.filter((c) => c.admin_id === user?.id && c.status === "pending"),
+    [connections, user]
+  );
+  const allConnectionIds = useMemo(() => connections.map((c) => c.id), [connections]);
 
   const setPermission = async (id: string, key: string, value: boolean) => {
     const { error } = await (supabase.rpc as any)("set_connection_permission", {
