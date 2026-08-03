@@ -160,13 +160,12 @@ const FamilyConnection = () => {
   );
 
   const setPermission = async (id: string, key: string, value: boolean) => {
-    const conn = connections.find((c) => c.id === id);
-    if (!conn) return;
-    const newPerms = { ...(conn.permissions || {}), [key]: value };
-    const { error } = await (supabase.from("family_connections" as never) as any)
-      .update({ permissions: newPerms }).eq("id", id);
+    const { error } = await (supabase.rpc as any)("set_connection_permission", {
+      _connection_id: id, _key: key, _enabled: value,
+    });
     if (error) return toast.error(error.message);
     toast.success("Permission updated");
+    load();
   };
 
   const sendReminder = async () => {
