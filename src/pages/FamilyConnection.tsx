@@ -69,6 +69,8 @@ const TABS: { key: Tab; label: string; icon: any }[] = [
 const FamilyConnection = () => {
   const { user, loading } = useAuth();
   const isAdmin = useAdmin(user?.id);
+  const [searchParams] = useSearchParams();
+  const prefillId = searchParams.get("add");
   const [tab, setTab] = useState<Tab>("dashboard");
   const [connections, setConnections] = useState<Connection[]>([]);
   const [profiles, setProfiles] = useState<Record<string, ProfileLite>>({});
