@@ -86,10 +86,10 @@ const FamilyConnection = () => {
     if (!user) return;
     const [{ data: out }, { data: inc }, { data: me }, { data: hist }, { data: pays }] = await Promise.all([
       (supabase.from("family_connections" as never) as any)
-        .select("id, admin_id, member_id, status, permissions, created_at")
+        .select("id, admin_id, member_id, status, relationship, permissions, created_at")
         .eq("admin_id", user.id),
       (supabase.from("family_connections" as never) as any)
-        .select("id, admin_id, member_id, status, permissions, created_at")
+        .select("id, admin_id, member_id, status, relationship, permissions, created_at")
         .eq("member_id", user.id),
       supabase.from("profiles").select("plan").eq("user_id", user.id).maybeSingle(),
       (supabase.from("reminder_history" as never) as any)
