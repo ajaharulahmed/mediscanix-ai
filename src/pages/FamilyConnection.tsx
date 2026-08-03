@@ -247,36 +247,107 @@ const FamilyConnection = () => {
               userId={user.id}
               onConnected={load}
               onPremiumRequired={() => setPremiumOpen(true)}
+              initialFamilyId={prefillId}
             />
+
             <div className="glass-card p-5 lg:col-span-2">
-              <h2 className="font-semibold mb-3 flex items-center gap-2 text-foreground">
-                <Users2 className="w-4 h-4 text-primary" /> Connected members
-              </h2>
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="font-semibold flex items-center gap-2 text-foreground">
+                  <Users2 className="w-4 h-4 text-primary" /> Connected members
+                </h2>
+                <span className="text-[11px] text-muted-foreground">
+                  {acceptedIAdmin.length + acceptedIMember.length}
+                  {plan === "premium" ? " connected" : ` / ${FREE_PLAN_LIMIT} on free plan`}
+                </span>
+              </div>
               {acceptedIAdmin.length + acceptedIMember.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No accepted connections yet.</p>
+                <div className="text-center py-6">
+                  <p className="text-sm text-muted-foreground mb-3">No accepted connections yet.</p>
+                  <p className="text-xs text-muted-foreground">
+                    Share your Family ID or add someone with theirs to get started.
+                  </p>
+                </div>
               ) : (
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {[...acceptedIAdmin, ...acceptedIMember].map((c) => {
                     const other = c.admin_id === user.id ? profiles[c.member_id] : profiles[c.admin_id];
                     return (
-                      <div key={c.id} className="p-3 rounded-xl border border-border bg-background">
+                      <Link
+                        key={c.id}
+                        to={`/family-connection/member/${c.id}`}
+                        className="p-3 rounded-xl border border-border bg-background hover:border-primary/40 transition-colors"
+                      >
                         <div className="flex items-center gap-2">
                           <div className="w-9 h-9 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center overflow-hidden">
                             {other?.avatar_url ? <img src={other.avatar_url} alt="" className="w-full h-full object-cover" /> : (other?.full_name || "?")[0]?.toUpperCase()}
                           </div>
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <p className="text-sm font-semibold truncate">{other?.full_name || "Member"}</p>
                             <p className="text-[11px] font-mono text-muted-foreground truncate">{other?.family_id}</p>
                           </div>
+                          <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
                         </div>
-                        <p className="text-[10px] uppercase tracking-wide mt-2 text-primary">
-                          {c.admin_id === user.id ? "You are admin" : "They are admin"}
-                        </p>
+                        <div className="flex items-center justify-between mt-2">
+                          <span className="text-[10px] uppercase tracking-wide text-primary">
+                            {c.relationship || "Other"}
+                          </span>
+                          <span className="text-[10px] text-muted-foreground">
+                            {c.admin_id === user.id ? "You are admin" : "They are admin"}
+                          </span>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="glass-card p-5 lg:col-span-2">
+              <h2 className="font-semibold mb-3 flex items-center gap-2 text-foreground">
+                <UserPlus className="w-4 h-4 text-primary" /> Pending requests
+              </h2>
+              {incomingPending.length + outgoingPending.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No pending requests.</p>
+              ) : (
+                <div className="grid gap-2">
+                  {incomingPending.map((c) => {
+                    const p = profiles[c.admin_id];
+                    return (
+                      <Link
+                        key={c.id}
+                        to={`/family-connection/requests/${c.id}`}
+                        className="flex items-center justify-between p-3 rounded-xl border border-amber-500/40 bg-amber-500/5"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold truncate">{p?.full_name || "Member"} wants to connect</p>
+                          <p className="text-[11px] font-mono text-muted-foreground">
+                            {p?.family_id} • {c.relationship || "Other"}
+                          </p>
+                        </div>
+                        <span className="neumorphic-pill text-xs text-primary shrink-0">Review</span>
+                      </Link>
+                    );
+                  })}
+                  {outgoingPending.map((c) => {
+                    const p = profiles[c.member_id];
+                    return (
+                      <div key={c.id} className="flex items-center justify-between p-3 rounded-xl border border-border">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold truncate">Sent to {p?.full_name || "Member"}</p>
+                          <p className="text-[11px] font-mono text-muted-foreground">
+                            {p?.family_id} • {c.relationship || "Other"}
+                          </p>
+                        </div>
+                        <span className="text-xs text-amber-600 shrink-0">Awaiting reply</span>
                       </div>
                     );
                   })}
                 </div>
               )}
+            </div>
+
+            <div className="lg:col-span-2">
+              <FamilyTimeline connectionIds={allConnectionIds} limit={20} />
             </div>
           </div>
         )}
@@ -288,20 +359,26 @@ const FamilyConnection = () => {
               {connections.map((c) => {
                 const other = c.admin_id === user.id ? profiles[c.member_id] : profiles[c.admin_id];
                 return (
-                  <div key={c.id} className="flex items-center justify-between p-3 rounded-xl border border-border">
+                  <Link
+                    key={c.id}
+                    to={`/family-connection/member/${c.id}`}
+                    className="flex items-center justify-between p-3 rounded-xl border border-border hover:border-primary/40 transition-colors"
+                  >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-9 h-9 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center">
                         {(other?.full_name || "?")[0]?.toUpperCase()}
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-semibold truncate">{other?.full_name || "Member"}</p>
-                        <p className="text-[11px] font-mono text-muted-foreground truncate">{other?.family_id}</p>
+                        <p className="text-[11px] font-mono text-muted-foreground truncate">
+                          {other?.family_id} • {c.relationship || "Other"}
+                        </p>
                       </div>
                     </div>
                     <span className={`text-xs font-semibold px-2 py-1 rounded-full ${c.status === "accepted" ? "bg-primary/10 text-primary" : c.status === "pending" ? "bg-amber-500/10 text-amber-600" : "bg-muted text-muted-foreground"}`}>
                       {c.status}
                     </span>
-                  </div>
+                  </Link>
                 );
               })}
               {connections.length === 0 && <p className="text-sm text-muted-foreground">No connections yet.</p>}
