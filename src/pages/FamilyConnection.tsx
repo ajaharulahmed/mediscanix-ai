@@ -445,15 +445,16 @@ const FamilyConnection = () => {
               <FileLock2 className="w-4 h-4 text-primary" /> Health Vault sharing
             </h2>
             <p className="text-xs text-muted-foreground mb-4">
-              Toggle vault access per member. When enabled, the member can view your shared vault documents through signed URLs.
+              Decide who may open your Health Vault. When enabled, that member can view your shared
+              documents through short-lived signed URLs.
             </p>
-            {acceptedIAdmin.length === 0 ? (
-              <p className="text-sm text-muted-foreground">You have no members as admin.</p>
+            {acceptedIMember.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Nobody is connected to your vault yet.</p>
             ) : (
               <div className="grid gap-2">
-                {acceptedIAdmin.map((c) => {
-                  const p = profiles[c.member_id];
-                  const enabled = !!c.permissions?.vault;
+                {acceptedIMember.map((c) => {
+                  const p = profiles[c.admin_id];
+                  const enabled = !!c.permissions?.view_vault;
                   return (
                     <label key={c.id} className="flex items-center justify-between p-3 rounded-xl border border-border">
                       <div className="flex items-center gap-3">
@@ -466,7 +467,7 @@ const FamilyConnection = () => {
                         </div>
                       </div>
                       <input type="checkbox" checked={enabled}
-                        onChange={(e) => setPermission(c.id, "vault", e.target.checked)}
+                        onChange={(e) => setPermission(c.id, "view_vault", e.target.checked)}
                         className="w-5 h-5 accent-primary" />
                     </label>
                   );
