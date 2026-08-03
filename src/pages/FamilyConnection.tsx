@@ -302,56 +302,66 @@ const FamilyConnection = () => {
         )}
 
         {tab === "permissions" && (
-          <div className="glass-card p-5">
-            <h2 className="font-semibold mb-1 text-foreground">Permission matrix</h2>
-            <p className="text-xs text-muted-foreground mb-4">
-              As Family Admin, control what each connected member can access. Changes apply instantly.
-            </p>
-            {acceptedIAdmin.length === 0 ? (
-              <p className="text-sm text-muted-foreground">You have no accepted members as admin yet.</p>
+          <div className="grid gap-4">
+            <div className="glass-card p-5">
+              <h2 className="font-semibold mb-1 text-foreground">Who can access my health data</h2>
+              <p className="text-xs text-muted-foreground">
+                You are the owner of your own data. For each family member connected to you, choose exactly what
+                they may see or do. Changes save instantly, sync in real time, and are recorded in your timeline.
+              </p>
+            </div>
+            {acceptedIMember.length === 0 ? (
+              <div className="glass-card p-5">
+                <p className="text-sm text-muted-foreground">
+                  Nobody is connected to your health data yet.
+                </p>
+              </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-left text-xs text-muted-foreground">
-                      <th className="py-2 pr-3">Member</th>
-                      <th className="py-2 px-2 text-center">SOS</th>
-                      <th className="py-2 px-2 text-center">Vault</th>
-                      <th className="py-2 px-2 text-center">Medicines</th>
-                      <th className="py-2 px-2 text-center">Reminders</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {acceptedIAdmin.map((c) => {
-                      const p = profiles[c.member_id];
-                      const perms = c.permissions || {};
-                      const Cell = (key: keyof typeof perms) => (
-                        <td className="text-center py-2 px-2">
-                          <input type="checkbox"
-                            checked={!!perms[key]}
-                            onChange={(e) => setPermission(c.id, key, e.target.checked)}
-                            className="w-4 h-4 accent-primary" />
-                        </td>
-                      );
-                      return (
-                        <tr key={c.id} className="border-t border-border">
-                          <td className="py-2 pr-3">
-                            <div className="flex items-center gap-2">
-                              <div className="w-7 h-7 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center text-xs">
-                                {(p?.full_name || "?")[0]?.toUpperCase()}
-                              </div>
-                              <div className="min-w-0">
-                                <div className="font-medium truncate">{p?.full_name || "Member"}</div>
-                                <div className="text-[10px] font-mono text-muted-foreground">{p?.family_id}</div>
-                              </div>
-                            </div>
-                          </td>
-                          {Cell("sos")}{Cell("vault")}{Cell("medicines")}{Cell("reminders")}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+              acceptedIMember.map((c) => {
+                const p = profiles[c.admin_id];
+                return (
+                  <div key={c.id} className="grid gap-2">
+                    <div className="flex items-center gap-3 px-1">
+                      <div className="w-8 h-8 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center text-xs">
+                        {(p?.full_name || "?")[0]?.toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold truncate">{p?.full_name || "Member"}</p>
+                        <p className="text-[10px] font-mono text-muted-foreground">
+                          {p?.family_id} • {c.relationship || "Other"}
+                        </p>
+                      </div>
+                    </div>
+                    <PermissionManager
+                      connectionId={c.id}
+                      permissions={c.permissions ?? {}}
+                      canEdit
+                      onChanged={load}
+                    />
+                  </div>
+                );
+              })
+            )}
+
+            {acceptedIAdmin.length > 0 && (
+              <div className="glass-card p-5">
+                <h3 className="font-semibold text-sm mb-2 text-foreground">Access granted to you</h3>
+                <div className="grid gap-2">
+                  {acceptedIAdmin.map((c) => {
+                    const p = profiles[c.member_id];
+                    const granted = Object.entries(c.permissions ?? {})
+                      .filter(([, v]) => v)
+                      .map(([k]) => k.replace(/_/g, " "));
+                    return (
+                      <div key={c.id} className="p-3 rounded-xl border border-border">
+                        <p className="text-sm font-medium">{p?.full_name || "Member"}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {granted.length ? granted.join(", ") : "No permissions granted yet"}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>
