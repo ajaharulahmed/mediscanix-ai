@@ -1,17 +1,19 @@
 import { Helmet } from "react-helmet-async";
-import { Navigate } from "react-router-dom";
+import { Navigate, Link, useSearchParams } from "react-router-dom";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import {
   Users2, ShieldCheck, Bell, FileLock2, CreditCard, Send, Clock,
-  CheckCircle2, XCircle, Crown, RefreshCw, ExternalLink,
+  CheckCircle2, XCircle, Crown, RefreshCw, ExternalLink, UserPlus, ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import V6Header from "@/components/V6Header";
 import Footer from "@/components/Footer";
 import FloatingSOS from "@/components/FloatingSOS";
 import FamilyIdCard from "@/components/FamilyIdCard";
-import ConnectFamilyPanel from "@/components/ConnectFamilyPanel";
+import ConnectFamilyPanel, { FREE_PLAN_LIMIT } from "@/components/ConnectFamilyPanel";
 import PremiumUpgradeModal from "@/components/PremiumUpgradeModal";
+import PermissionManager, { PermissionMap } from "@/components/PermissionManager";
+import FamilyTimeline from "@/components/FamilyTimeline";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,8 +23,9 @@ type Connection = {
   id: string;
   admin_id: string;
   member_id: string;
-  status: "pending" | "accepted" | "rejected" | "blocked";
-  permissions: { sos?: boolean; vault?: boolean; medicines?: boolean; reminders?: boolean };
+  status: "pending" | "accepted" | "rejected" | "declined" | "blocked" | "removed";
+  relationship: string | null;
+  permissions: PermissionMap;
   created_at: string;
 };
 type ProfileLite = {
@@ -66,6 +69,8 @@ const TABS: { key: Tab; label: string; icon: any }[] = [
 const FamilyConnection = () => {
   const { user, loading } = useAuth();
   const isAdmin = useAdmin(user?.id);
+  const [searchParams] = useSearchParams();
+  const prefillId = searchParams.get("add");
   const [tab, setTab] = useState<Tab>("dashboard");
   const [connections, setConnections] = useState<Connection[]>([]);
   const [profiles, setProfiles] = useState<Record<string, ProfileLite>>({});
@@ -83,10 +88,10 @@ const FamilyConnection = () => {
     if (!user) return;
     const [{ data: out }, { data: inc }, { data: me }, { data: hist }, { data: pays }] = await Promise.all([
       (supabase.from("family_connections" as never) as any)
-        .select("id, admin_id, member_id, status, permissions, created_at")
+        .select("id, admin_id, member_id, status, relationship, permissions, created_at")
         .eq("admin_id", user.id),
       (supabase.from("family_connections" as never) as any)
-        .select("id, admin_id, member_id, status, permissions, created_at")
+        .select("id, admin_id, member_id, status, relationship, permissions, created_at")
         .eq("member_id", user.id),
       supabase.from("profiles").select("plan").eq("user_id", user.id).maybeSingle(),
       (supabase.from("reminder_history" as never) as any)
@@ -155,15 +160,23 @@ const FamilyConnection = () => {
     () => connections.filter((c) => c.member_id === user?.id && c.status === "accepted"),
     [connections, user]
   );
+  const incomingPending = useMemo(
+    () => connections.filter((c) => c.member_id === user?.id && c.status === "pending"),
+    [connections, user]
+  );
+  const outgoingPending = useMemo(
+    () => connections.filter((c) => c.admin_id === user?.id && c.status === "pending"),
+    [connections, user]
+  );
+  const allConnectionIds = useMemo(() => connections.map((c) => c.id), [connections]);
 
   const setPermission = async (id: string, key: string, value: boolean) => {
-    const conn = connections.find((c) => c.id === id);
-    if (!conn) return;
-    const newPerms = { ...(conn.permissions || {}), [key]: value };
-    const { error } = await (supabase.from("family_connections" as never) as any)
-      .update({ permissions: newPerms }).eq("id", id);
+    const { error } = await (supabase.rpc as any)("set_connection_permission", {
+      _connection_id: id, _key: key, _enabled: value,
+    });
     if (error) return toast.error(error.message);
     toast.success("Permission updated");
+    load();
   };
 
   const sendReminder = async () => {
@@ -236,36 +249,107 @@ const FamilyConnection = () => {
               userId={user.id}
               onConnected={load}
               onPremiumRequired={() => setPremiumOpen(true)}
+              initialFamilyId={prefillId}
             />
+
             <div className="glass-card p-5 lg:col-span-2">
-              <h2 className="font-semibold mb-3 flex items-center gap-2 text-foreground">
-                <Users2 className="w-4 h-4 text-primary" /> Connected members
-              </h2>
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="font-semibold flex items-center gap-2 text-foreground">
+                  <Users2 className="w-4 h-4 text-primary" /> Connected members
+                </h2>
+                <span className="text-[11px] text-muted-foreground">
+                  {acceptedIAdmin.length + acceptedIMember.length}
+                  {plan === "premium" ? " connected" : ` / ${FREE_PLAN_LIMIT} on free plan`}
+                </span>
+              </div>
               {acceptedIAdmin.length + acceptedIMember.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No accepted connections yet.</p>
+                <div className="text-center py-6">
+                  <p className="text-sm text-muted-foreground mb-3">No accepted connections yet.</p>
+                  <p className="text-xs text-muted-foreground">
+                    Share your Family ID or add someone with theirs to get started.
+                  </p>
+                </div>
               ) : (
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {[...acceptedIAdmin, ...acceptedIMember].map((c) => {
                     const other = c.admin_id === user.id ? profiles[c.member_id] : profiles[c.admin_id];
                     return (
-                      <div key={c.id} className="p-3 rounded-xl border border-border bg-background">
+                      <Link
+                        key={c.id}
+                        to={`/family-connection/member/${c.id}`}
+                        className="p-3 rounded-xl border border-border bg-background hover:border-primary/40 transition-colors"
+                      >
                         <div className="flex items-center gap-2">
                           <div className="w-9 h-9 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center overflow-hidden">
                             {other?.avatar_url ? <img src={other.avatar_url} alt="" className="w-full h-full object-cover" /> : (other?.full_name || "?")[0]?.toUpperCase()}
                           </div>
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <p className="text-sm font-semibold truncate">{other?.full_name || "Member"}</p>
                             <p className="text-[11px] font-mono text-muted-foreground truncate">{other?.family_id}</p>
                           </div>
+                          <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
                         </div>
-                        <p className="text-[10px] uppercase tracking-wide mt-2 text-primary">
-                          {c.admin_id === user.id ? "You are admin" : "They are admin"}
-                        </p>
+                        <div className="flex items-center justify-between mt-2">
+                          <span className="text-[10px] uppercase tracking-wide text-primary">
+                            {c.relationship || "Other"}
+                          </span>
+                          <span className="text-[10px] text-muted-foreground">
+                            {c.admin_id === user.id ? "You are admin" : "They are admin"}
+                          </span>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="glass-card p-5 lg:col-span-2">
+              <h2 className="font-semibold mb-3 flex items-center gap-2 text-foreground">
+                <UserPlus className="w-4 h-4 text-primary" /> Pending requests
+              </h2>
+              {incomingPending.length + outgoingPending.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No pending requests.</p>
+              ) : (
+                <div className="grid gap-2">
+                  {incomingPending.map((c) => {
+                    const p = profiles[c.admin_id];
+                    return (
+                      <Link
+                        key={c.id}
+                        to={`/family-connection/requests/${c.id}`}
+                        className="flex items-center justify-between p-3 rounded-xl border border-amber-500/40 bg-amber-500/5"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold truncate">{p?.full_name || "Member"} wants to connect</p>
+                          <p className="text-[11px] font-mono text-muted-foreground">
+                            {p?.family_id} • {c.relationship || "Other"}
+                          </p>
+                        </div>
+                        <span className="neumorphic-pill text-xs text-primary shrink-0">Review</span>
+                      </Link>
+                    );
+                  })}
+                  {outgoingPending.map((c) => {
+                    const p = profiles[c.member_id];
+                    return (
+                      <div key={c.id} className="flex items-center justify-between p-3 rounded-xl border border-border">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold truncate">Sent to {p?.full_name || "Member"}</p>
+                          <p className="text-[11px] font-mono text-muted-foreground">
+                            {p?.family_id} • {c.relationship || "Other"}
+                          </p>
+                        </div>
+                        <span className="text-xs text-amber-600 shrink-0">Awaiting reply</span>
                       </div>
                     );
                   })}
                 </div>
               )}
+            </div>
+
+            <div className="lg:col-span-2">
+              <FamilyTimeline connectionIds={allConnectionIds} limit={20} />
             </div>
           </div>
         )}
@@ -277,20 +361,26 @@ const FamilyConnection = () => {
               {connections.map((c) => {
                 const other = c.admin_id === user.id ? profiles[c.member_id] : profiles[c.admin_id];
                 return (
-                  <div key={c.id} className="flex items-center justify-between p-3 rounded-xl border border-border">
+                  <Link
+                    key={c.id}
+                    to={`/family-connection/member/${c.id}`}
+                    className="flex items-center justify-between p-3 rounded-xl border border-border hover:border-primary/40 transition-colors"
+                  >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-9 h-9 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center">
                         {(other?.full_name || "?")[0]?.toUpperCase()}
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-semibold truncate">{other?.full_name || "Member"}</p>
-                        <p className="text-[11px] font-mono text-muted-foreground truncate">{other?.family_id}</p>
+                        <p className="text-[11px] font-mono text-muted-foreground truncate">
+                          {other?.family_id} • {c.relationship || "Other"}
+                        </p>
                       </div>
                     </div>
                     <span className={`text-xs font-semibold px-2 py-1 rounded-full ${c.status === "accepted" ? "bg-primary/10 text-primary" : c.status === "pending" ? "bg-amber-500/10 text-amber-600" : "bg-muted text-muted-foreground"}`}>
                       {c.status}
                     </span>
-                  </div>
+                  </Link>
                 );
               })}
               {connections.length === 0 && <p className="text-sm text-muted-foreground">No connections yet.</p>}
@@ -299,56 +389,66 @@ const FamilyConnection = () => {
         )}
 
         {tab === "permissions" && (
-          <div className="glass-card p-5">
-            <h2 className="font-semibold mb-1 text-foreground">Permission matrix</h2>
-            <p className="text-xs text-muted-foreground mb-4">
-              As Family Admin, control what each connected member can access. Changes apply instantly.
-            </p>
-            {acceptedIAdmin.length === 0 ? (
-              <p className="text-sm text-muted-foreground">You have no accepted members as admin yet.</p>
+          <div className="grid gap-4">
+            <div className="glass-card p-5">
+              <h2 className="font-semibold mb-1 text-foreground">Who can access my health data</h2>
+              <p className="text-xs text-muted-foreground">
+                You are the owner of your own data. For each family member connected to you, choose exactly what
+                they may see or do. Changes save instantly, sync in real time, and are recorded in your timeline.
+              </p>
+            </div>
+            {acceptedIMember.length === 0 ? (
+              <div className="glass-card p-5">
+                <p className="text-sm text-muted-foreground">
+                  Nobody is connected to your health data yet.
+                </p>
+              </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-left text-xs text-muted-foreground">
-                      <th className="py-2 pr-3">Member</th>
-                      <th className="py-2 px-2 text-center">SOS</th>
-                      <th className="py-2 px-2 text-center">Vault</th>
-                      <th className="py-2 px-2 text-center">Medicines</th>
-                      <th className="py-2 px-2 text-center">Reminders</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {acceptedIAdmin.map((c) => {
-                      const p = profiles[c.member_id];
-                      const perms = c.permissions || {};
-                      const Cell = (key: keyof typeof perms) => (
-                        <td className="text-center py-2 px-2">
-                          <input type="checkbox"
-                            checked={!!perms[key]}
-                            onChange={(e) => setPermission(c.id, key, e.target.checked)}
-                            className="w-4 h-4 accent-primary" />
-                        </td>
-                      );
-                      return (
-                        <tr key={c.id} className="border-t border-border">
-                          <td className="py-2 pr-3">
-                            <div className="flex items-center gap-2">
-                              <div className="w-7 h-7 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center text-xs">
-                                {(p?.full_name || "?")[0]?.toUpperCase()}
-                              </div>
-                              <div className="min-w-0">
-                                <div className="font-medium truncate">{p?.full_name || "Member"}</div>
-                                <div className="text-[10px] font-mono text-muted-foreground">{p?.family_id}</div>
-                              </div>
-                            </div>
-                          </td>
-                          {Cell("sos")}{Cell("vault")}{Cell("medicines")}{Cell("reminders")}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+              acceptedIMember.map((c) => {
+                const p = profiles[c.admin_id];
+                return (
+                  <div key={c.id} className="grid gap-2">
+                    <div className="flex items-center gap-3 px-1">
+                      <div className="w-8 h-8 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center text-xs">
+                        {(p?.full_name || "?")[0]?.toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold truncate">{p?.full_name || "Member"}</p>
+                        <p className="text-[10px] font-mono text-muted-foreground">
+                          {p?.family_id} • {c.relationship || "Other"}
+                        </p>
+                      </div>
+                    </div>
+                    <PermissionManager
+                      connectionId={c.id}
+                      permissions={c.permissions ?? {}}
+                      canEdit
+                      onChanged={load}
+                    />
+                  </div>
+                );
+              })
+            )}
+
+            {acceptedIAdmin.length > 0 && (
+              <div className="glass-card p-5">
+                <h3 className="font-semibold text-sm mb-2 text-foreground">Access granted to you</h3>
+                <div className="grid gap-2">
+                  {acceptedIAdmin.map((c) => {
+                    const p = profiles[c.member_id];
+                    const granted = Object.entries(c.permissions ?? {})
+                      .filter(([, v]) => v)
+                      .map(([k]) => k.replace(/_/g, " "));
+                    return (
+                      <div key={c.id} className="p-3 rounded-xl border border-border">
+                        <p className="text-sm font-medium">{p?.full_name || "Member"}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {granted.length ? granted.join(", ") : "No permissions granted yet"}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>
@@ -432,15 +532,16 @@ const FamilyConnection = () => {
               <FileLock2 className="w-4 h-4 text-primary" /> Health Vault sharing
             </h2>
             <p className="text-xs text-muted-foreground mb-4">
-              Toggle vault access per member. When enabled, the member can view your shared vault documents through signed URLs.
+              Decide who may open your Health Vault. When enabled, that member can view your shared
+              documents through short-lived signed URLs.
             </p>
-            {acceptedIAdmin.length === 0 ? (
-              <p className="text-sm text-muted-foreground">You have no members as admin.</p>
+            {acceptedIMember.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Nobody is connected to your vault yet.</p>
             ) : (
               <div className="grid gap-2">
-                {acceptedIAdmin.map((c) => {
-                  const p = profiles[c.member_id];
-                  const enabled = !!c.permissions?.vault;
+                {acceptedIMember.map((c) => {
+                  const p = profiles[c.admin_id];
+                  const enabled = !!c.permissions?.view_vault;
                   return (
                     <label key={c.id} className="flex items-center justify-between p-3 rounded-xl border border-border">
                       <div className="flex items-center gap-3">
@@ -453,7 +554,7 @@ const FamilyConnection = () => {
                         </div>
                       </div>
                       <input type="checkbox" checked={enabled}
-                        onChange={(e) => setPermission(c.id, "vault", e.target.checked)}
+                        onChange={(e) => setPermission(c.id, "view_vault", e.target.checked)}
                         className="w-5 h-5 accent-primary" />
                     </label>
                   );

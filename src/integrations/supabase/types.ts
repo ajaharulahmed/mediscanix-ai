@@ -299,6 +299,41 @@ export type Database = {
         }
         Relationships: []
       }
+      family_activity_log: {
+        Row: {
+          action: string
+          connection_id: string
+          created_at: string
+          details: Json
+          id: string
+          performed_by: string
+        }
+        Insert: {
+          action: string
+          connection_id: string
+          created_at?: string
+          details?: Json
+          id?: string
+          performed_by: string
+        }
+        Update: {
+          action?: string
+          connection_id?: string
+          created_at?: string
+          details?: Json
+          id?: string
+          performed_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_activity_log_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "family_connections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       family_blocklist: {
         Row: {
           blocked_user_id: string
@@ -327,6 +362,7 @@ export type Database = {
           id: string
           member_id: string
           permissions: Json
+          relationship: string
           status: string
           updated_at: string
         }
@@ -336,6 +372,7 @@ export type Database = {
           id?: string
           member_id: string
           permissions?: Json
+          relationship?: string
           status?: string
           updated_at?: string
         }
@@ -345,6 +382,7 @@ export type Database = {
           id?: string
           member_id?: string
           permissions?: Json
+          relationship?: string
           status?: string
           updated_at?: string
         }
@@ -937,6 +975,24 @@ export type Database = {
           },
         ]
       }
+      retired_family_ids: {
+        Row: {
+          family_id: string
+          id: string
+          retired_at: string
+        }
+        Insert: {
+          family_id: string
+          id?: string
+          retired_at?: string
+        }
+        Update: {
+          family_id?: string
+          id?: string
+          retired_at?: string
+        }
+        Relationships: []
+      }
       roadmap_progress: {
         Row: {
           created_at: string
@@ -1274,6 +1330,10 @@ export type Database = {
         Returns: undefined
       }
       mark_dose_taken: { Args: { _dose_id: string }; Returns: undefined }
+      remove_family_connection: {
+        Args: { _connection_id: string; _reason?: string }
+        Returns: undefined
+      }
       review_payment_request: {
         Args: { _approve: boolean; _notes?: string; _request_id: string }
         Returns: undefined
@@ -1301,6 +1361,14 @@ export type Database = {
         Returns: string
       }
       send_reminder_now: { Args: { _schedule_id: string }; Returns: string }
+      set_connection_permission: {
+        Args: { _connection_id: string; _enabled: boolean; _key: string }
+        Returns: undefined
+      }
+      set_connection_relationship: {
+        Args: { _connection_id: string; _relationship: string }
+        Returns: undefined
+      }
       snooze_dose: {
         Args: { _dose_id: string; _minutes?: number }
         Returns: undefined
