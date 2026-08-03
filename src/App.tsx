@@ -12,6 +12,7 @@ import Dashboard from "./pages/Dashboard";
 import Family from "./pages/Family";
 import FamilyConnection from "./pages/FamilyConnection";
 import FamilyRequestDetails from "./pages/FamilyRequestDetails";
+import FamilyMemberProfile from "./pages/FamilyMemberProfile";
 import Medicines from "./pages/Medicines";
 import Assistant from "./pages/Assistant";
 import Vault from "./pages/Vault";
