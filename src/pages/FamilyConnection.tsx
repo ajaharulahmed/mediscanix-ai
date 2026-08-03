@@ -10,7 +10,7 @@ import V6Header from "@/components/V6Header";
 import Footer from "@/components/Footer";
 import FloatingSOS from "@/components/FloatingSOS";
 import FamilyIdCard from "@/components/FamilyIdCard";
-import ConnectFamilyPanel from "@/components/ConnectFamilyPanel";
+import ConnectFamilyPanel, { FREE_PLAN_LIMIT } from "@/components/ConnectFamilyPanel";
 import PremiumUpgradeModal from "@/components/PremiumUpgradeModal";
 import PermissionManager, { PermissionMap } from "@/components/PermissionManager";
 import FamilyTimeline from "@/components/FamilyTimeline";
