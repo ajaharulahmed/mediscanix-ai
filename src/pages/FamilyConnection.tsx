@@ -1,9 +1,9 @@
 import { Helmet } from "react-helmet-async";
-import { Navigate } from "react-router-dom";
+import { Navigate, Link, useSearchParams } from "react-router-dom";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import {
   Users2, ShieldCheck, Bell, FileLock2, CreditCard, Send, Clock,
-  CheckCircle2, XCircle, Crown, RefreshCw, ExternalLink,
+  CheckCircle2, XCircle, Crown, RefreshCw, ExternalLink, UserPlus, ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import V6Header from "@/components/V6Header";
@@ -12,6 +12,8 @@ import FloatingSOS from "@/components/FloatingSOS";
 import FamilyIdCard from "@/components/FamilyIdCard";
 import ConnectFamilyPanel from "@/components/ConnectFamilyPanel";
 import PremiumUpgradeModal from "@/components/PremiumUpgradeModal";
+import PermissionManager, { PermissionMap } from "@/components/PermissionManager";
+import FamilyTimeline from "@/components/FamilyTimeline";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,8 +23,9 @@ type Connection = {
   id: string;
   admin_id: string;
   member_id: string;
-  status: "pending" | "accepted" | "rejected" | "blocked";
-  permissions: { sos?: boolean; vault?: boolean; medicines?: boolean; reminders?: boolean };
+  status: "pending" | "accepted" | "rejected" | "declined" | "blocked" | "removed";
+  relationship: string | null;
+  permissions: PermissionMap;
   created_at: string;
 };
 type ProfileLite = {
