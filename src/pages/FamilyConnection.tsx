@@ -379,10 +379,11 @@ const FamilyConnection = () => {
             <div className="grid gap-2">
               {connections.map((c) => {
                 const other = c.admin_id === user.id ? profiles[c.member_id] : profiles[c.admin_id];
+                const isIncomingPending = c.status === "pending" && c.member_id === user.id;
                 return (
                   <Link
                     key={c.id}
-                    to={`/family-connection/member/${c.id}`}
+                    to={isIncomingPending ? `/family-connection/requests/${c.id}` : `/family-connection/member/${c.id}`}
                     className="flex items-center justify-between p-3 rounded-xl border border-border hover:border-primary/40 transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -397,9 +398,10 @@ const FamilyConnection = () => {
                       </div>
                     </div>
                     <span className={`text-xs font-semibold px-2 py-1 rounded-full ${c.status === "accepted" ? "bg-primary/10 text-primary" : c.status === "pending" ? "bg-amber-500/10 text-amber-600" : "bg-muted text-muted-foreground"}`}>
-                      {c.status}
+                      {isIncomingPending ? "pending — review" : c.status}
                     </span>
                   </Link>
+
                 );
               })}
               {connections.length === 0 && <p className="text-sm text-muted-foreground">No connections yet.</p>}
