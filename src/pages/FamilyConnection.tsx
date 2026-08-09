@@ -14,6 +14,8 @@ import ConnectFamilyPanel, { FREE_PLAN_LIMIT } from "@/components/ConnectFamilyP
 import PremiumUpgradeModal from "@/components/PremiumUpgradeModal";
 import PermissionManager, { PermissionMap } from "@/components/PermissionManager";
 import FamilyTimeline from "@/components/FamilyTimeline";
+import FamilyRequestActions from "@/components/FamilyRequestActions";
+
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { supabase } from "@/integrations/supabase/client";
