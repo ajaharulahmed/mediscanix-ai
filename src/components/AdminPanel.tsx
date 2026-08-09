@@ -318,7 +318,11 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
           <button onClick={() => setTab("copilot")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "copilot" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
             <Sparkles className="w-3.5 h-3.5 inline mr-1.5" /> Copilot
           </button>
-          {tab !== "analytics" && tab !== "copilot" && (
+          <button onClick={() => setTab("security")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "security" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+            <Lock className="w-3.5 h-3.5 inline mr-1.5" /> Security &amp; Roles
+          </button>
+          {tab !== "analytics" && tab !== "copilot" && tab !== "security" && (
+
 
             <div className="flex gap-1 ml-auto">
               <button onClick={exportCsv} className="capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap">
