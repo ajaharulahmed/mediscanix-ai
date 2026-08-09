@@ -38,8 +38,11 @@ type AuditEntry = { id: string; admin_user_id: string; target_user_id: string | 
 type BloodDonor = { id: string; name: string; blood_group: string; gender: string; age: number; phone: string; pin_code: string; city: string | null; created_at: string };
 type BloodReceiver = { id: string; name: string; gender: string; required_blood_group: string; phone: string; pin_code: string; created_at: string };
 
+const SENSITIVE_TABS = ["users", "activity", "audit", "blood"] as string[];
+
 const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   const { t } = useLanguage();
+  const mfa = useAdminMfa();
   const [tab, setTab] = useState<"analytics" | "activity" | "users" | "feedback" | "audit" | "blood" | "copilot" | "security">("analytics");
   const [logs, setLogs] = useState<SearchLog[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -62,6 +65,12 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
       const { data } = await supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").single();
       if (!data) { toast.error(t("accessDenied")); onClose(); return; }
       setVerified(true);
+      // Admin access log entry for every panel session
+      await supabase.from("admin_audit_log").insert({
+        admin_user_id: user.id,
+        action: "admin_panel_opened",
+        details: { at: new Date().toISOString() },
+      });
     };
     verify();
   }, [open]);
