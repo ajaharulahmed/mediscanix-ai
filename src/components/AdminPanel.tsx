@@ -365,10 +365,24 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
         )}
 
         <div className="flex-1 overflow-y-auto">
-          {tab === "copilot" ? (
+          {tab === "security" ? (
+            <AdminSecurityPanel onMfaChange={mfa.refresh} />
+          ) : tab === "copilot" ? (
             <AdminCopilot />
+          ) : SENSITIVE_TABS.includes(tab) && !mfa.loading && !mfa.enrolled ? (
+            <div className="text-center py-12 px-6">
+              <Lock className="w-8 h-8 text-amber-500 mx-auto mb-3" />
+              <p className="font-semibold text-foreground mb-1">Two-factor authentication required</p>
+              <p className="text-sm text-muted-foreground mb-4">
+                This section contains sensitive user data. Enable 2FA on your admin account to unlock it.
+              </p>
+              <button onClick={() => setTab("security")} className="capsule-btn capsule-btn-primary px-4 py-2 text-xs font-semibold">
+                Go to Security &amp; Roles
+              </button>
+            </div>
           ) : loading ? (
             <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 text-primary animate-spin" /></div>
+
           ) : tab === "analytics" ? (
 
             <div className="space-y-4">
