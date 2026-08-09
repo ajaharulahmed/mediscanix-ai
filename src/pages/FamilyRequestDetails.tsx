@@ -116,17 +116,16 @@ const FamilyRequestDetails = () => {
           </div>
 
           {isRecipient && row.status === "pending" ? (
-            <div className="grid grid-cols-3 gap-2">
-              <button disabled={busy} onClick={() => call("accept_family_request")} className="neumorphic-pill bg-green-500/10 text-green-600 dark:text-green-400 font-semibold text-sm inline-flex items-center justify-center gap-1">
-                <CheckCircle2 className="w-4 h-4" /> Accept
-              </button>
-              <button disabled={busy} onClick={() => call("decline_family_request")} className="neumorphic-pill bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold text-sm inline-flex items-center justify-center gap-1">
-                <XCircle className="w-4 h-4" /> Decline
-              </button>
-              <button disabled={busy} onClick={() => call("block_family_request")} className="neumorphic-pill bg-red-500/10 text-red-600 dark:text-red-400 font-semibold text-sm inline-flex items-center justify-center gap-1">
-                <Ban className="w-4 h-4" /> Block
-              </button>
-            </div>
+            <FamilyRequestActions
+              connectionId={row.id}
+              name={sender?.full_name || undefined}
+              showBlock
+              onDone={(status) => {
+                setRow((r) => (r ? { ...r, status } : r));
+                setTimeout(() => navigate("/family-connection"), 600);
+              }}
+            />
+
           ) : (
             <p className="text-sm text-muted-foreground text-center py-3">
               {row.status === "accepted" ? "This connection is active." : row.status === "declined" ? "You declined this request." : row.status === "blocked" ? "Sender is blocked." : "Waiting for response."}
