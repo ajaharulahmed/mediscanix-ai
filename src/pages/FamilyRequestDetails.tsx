@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { CheckCircle2, XCircle, Ban, ShieldCheck, Clock, ArrowLeft } from "lucide-react";
+import { ShieldCheck, Clock, ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import V6Header from "@/components/V6Header";
 import Footer from "@/components/Footer";
+import FamilyRequestActions from "@/components/FamilyRequestActions";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 
