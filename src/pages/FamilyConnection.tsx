@@ -14,6 +14,8 @@ import ConnectFamilyPanel, { FREE_PLAN_LIMIT } from "@/components/ConnectFamilyP
 import PremiumUpgradeModal from "@/components/PremiumUpgradeModal";
 import PermissionManager, { PermissionMap } from "@/components/PermissionManager";
 import FamilyTimeline from "@/components/FamilyTimeline";
+import FamilyRequestActions from "@/components/FamilyRequestActions";
+
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { supabase } from "@/integrations/supabase/client";
@@ -315,21 +317,38 @@ const FamilyConnection = () => {
                   {incomingPending.map((c) => {
                     const p = profiles[c.admin_id];
                     return (
-                      <Link
+                      <div
                         key={c.id}
-                        to={`/family-connection/requests/${c.id}`}
-                        className="flex items-center justify-between p-3 rounded-xl border border-amber-500/40 bg-amber-500/5"
+                        className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/5"
                       >
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold truncate">{p?.full_name || "Member"} wants to connect</p>
-                          <p className="text-[11px] font-mono text-muted-foreground">
-                            {p?.family_id} • {c.relationship || "Other"}
-                          </p>
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold truncate">{p?.full_name || "Member"} wants to connect</p>
+                            <p className="text-[11px] font-mono text-muted-foreground">
+                              {p?.family_id} • {c.relationship || "Other"} • {new Date(c.created_at).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <Link to={`/family-connection/requests/${c.id}`} className="neumorphic-pill text-xs text-primary shrink-0">
+                            Details
+                          </Link>
                         </div>
-                        <span className="neumorphic-pill text-xs text-primary shrink-0">Review</span>
-                      </Link>
+                        <div className="mt-3">
+                          <FamilyRequestActions
+                            connectionId={c.id}
+                            name={p?.full_name || undefined}
+                            size="sm"
+                            onDone={(status) => {
+                              setConnections((prev) =>
+                                prev.map((x) => (x.id === c.id ? { ...x, status } : x))
+                              );
+                              load();
+                            }}
+                          />
+                        </div>
+                      </div>
                     );
                   })}
+
                   {outgoingPending.map((c) => {
                     const p = profiles[c.member_id];
                     return (
@@ -360,10 +379,11 @@ const FamilyConnection = () => {
             <div className="grid gap-2">
               {connections.map((c) => {
                 const other = c.admin_id === user.id ? profiles[c.member_id] : profiles[c.admin_id];
+                const isIncomingPending = c.status === "pending" && c.member_id === user.id;
                 return (
                   <Link
                     key={c.id}
-                    to={`/family-connection/member/${c.id}`}
+                    to={isIncomingPending ? `/family-connection/requests/${c.id}` : `/family-connection/member/${c.id}`}
                     className="flex items-center justify-between p-3 rounded-xl border border-border hover:border-primary/40 transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -378,9 +398,10 @@ const FamilyConnection = () => {
                       </div>
                     </div>
                     <span className={`text-xs font-semibold px-2 py-1 rounded-full ${c.status === "accepted" ? "bg-primary/10 text-primary" : c.status === "pending" ? "bg-amber-500/10 text-amber-600" : "bg-muted text-muted-foreground"}`}>
-                      {c.status}
+                      {isIncomingPending ? "pending — review" : c.status}
                     </span>
                   </Link>
+
                 );
               })}
               {connections.length === 0 && <p className="text-sm text-muted-foreground">No connections yet.</p>}

@@ -15,14 +15,29 @@ const AdSlot = ({ className = "" }: AdSlotProps) => {
   const pushed = useRef(false);
 
   useEffect(() => {
-    if (pushed.current) return;
-    try {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-      pushed.current = true;
-    } catch (e) {
-      // AdSense not loaded or ad blocker active
-    }
+    const el = adRef.current;
+    if (!el) return;
+
+    const tryPush = () => {
+      if (pushed.current) return true;
+      if (el.offsetWidth < 1) return false; // avoid "No slot size for availableWidth=0"
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+        pushed.current = true;
+      } catch {
+        // AdSense not loaded or ad blocker active
+      }
+      return true;
+    };
+
+    if (tryPush()) return;
+    const ro = new ResizeObserver(() => {
+      if (tryPush()) ro.disconnect();
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
+
 
   return (
     <div className={`w-full flex justify-center ${className}`} ref={adRef}>

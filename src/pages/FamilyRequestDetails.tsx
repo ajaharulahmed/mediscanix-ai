@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { CheckCircle2, XCircle, Ban, ShieldCheck, Clock, ArrowLeft } from "lucide-react";
+import { ShieldCheck, Clock, ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import V6Header from "@/components/V6Header";
 import Footer from "@/components/Footer";
+import FamilyRequestActions from "@/components/FamilyRequestActions";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -29,13 +30,15 @@ const FamilyRequestDetails = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [row, setRow] = useState<Row | null>(null);
+  const [fetching, setFetching] = useState(true);
   const [sender, setSender] = useState<Profile | null>(null);
-  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!id || !user) return;
     (async () => {
-      const { data } = await supabase.from("family_connections").select("*").eq("id", id).maybeSingle();
+      setFetching(true);
+      const { data, error } = await supabase.from("family_connections").select("*").eq("id", id).maybeSingle();
+      if (error) toast.error(error.message);
       setRow(data as Row | null);
       if (data) {
         const { data: p } = await supabase
@@ -45,16 +48,23 @@ const FamilyRequestDetails = () => {
           .maybeSingle();
         setSender(p as Profile | null);
       }
+      setFetching(false);
     })();
   }, [id, user]);
 
   if (!loading && !user) return <Navigate to="/" replace />;
-  if (!row) {
+  if (fetching || !row) {
     return (
       <div className="min-h-screen v6-bg">
         <V6Header onMenuToggle={() => {}} user={user} onAuthClick={() => {}} />
         <main className="container mx-auto px-4 py-16 text-center">
-          <p className="text-sm text-muted-foreground">Request not found or no longer available.</p>
+          {fetching ? (
+            <p className="text-sm text-muted-foreground inline-flex items-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin" /> Loading request…
+            </p>
+          ) : (
+            <p className="text-sm text-muted-foreground">Request not found or no longer available.</p>
+          )}
         </main>
       </div>
     );
@@ -63,15 +73,6 @@ const FamilyRequestDetails = () => {
   const isRecipient = row.member_id === user?.id;
   const verified = !!(sender?.family_id && sender.full_name);
 
-  const call = async (fn: "accept_family_request" | "decline_family_request" | "block_family_request") => {
-    if (!isRecipient) return;
-    setBusy(true);
-    const { error } = await (supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => Promise<{ error: { message: string } | null }>)(fn, { _connection_id: row.id });
-    setBusy(false);
-    if (error) return toast.error(error.message);
-    toast.success(fn === "accept_family_request" ? "Connection accepted" : fn === "decline_family_request" ? "Request declined" : "Sender blocked");
-    navigate("/family-connection");
-  };
 
   return (
     <div className="min-h-screen v6-bg">
@@ -116,17 +117,16 @@ const FamilyRequestDetails = () => {
           </div>
 
           {isRecipient && row.status === "pending" ? (
-            <div className="grid grid-cols-3 gap-2">
-              <button disabled={busy} onClick={() => call("accept_family_request")} className="neumorphic-pill bg-green-500/10 text-green-600 dark:text-green-400 font-semibold text-sm inline-flex items-center justify-center gap-1">
-                <CheckCircle2 className="w-4 h-4" /> Accept
-              </button>
-              <button disabled={busy} onClick={() => call("decline_family_request")} className="neumorphic-pill bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold text-sm inline-flex items-center justify-center gap-1">
-                <XCircle className="w-4 h-4" /> Decline
-              </button>
-              <button disabled={busy} onClick={() => call("block_family_request")} className="neumorphic-pill bg-red-500/10 text-red-600 dark:text-red-400 font-semibold text-sm inline-flex items-center justify-center gap-1">
-                <Ban className="w-4 h-4" /> Block
-              </button>
-            </div>
+            <FamilyRequestActions
+              connectionId={row.id}
+              name={sender?.full_name || undefined}
+              showBlock
+              onDone={(status) => {
+                setRow((r) => (r ? { ...r, status } : r));
+                setTimeout(() => navigate("/family-connection"), 600);
+              }}
+            />
+
           ) : (
             <p className="text-sm text-muted-foreground text-center py-3">
               {row.status === "accepted" ? "This connection is active." : row.status === "declined" ? "You declined this request." : row.status === "blocked" ? "Sender is blocked." : "Waiting for response."}

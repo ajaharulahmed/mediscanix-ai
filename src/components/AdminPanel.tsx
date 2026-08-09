@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
-import { X, Users, Search, Loader2, Trash2, BarChart3, MessageSquare, Download, ShieldCheck, FileText, Droplet, Phone, Sparkles } from "lucide-react";
+import { X, Users, Search, Loader2, Trash2, BarChart3, MessageSquare, Download, ShieldCheck, FileText, Droplet, Phone, Sparkles, Lock } from "lucide-react";
 import AdminCopilot from "@/components/AdminCopilot";
+import AdminSecurityPanel, { useAdminMfa } from "@/components/AdminSecurityPanel";
 import FeedbackImage from "@/components/FeedbackImage";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -37,9 +38,12 @@ type AuditEntry = { id: string; admin_user_id: string; target_user_id: string | 
 type BloodDonor = { id: string; name: string; blood_group: string; gender: string; age: number; phone: string; pin_code: string; city: string | null; created_at: string };
 type BloodReceiver = { id: string; name: string; gender: string; required_blood_group: string; phone: string; pin_code: string; created_at: string };
 
+const SENSITIVE_TABS = ["users", "activity", "audit", "blood"] as string[];
+
 const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   const { t } = useLanguage();
-  const [tab, setTab] = useState<"analytics" | "activity" | "users" | "feedback" | "audit" | "blood" | "copilot">("analytics");
+  const mfa = useAdminMfa();
+  const [tab, setTab] = useState<"analytics" | "activity" | "users" | "feedback" | "audit" | "blood" | "copilot" | "security">("analytics");
   const [logs, setLogs] = useState<SearchLog[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [feedback, setFeedback] = useState<FeedbackEntry[]>([]);
@@ -61,13 +65,19 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
       const { data } = await supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").single();
       if (!data) { toast.error(t("accessDenied")); onClose(); return; }
       setVerified(true);
+      // Admin access log entry for every panel session
+      await supabase.from("admin_audit_log").insert({
+        admin_user_id: user.id,
+        action: "admin_panel_opened",
+        details: { at: new Date().toISOString() },
+      });
     };
     verify();
   }, [open]);
 
   useEffect(() => {
     if (!open || !verified) return;
-    if (tab === "copilot") { setLoading(false); return; }
+    if (tab === "copilot" || tab === "security") { setLoading(false); return; }
     fetchData();
   }, [open, verified, tab]);
 
@@ -318,7 +328,11 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
           <button onClick={() => setTab("copilot")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "copilot" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
             <Sparkles className="w-3.5 h-3.5 inline mr-1.5" /> Copilot
           </button>
-          {tab !== "analytics" && tab !== "copilot" && (
+          <button onClick={() => setTab("security")} className={`capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap ${tab === "security" ? "capsule-btn-primary" : "text-muted-foreground"}`}>
+            <Lock className="w-3.5 h-3.5 inline mr-1.5" /> Security &amp; Roles
+          </button>
+          {tab !== "analytics" && tab !== "copilot" && tab !== "security" && (
+
 
             <div className="flex gap-1 ml-auto">
               <button onClick={exportCsv} className="capsule-btn px-3 py-2 text-xs font-semibold whitespace-nowrap">
@@ -360,10 +374,24 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
         )}
 
         <div className="flex-1 overflow-y-auto">
-          {tab === "copilot" ? (
+          {tab === "security" ? (
+            <AdminSecurityPanel onMfaChange={mfa.refresh} />
+          ) : tab === "copilot" ? (
             <AdminCopilot />
+          ) : SENSITIVE_TABS.includes(tab) && !mfa.loading && !mfa.enrolled ? (
+            <div className="text-center py-12 px-6">
+              <Lock className="w-8 h-8 text-amber-500 mx-auto mb-3" />
+              <p className="font-semibold text-foreground mb-1">Two-factor authentication required</p>
+              <p className="text-sm text-muted-foreground mb-4">
+                This section contains sensitive user data. Enable 2FA on your admin account to unlock it.
+              </p>
+              <button onClick={() => setTab("security")} className="capsule-btn capsule-btn-primary px-4 py-2 text-xs font-semibold">
+                Go to Security &amp; Roles
+              </button>
+            </div>
           ) : loading ? (
             <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 text-primary animate-spin" /></div>
+
           ) : tab === "analytics" ? (
 
             <div className="space-y-4">
