@@ -315,21 +315,38 @@ const FamilyConnection = () => {
                   {incomingPending.map((c) => {
                     const p = profiles[c.admin_id];
                     return (
-                      <Link
+                      <div
                         key={c.id}
-                        to={`/family-connection/requests/${c.id}`}
-                        className="flex items-center justify-between p-3 rounded-xl border border-amber-500/40 bg-amber-500/5"
+                        className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/5"
                       >
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold truncate">{p?.full_name || "Member"} wants to connect</p>
-                          <p className="text-[11px] font-mono text-muted-foreground">
-                            {p?.family_id} • {c.relationship || "Other"}
-                          </p>
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold truncate">{p?.full_name || "Member"} wants to connect</p>
+                            <p className="text-[11px] font-mono text-muted-foreground">
+                              {p?.family_id} • {c.relationship || "Other"} • {new Date(c.created_at).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <Link to={`/family-connection/requests/${c.id}`} className="neumorphic-pill text-xs text-primary shrink-0">
+                            Details
+                          </Link>
                         </div>
-                        <span className="neumorphic-pill text-xs text-primary shrink-0">Review</span>
-                      </Link>
+                        <div className="mt-3">
+                          <FamilyRequestActions
+                            connectionId={c.id}
+                            name={p?.full_name || undefined}
+                            size="sm"
+                            onDone={(status) => {
+                              setConnections((prev) =>
+                                prev.map((x) => (x.id === c.id ? { ...x, status } : x))
+                              );
+                              load();
+                            }}
+                          />
+                        </div>
+                      </div>
                     );
                   })}
+
                   {outgoingPending.map((c) => {
                     const p = profiles[c.member_id];
                     return (
