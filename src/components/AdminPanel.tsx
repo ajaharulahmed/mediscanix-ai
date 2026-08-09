@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
-import { X, Users, Search, Loader2, Trash2, BarChart3, MessageSquare, Download, ShieldCheck, FileText, Droplet, Phone, Sparkles } from "lucide-react";
+import { X, Users, Search, Loader2, Trash2, BarChart3, MessageSquare, Download, ShieldCheck, FileText, Droplet, Phone, Sparkles, Lock } from "lucide-react";
 import AdminCopilot from "@/components/AdminCopilot";
+import AdminSecurityPanel, { useAdminMfa } from "@/components/AdminSecurityPanel";
 import FeedbackImage from "@/components/FeedbackImage";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -39,7 +40,7 @@ type BloodReceiver = { id: string; name: string; gender: string; required_blood_
 
 const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
   const { t } = useLanguage();
-  const [tab, setTab] = useState<"analytics" | "activity" | "users" | "feedback" | "audit" | "blood" | "copilot">("analytics");
+  const [tab, setTab] = useState<"analytics" | "activity" | "users" | "feedback" | "audit" | "blood" | "copilot" | "security">("analytics");
   const [logs, setLogs] = useState<SearchLog[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [feedback, setFeedback] = useState<FeedbackEntry[]>([]);
@@ -67,7 +68,7 @@ const AdminPanel = ({ open, onClose }: AdminPanelProps) => {
 
   useEffect(() => {
     if (!open || !verified) return;
-    if (tab === "copilot") { setLoading(false); return; }
+    if (tab === "copilot" || tab === "security") { setLoading(false); return; }
     fetchData();
   }, [open, verified, tab]);
 
