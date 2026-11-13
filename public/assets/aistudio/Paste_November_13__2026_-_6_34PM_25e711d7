@@ -1,0 +1,751 @@
+MEDISCANIX AI — COMPLETE MASTER DEVELOPER PROMPT
+
+A-to-Z Website Development, Integration, Functionality, Security & Production Readiness
+
+1. PROJECT IDENTITY AND CORE OBJECTIVE
+
++ Develop, complete, maintain, and optimize the entire MediScanix AI platform as a professional, secure, intelligent, and fully functional HealthTech ecosystem. +
+
++ MediScanix AI must provide Digital Care Assistant (DCA) services, medicine management, prescription scanning, AI health assistance, family connections, caregiver management, Health Vault, SOS emergency support, notifications, reports, subscriptions, and administrative controls. +
+
++ Support Android, iOS, Tablets, Desktop Browsers, and Progressive Web App (PWA). +
+
++ Maintain the existing MediScanix AI branding, logo, colors, typography, layouts, navigation, animations, cards, shadows, responsive behavior, and overall visual identity. +
+
++ Do not redesign, remove, replace, or break any existing working feature, page, route, database, integration, or functionality. All modifications must be additive unless a specific correction is requested. +
+
+2. EXISTING WEBSITE PRESERVATION
+
++ First inspect the complete existing website, including all routes, components, database tables, authentication, APIs, integrations, Admin Panel, and existing functionalities. +
+
++ Identify existing bugs, incomplete features, broken navigation, missing backend connections, duplicate records, and non-functional buttons. +
+
++ Fix existing functionality without unnecessarily changing its appearance or behavior. +
+
++ Preserve all existing user accounts, profiles, uploaded documents, medicine records, subscription records, settings, and historical data. +
+
++ Never delete existing production data or reset the database during development. +
+
++ Maintain backward compatibility with existing routes and stored records. +
+
++ Ensure that new modules integrate seamlessly with the existing MediScanix AI architecture. +
+
+3. MAIN WEBSITE NAVIGATION
+
++ Maintain the existing main navigation, Dashboard, Menu, User Profile, Notifications, Admin Panel, and Sign Out options. +
+
++ Keep the existing menu design and add new modules only where required. +
+
++ Make every menu item clickable and connect it to its correct working route. +
+
++ Display notification counts dynamically. +
+
++ Maintain consistent navigation across desktop and mobile devices. +
+
+4. USER REGISTRATION AND AUTHENTICATION
+
++ Implement fully functional user registration, login, logout, email verification, password reset, and session management. +
+
++ Fix the existing registration error: "Could not create account. Please try again." by identifying and correcting its actual root cause. +
+
++ Ensure registration works with valid user information and properly handles database, authentication, network, and validation errors. +
+
++ Prevent duplicate accounts where prohibited by the registration rules. +
+
++ Maintain secure user sessions and protect authenticated routes. +
+
++ Ensure users can access only their own private information and information explicitly shared with them. +
+
+5. USER PROFILE MANAGEMENT
+
++ Create a complete user profile containing Full Name, Profile Picture, Date of Birth, Age, Gender, Email, Mobile Number, Blood Group, Allergies, Medical Conditions, Emergency Contacts, and other supported health information. +
+
++ Allow users to edit their own profile information. +
+
++ Keep sensitive profile fields private unless the user explicitly shares them. +
+
++ Never allow a connected family member or caregiver to change another user's personal profile or account credentials. +
+
++ Keep account ownership and profile editing permissions separate from medicine management permissions. +
+
+6. MAIN DASHBOARD
+
++ Create a dynamic personal health dashboard using real database records rather than sample statistics. +
+
++ Display Today's Medicines, Upcoming Medicines, Missed Medicines, Completed Medicines, Medicine Reminders, Recent Activities, Health Vault Documents, Family Connections, and Emergency Status. +
+
++ Display relevant health information using clear cards, tables, charts, and status indicators. +
+
++ Update dashboard information automatically when medicine schedules, reminders, family connections, or health records change. +
+
++ Show meaningful empty states when users have no records. +
+
+7. AI MEDICINE SEARCH AND INFORMATION
+
++ Implement a fully functional medicine search system. +
+
++ Allow users to search medicines using medicine names, generic names, brands, and supported medicine-related search terms. +
+
++ Display relevant search results with Medicine Name, Brand Name, Generic Name, Medicine Type, Strength, Purpose, Common Uses, Important Warnings, Precautions, and available medicine information. +
+
++ Generate a structured medicine schedule table for every relevant medicine search result using the user's saved profile details wherever relevant and available. +
+
++ Include dosage and timing information only when supported by the user's prescription or verified medical information. Never invent an individual prescription. +
+
++ Include the required AI-generated warning and medical disclaimer text with relevant medicine results. +
+
++ Clearly distinguish AI-generated information from verified prescription information. +
+
++ Warn users about allergies, contraindications, possible interactions, and other relevant safety concerns when reliable information is available. +
+
++ Never independently prescribe, change, increase, decrease, or discontinue a medicine. +
+
++ Recommend consulting a qualified healthcare professional before changing prescribed treatment. +
+
+8. PRESCRIPTION SCANNER AND OCR
+
++ Add a functional prescription scanning feature using the camera and supported file uploads. +
+
++ Allow users to upload prescription images and PDF documents. +
+
++ Extract medicine names, strengths, dosage instructions, timing, duration, and other readable prescription details using OCR and AI. +
+
++ Display extracted information in an editable review screen before saving. +
+
++ Allow users to correct OCR mistakes and confirm the prescription information. +
+
++ Never automatically activate an uncertain or incorrectly extracted prescription. +
+
++ Save confirmed prescriptions securely and connect them to the user's medicine records. +
+
+9. MEDICINE MANAGEMENT SYSTEM
+
++ Create a complete medicine management dashboard with Today's Medicines, Upcoming Medicines, Missed Medicines, Completed Medicines, and Medicine History. +
+
++ Allow users to add, edit, pause, resume, and delete their own medicine schedules. +
+
++ Include Medicine Name, Medicine Type, Purpose, Strength, Dosage, Quantity, Time, Frequency, Before Food, After Food, With Food, Empty Stomach, Start Date, End Date, Duration, Notes, and Special Instructions. +
+
++ Support tablets, capsules, syrups, injections, drops, inhalers, creams, and other medicine types. +
+
++ Allow multiple daily medicine times and customized schedules. +
+
++ Display medicine schedules in clear tables and individual medicine cards. +
+
++ Record every medicine action with its date, time, and status. +
+
++ Support Taken, Missed, Skipped, Snoozed, Pending, and Completed statuses. +
+
++ Maintain complete medicine history and adherence reports. +
+
+10. AUTOMATIC MEDICINE REMINDERS
+
++ Implement a reliable backend-powered medicine reminder system. +
+
++ Schedule reminders according to the user's configured medicine times and timezone. +
+
++ Send automatic push notifications and in-app notifications at the scheduled times. +
+
++ Support multilingual reminder messages and voice reminders where configured. +
+
++ Allow users to customize reminder sounds, languages, notification preferences, and reminder intervals. +
+
++ Include Medicine Name, Dosage, Scheduled Time, Purpose, Food Instructions, and Special Instructions in relevant reminders. +
+
++ Provide Mark as Taken, Snooze, and Skip actions where appropriate. +
+
++ Update the medicine history immediately after a reminder response. +
+
++ Prevent duplicate reminder jobs and duplicate notifications. +
+
++ Handle device offline conditions and synchronize reminder responses when connectivity returns. +
+
+11. MEDICINE STOCK, REFILL AND EXPIRY MANAGEMENT
+
++ Add medicine stock management for users who want to track their available medicine quantities. +
+
++ Allow users to enter available quantity, units, purchase date, expiry date, and refill requirements. +
+
++ Automatically calculate estimated remaining stock using recorded consumption. +
+
++ Display low-stock notifications and medicine refill reminders. +
+
++ Display expired and near-expiry medicine warnings. +
+
++ Never automatically recommend consuming expired medicines. +
+
++ Maintain medicine stock history and refill records. +
+
+12. FAMILY CONNECTION MODULE
+
++ Fully integrate the Family Connection module into the existing MediScanix AI menu and Dashboard. +
+
++ Use a professional 3D Family icon matching the existing MediScanix AI visual design. +
+
++ Add the Family Connection menu item with the description: "Family ID, QR, members, reminders and health sharing." +
+
++ Create a complete Family Connection page with Dashboard, Members, Permissions, Reminders, Health Vault, Activity, and Settings sections. +
+
++ Include Back Button, Family Connection Title, Search, Notification Bell, Settings, and Profile Picture in the header. +
+
++ Display Total Connected Members, Pending Requests, Today's Shared Medicines, Upcoming Reminders, Recent Activity, Shared Health Vault Files, SOS Status, and Family Admin Status. +
+
++ Update all Family Connection widgets in real time. +
+
+13. PERMANENT UNIQUE FAMILY ID SYSTEM
+
++ Automatically generate a permanent unique Family ID for every registered account. +
+
++ Generate the ID using the first two uppercase letters of the user's name followed by a unique six-digit number. +
+
++ Example: AJ-295136. This is only an example, not a fixed ID for every user. +
+
++ Generate a different six-digit number for every account, including accounts with identical name initials. +
+
++ Enforce global uniqueness using database constraints and collision-safe generation. +
+
++ Never allow users, connected members, or ordinary administrators to manually change their permanent Family IDs. +
+
++ Never reuse a previously assigned Family ID. +
+
++ Keep every Family ID permanently linked to its original account. +
+
++ Create an indexed Family ID field for fast database searches. +
+
++ Display the Family ID to its owner and authorized users according to privacy settings. +
+
+14. FAMILY ID CARD AND QR CODE
+
++ Create an individual Family ID Card for every user. +
+
++ Display User Name, Profile Picture, Family ID, QR Code, Join Link, and Connection Status. +
+
++ Add Copy Family ID, Share Family ID, Download QR, Share QR, Generate Invite Link, and Refresh QR Code buttons. +
+
++ Generate a unique QR code for every account. +
+
++ Use a secure, non-guessable invitation token inside the QR code rather than exposing private account information. +
+
++ Resolve the token to the correct Family ID through a secure backend verification process. +
+
++ Refreshing or regenerating the QR image must never change the permanent Family ID. +
+
+15. CONNECT FAMILY MEMBERS
+
++ Support four connection methods: Family ID, QR Code, Invite Link, and Mobile Number. +
+
++ Allow users to enter another person's Family ID and search the live database. +
+
++ Display Profile Picture, Full Name, Verification Badge, publicly shared Relationship, and Online Status where available. +
+
++ Provide Send Request and Cancel buttons. +
+
++ Prevent self-connections and duplicate requests. +
+
++ Prevent blocked users from bypassing connection restrictions. +
+
++ Support QR scanning, secure previews, Connect, and Cancel actions. +
+
++ Generate unique invitation links that can be shared using WhatsApp, Telegram, SMS, Email, and other supported sharing methods. +
+
++ If a recipient registers through an invitation link, create the appropriate pending Family Connection request automatically. +
+
++ Allow mobile-number-based connection when the account exists. +
+
++ If no account exists, offer an invitation SMS only when a supported SMS provider is configured and the user has permission to send it. +
+
+16. FAMILY REQUEST NOTIFICATIONS
+
++ Send real-time in-app notifications for every Family Connection request. +
+
++ Deliver push notifications to supported registered devices. +
+
++ Make every notification clickable and connect it to the correct request details page. +
+
++ Display the sender's name, Profile Picture, Family ID, request date, and verification status. +
+
++ Provide Accept, Decline, and Block buttons. +
+
++ Update request status immediately after an action. +
+
++ Support Pending, Connected, Declined, Cancelled, and Blocked statuses. +
+
++ Use Supabase Realtime to synchronize request status across both accounts. +
+
++ Never leave a notification that opens a blank page or has no functional response. +
+
+17. CONNECTED MEMBER MANAGEMENT
+
++ Display all connected members in individual cards. +
+
++ Show Profile Picture, Full Name, Relationship, Online Status, Last Active, Family ID, and Subscription Badge. +
+
++ Provide View Profile, Send Reminder, View Medicines, Health Vault, Activity, and Remove Member actions. +
+
++ Open the correct member dashboard when an authorized user selects a member. +
+
++ Display Date Joined, Connection Date, Emergency Contact Status, and only those additional profile details the member has shared. +
+
++ Allow members to remove their own connection and allow authorized Family Admins to remove connections according to permissions. +
+
+18. FAMILY ADMIN AND MEMBER CONTROL
+
++ Make the account owner the default Family Admin for their family connections. +
+
++ Allow the Family Admin to manage connection requests, medicine schedules, reminders, caregiver permissions, shared documents, and emergency contacts. +
+
++ Give the Family Admin medicine-management permissions only where explicitly authorized. +
+
++ Never allow the Family Admin to modify a connected member's personal profile, login credentials, password, email, mobile number, permanent Family ID, QR identity, or private account settings. +
+
++ Allow each member to manage their own personal information and account settings independently. +
+
++ Keep account ownership, profile editing, medicine management, and document permissions completely separate. +
+
+19. RELATIONSHIP MANAGER
+
++ Provide Father, Mother, Husband, Wife, Son, Daughter, Brother, Sister, Grandfather, Grandmother, Uncle, Aunt, Cousin, Friend, Relative, Caregiver, Emergency Contact, and Custom relationship options. +
+
++ Allow authorized users to edit relationship labels without changing the connected member's identity or Family ID. +
+
++ Save relationship changes and display the updated relationship in connected member cards. +
+
+20. CAREGIVER PERMISSION MANAGER
+
++ Create an independent permission manager with separate ON/OFF controls for every permission. +
+
++ Include View Medicine Schedule, View Medicine History, Receive Medicine Reminders, Manage Medicine Schedule, Send Manual Reminders, View Health Vault, Upload Files, Download Files, Receive SOS, Trigger SOS, View Reports, View Notifications, View Health Updates, View Profile, Invite Members, Remove Members, Edit Relationship, and View Activity Timeline. +
+
++ Save permission changes immediately and synchronize them in real time. +
+
++ Revoke access immediately when a permission is disabled or a connection is removed. +
+
++ Enforce every permission on the backend, not just through hidden frontend buttons. +
+
++ Prevent unauthorized data retrieval even when users directly call APIs or database endpoints. +
+
+21. SHARED MEDICINE MANAGEMENT FOR FAMILY MEMBERS
+
++ Allow authorized Family Admins and caregivers to create structured medicine schedules for connected members. +
+
++ Create a Medicine Schedule Builder with Medicine Name, Medicine Type, Purpose, Strength, Dosage, Quantity, Morning, Afternoon, Evening, Night, Exact Time, Before Food, After Food, With Food, Empty Stomach, Duration, Start Date, End Date, Repeat Schedule, Reminder Frequency, Instructions, Notes, and Doctor Name (Optional). +
+
++ Allow the authorized Family Admin to create multiple medicine schedules for each connected member. +
+
++ Display each medicine schedule in a structured table inside the member's medicine dashboard. +
+
++ Allow authorized administrators to Add, Edit, Pause, Resume, and Delete schedules only when the member has granted the relevant permission. +
+
++ Provide a Send Reminder Now action for manual medicine reminders. +
+
++ Automatically generate scheduled reminder jobs for every confirmed medicine schedule. +
+
++ Send reminders to the connected member's registered devices at the configured times. +
+
++ Allow the member to mark medicine as Taken, Skipped, Snoozed, or Missed. +
+
++ Immediately synchronize the response with the authorized Family Admin dashboard. +
+
++ Record medicine creation, editing, deletion, reminder delivery, taken doses, missed doses, and skipped doses in the activity history. +
+
++ Never allow the Family Admin to change the member's personal health profile or independently alter a doctor's prescription. +
+
+22. AUTOMATIC AND MANUAL FAMILY MESSAGES
+
++ Add a dedicated Family Reminder Messaging System. +
+
++ Allow authorized Family Admins to send manual medicine-related messages to connected members. +
+
++ Allow automatic messages based on medicine schedules and reminder settings. +
+
++ Include medicine name, dosage, time, purpose, food instructions, quantity, and special instructions in the message. +
+
++ Support reminder delivery status, read status, delivery timestamps, and retry handling. +
+
++ Keep a complete message history for each connected member. +
+
++ Do not allow unauthorized users to send messages or modify another member's reminder settings. +
+
+23. HEALTH VAULT
+
++ Implement a secure Health Vault for prescriptions, medical reports, lab results, health documents, and other supported files. +
+
++ Allow users to upload, view, organize, download, and delete their own documents. +
+
++ Allow document sharing only with explicitly authorized family members and caregivers. +
+
++ Store files in private storage buckets. +
+
++ Generate short-lived signed URLs only after checking document ownership and sharing permissions. +
+
++ Add a verification layer that marks every shared document as Available or Expired according to the actual signed-URL generation result. +
+
++ Display consistent Available and Expired UI badges. +
+
++ Regenerate expired signed URLs only after permission verification. +
+
++ Prevent unauthorized users from fetching, downloading, or viewing shared files. +
+
++ Maintain complete document access and sharing audit logs. +
+
+24. SOS AND EMERGENCY MANAGEMENT
+
++ Create a functional SOS emergency system. +
+
++ Allow users to trigger SOS alerts and notify authorized emergency contacts and connected members. +
+
++ Display the emergency user's name, available location information, alert time, and emergency status according to consent and permissions. +
+
++ Support real-time SOS notifications and status updates. +
+
++ Add dedicated emergency calling options for 108 (Ambulance), 102 (Medical Ambulance), and 112 (National Emergency Number) in India. +
+
++ Provide one-tap call actions using supported mobile dialing features with appropriate user confirmation. +
+
++ Clearly distinguish emergency calling from the app's own SOS notification system. +
+
++ Maintain an emergency event history. +
+
++ Implement graceful loading, clear error states, and retry handling on the /sos-events page. +
+
++ Automatically re-fetch failed SOS event requests when appropriate and provide a manual Retry button. +
+
++ Never display false successful SOS delivery or emergency-call status. +
+
+25. AI HEALTH ASSISTANT
+
++ Implement the existing MediScanix AI Assistant as a functional health-information assistant. +
+
++ Allow users to ask medicine-related questions, understand prescriptions, receive medicine schedule guidance, and access relevant saved health information with permission. +
+
++ Use saved user profile details only when relevant and authorized. +
+
++ Display appropriate AI-generated medical warnings and disclaimers. +
+
++ Keep AI-generated suggestions separate from confirmed medical records. +
+
++ Never represent AI responses as a doctor's diagnosis or prescription. +
+
++ Protect the assistant's access to private information through the same caregiver permission system and RLS rules. +
+
+26. FAMILY ACTIVITY TIMELINE
+
++ Create a real-time activity timeline for each family connection. +
+
++ Display Request Sent, Request Accepted, Request Declined, Member Removed, Medicine Added, Medicine Updated, Medicine Taken, Medicine Missed, Health Vault Updated, SOS Triggered, and Permission Changed events. +
+
++ Display the newest activity first. +
+
++ Include event timestamps, relevant member identity, and event status. +
+
++ Prevent unauthorized users from viewing private activity records. +
+
+27. NOTIFICATION CENTER
+
++ Create a complete notification center for Family Requests, Accepted Requests, Declined Requests, Medicine Reminders, Health Vault Updates, SOS Alerts, and Permission Changes. +
+
++ Provide Mark Read, Mark All Read, Delete, Search, and Filter actions. +
+
++ Display unread notification counts in real time. +
+
++ Make every notification navigate to its correct destination. +
+
++ Maintain notification history and delivery status. +
+
+28. SUBSCRIPTION AND MEMBERSHIP SYSTEM
+
++ Implement configurable Free and Premium subscription plans. +
+
++ Provide a seven-day free trial where enabled by the subscription configuration. +
+
++ Support the previously discussed plan durations of 15, 30, 45, and 60 days. +
+
++ Retain the previously discussed reference prices of ₹49, ₹89, ₹129, and ₹169 respectively, with editable pricing controlled through the Admin Panel. +
+
++ For Family Connection, enforce the latest specified Free Plan limit of a maximum of 2 connected family members per account. +
+
++ When a Free user attempts to connect a third member, display a Premium Upgrade popup. +
+
++ Never automatically disconnect existing members when the limit is reached. +
+
++ Premium users can have unlimited family members, caregivers, shared medicines, Health Vault sharing, reminder synchronization, and SOS recipients, subject to the active subscription configuration. +
+
++ Validate subscription status on the backend before granting Premium features. +
+
++ Handle expired subscriptions, renewals, upgrades, downgrades, cancellations, and payment failures correctly. +
+
+29. PAYMENT AND UPI SYSTEM
+
++ Configure the default internal payment UPI ID as "trinad.support@axl". +
+
++ Keep the default UPI ID hidden from normal user-facing pages, profile screens, and public interfaces. +
+
++ Allow users to initiate subscription payments using a properly configured payment flow. +
+
++ Do not expose private payment configuration or credentials in frontend source code, public API responses, or browser network payloads. +
+
++ After payment, allow users to submit their payment Transaction ID for verification. +
+
++ Save User Name, User ID, Family ID, Subscription Plan, Payment Amount, Transaction ID, Payment Date, Payment Time, Payment Status, and Verification Status. +
+
++ Support Pending, Verified, Rejected, Failed, and Refunded statuses where applicable. +
+
++ Do not activate paid subscriptions solely because a user submitted a transaction ID. Require administrator verification or trusted payment-provider confirmation. +
+
++ Prevent duplicate transaction submissions and fraudulent payment approvals. +
+
++ Maintain complete payment history and audit logs. +
+
+30. ADMIN PANEL AND SUPER ADMIN DASHBOARD
+
++ Preserve the existing Admin Panel design and all previously accepted administrative controls. +
+
++ Create a comprehensive Admin Dashboard with a top bar containing Menu, Search, Notifications, Language Switch, Premium Badge, and Profile. +
+
++ Maintain a clear administrative sidebar with access to all relevant modules. +
+
++ Display dynamic KPI cards for Total Users, Active Users, New Registrations, Premium Users, Free Users, Family Connections, Pending Requests, Active Medicine Schedules, Reminders, Health Vault Documents, SOS Events, Payments, and Subscription Revenue. +
+
++ Provide complete User Management with search, filters, profile viewing, account status, subscription status, registration date, and authorized actions. +
+
++ Display each user's Name, Email, Mobile Number, User ID, Family ID, QR Code reference, Subscription, Registration Date, and Account Status. +
+
++ Display every Family Connection relationship, including which Family ID sent a request, which Family ID received it, whether it was accepted, and its current status. +
+
++ Display connected members, caregivers, medicine schedules, reminder history, Health Vault sharing records, SOS events, and permission changes according to authorized administrative access. +
+
++ Provide complete Payment Management with Transaction ID, User ID, Family ID, Amount, Plan, Date, Verification Status, and payment actions. +
+
++ Allow authorized administrators to search, filter, verify, approve, or reject submitted payments. +
+
++ Provide administrative controls for subscription plans, plan pricing, member limits, notification settings, medicine categories, and supported application settings. +
+
++ Display complete audit logs for important user, payment, security, family, medicine, and administrative actions. +
+
++ Provide a secure and audited Log In As User feature only for authorized support roles, with explicit session indication, restricted capabilities, and complete access logging. Never expose passwords or authentication tokens. +
+
++ Provide a Super Admin role with the highest authorized platform-level control over administrative settings, user management, Family Connection operations, subscriptions, payment verification, permissions, and monitoring. +
+
++ Enforce role-based access control so ordinary administrators cannot access Super Admin-only operations. +
+
++ Never allow administrative privileges to bypass mandatory audit logging, authentication, or security controls. +
+
+31. DATABASE AND BACKEND ARCHITECTURE
+
++ Use the existing Supabase project and database wherever already configured. +
+
++ Inspect and preserve existing schemas before introducing new tables or migrations. +
+
++ Implement properly related database tables for Users, Profiles, Family IDs, Family Connections, Connection Requests, QR Invitation Tokens, Caregiver Permissions, Relationships, Medicines, Medicine Schedules, Reminder Jobs, Reminder History, Medicine History, Health Vault Documents, File Sharing, SOS Events, Emergency Contacts, Notifications, Family Activities, Subscriptions, Payments, Admin Roles, and Audit Logs. +
+
++ Use appropriate primary keys, foreign keys, unique constraints, indexes, timestamps, and data validation. +
+
++ Ensure every record belongs to the correct authenticated account or authorized sharing relationship. +
+
++ Implement reliable backend functions for Family ID generation, invitation verification, permission checks, reminder scheduling, signed URL generation, payment verification, and notification delivery. +
+
++ Use server-side validation for all sensitive operations. +
+
++ Prevent unauthorized frontend code from directly bypassing backend rules. +
+
+32. SECURITY, PRIVACY AND ROW-LEVEL SECURITY
+
++ Enable Supabase Authentication for all protected operations. +
+
++ Apply Row-Level Security (RLS) to every sensitive database table. +
+
++ Protect /dashboard, /vault, /medicines, and /assistant using end-to-end caregiver permissions and the caregiver permission matrix. +
+
++ Prevent unauthorized users from fetching shared data, even through direct API or database requests. +
+
++ Verify both account identity and specific sharing permissions before returning sensitive information. +
+
++ Revoke access immediately after permission removal or connection termination. +
+
++ Encrypt sensitive data at rest and use secure HTTPS connections in transit. +
+
++ Store secrets and private configuration only in secure backend environments. +
+
++ Use private file storage and controlled signed URLs. +
+
++ Maintain audit logs for sensitive data access and changes. +
+
++ Apply rate limits and validation to Family ID searches, invitation requests, authentication, and other sensitive endpoints. +
+
++ Follow applicable Indian privacy and data-protection requirements, including appropriate consent, access control, and data-retention practices. +
+
+33. REAL-TIME SYNCHRONIZATION
+
++ Use Supabase Realtime for supported Family Connection, medicine, permission, activity, notification, and SOS updates. +
+
++ Update interfaces without requiring manual page refreshes. +
+
++ Synchronize data across multiple authenticated devices. +
+
++ Subscribe only to records that the current user is authorized to access. +
+
++ Clean up subscriptions when components unmount or permissions change. +
+
++ Prevent duplicate events, stale records, and unauthorized real-time data exposure. +
+
+34. ERROR HANDLING AND RELIABILITY
+
++ Add proper loading states to all database operations and navigation transitions. +
+
++ Display meaningful success, warning, and error messages. +
+
++ Provide Retry buttons for recoverable failures. +
+
++ Implement controlled automatic retries for temporary network failures. +
+
++ Never repeat non-idempotent operations without duplicate protection. +
+
++ Handle expired sessions, failed uploads, failed signed URLs, missing records, permission denials, and notification delivery failures. +
+
++ Never display a false success message when a backend operation has failed. +
+
++ Ensure empty pages, broken routes, infinite loading screens, and unresponsive controls are eliminated. +
+
+35. MOBILE, TABLET AND DESKTOP OPTIMIZATION
+
++ Maintain full responsiveness on Android, iPhone, Tablets, and Desktop. +
+
++ Support Progressive Web App installation where configured. +
+
++ Maintain responsive cards, tables, navigation, dialogs, and forms. +
+
++ Use large touch targets and mobile-friendly controls. +
+
++ Support swipe gestures only where appropriate. +
+
++ Optimize images, page loading, API requests, and database queries. +
+
++ Preserve the existing smooth animations and interface behavior. +
+
++ Ensure mobile users can access medicine reminders, QR scanning, SOS, and push notifications wherever supported by the device and browser. +
+
+36. TELEGRAM AND EXTERNAL INTEGRATIONS
+
++ Preserve existing Telegram integration if configured. +
+
++ Support Telegram notifications and sharing where authorized and technically configured. +
+
++ Maintain existing push notification and messaging integrations. +
+
++ Use secure provider APIs and backend credentials for all external integrations. +
+
++ Clearly handle unavailable providers without breaking the rest of the application. +
+
+37. REPORTS AND ANALYTICS
+
++ Generate medicine adherence reports using actual medicine history. +
+
++ Display Taken, Missed, Skipped, and Completed medicine statistics. +
+
++ Generate family activity reports, reminder reports, Health Vault activity reports, and SOS reports. +
+
++ Provide relevant date filters and member filters. +
+
++ Display charts and exportable reports where supported. +
+
++ Ensure every report respects the current user's permissions. +
+
+38. WEBSITE FOOTER AND INFORMATION PAGES
+
++ Preserve the existing footer design and branding. +
+
++ Maintain Version Information, AI Medical Disclaimer, Copyright Information, Trust & Security, Privacy Policy, and Terms of Service links. +
+
++ Ensure all footer links open their correct pages. +
+
++ Maintain consistent disclaimer text across relevant health-related sections. +
+
+39. ADMIN MONITORING AND COMPLETE CONTROL
+
++ Ensure the Admin Dashboard provides a centralized view of all important platform activities. +
+
++ Allow the Super Admin to monitor user registrations, Family IDs, Family Connections, QR invitation references, medicine schedules, reminders, caregiver permissions, Health Vault access, SOS events, subscriptions, payments, and audit logs. +
+
++ Display who connected whom, which member sent a request, who accepted it, which medicines were scheduled, which reminders were delivered, and which payment transaction belongs to which user. +
+
++ Provide date-based filtering, Family ID searching, user searching, and activity tracking. +
+
++ Ensure all administrative information comes from actual database records and not mock statistics. +
+
+40. FINAL TESTING AND PRODUCTION DEPLOYMENT
+
++ Perform a complete audit of the entire existing MediScanix AI website before deployment. +
+
++ Test registration, login, logout, password reset, user profiles, medicine search, prescription scanning, medicine schedules, automatic reminders, manual reminders, stock management, expiry alerts, Family Connection, Family IDs, QR codes, invitations, member requests, permissions, Health Vault, signed URLs, SOS, emergency calling, notifications, payments, subscriptions, reports, and the Admin Panel. +
+
++ Test the complete Family Connection workflow using at least two separate authenticated test accounts. +
+
++ Verify that one user can send a connection request and the other user can receive, open, accept, decline, or block it. +
+
++ Verify that accepting a request unlocks only the permissions actually granted. +
+
++ Verify that an authorized Family Admin can create a medicine table and that the connected member receives the scheduled notification. +
+
++ Verify that medicine responses synchronize correctly between both accounts. +
+
++ Verify that a connected member can independently edit their personal profile but cannot change their permanent Family ID. +
+
++ Verify that unauthorized users cannot access another user's medicines, Health Vault documents, private profile, or assistant data. +
+
++ Verify that every payment transaction is recorded and requires proper verification before subscription activation. +
+
++ Verify all Admin Panel actions, audit logs, filters, and real-time dashboard updates. +
+
++ Test loading states, error states, network interruptions, retry behavior, expired signed URLs, and session expiration. +
+
++ Test on Android, iOS, Tablets, Desktop, and supported PWA environments. +
+
++ Fix all discovered critical bugs, permission vulnerabilities, broken actions, and database errors before deployment. +
+
++ Do not mark any feature as completed unless its frontend, backend, database, security, and actual user workflow have been tested successfully. +
+
+41. STRICT DEVELOPMENT RULES
+
++ Do not create dummy buttons, fake notifications, sample Family IDs, placeholder dashboards, or non-functional actions. +
+
++ Do not hardcode user-specific Family IDs or reuse one example ID across accounts. +
+
++ Do not expose private UPI configuration or backend secrets. +
+
++ Do not allow caregivers to edit personal account information without explicit authorization. +
+
++ Do not allow frontend-only permission checks to replace database-level security. +
+
++ Do not remove or redesign existing working features. +
+
++ Do not overwrite existing production data. +
+
++ Do not create duplicate database tables, routes, components, or notification systems when suitable existing implementations already exist. +
+
++ Do not silently ignore failed operations. +
+
++ Do not claim that a feature is fully functional without verifying its actual behavior. +
+
+42. FINAL EXECUTION INSTRUCTION
+
++ Start by auditing the complete existing MediScanix AI project and its database. +
+
++ Prepare a clear implementation plan based on the existing architecture. +
+
++ Implement missing features and fix broken functionality in a controlled manner. +
+
++ Preserve all existing working functionality and maintain the existing design system. +
+
++ Complete the frontend, backend, database, authentication, RLS, integrations, notifications, and administrative workflows. +
+
++ Run end-to-end tests for every major module and verify all critical user journeys. +
+
++ Fix implementation errors before marking any module complete. +
+
++ Provide a final implementation report listing Completed Features, Fixed Bugs, Database Changes, Security and RLS Changes, Integrations, Test Results, and Remaining Issues. +
+
+THE FINAL GOAL:
+
+Build MediScanix AI into a complete, reliable, secure, responsive, and production-ready Digital Care Assistant ecosystem where every module is connected, every permission is enforced, every notification responds correctly, every important action is recorded, and every feature works with real data.
+
+Do not stop after creating the UI. Complete the actual working implementation.

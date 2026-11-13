@@ -56,7 +56,16 @@ const AuthModal = ({ open, onClose }: AuthModalProps) => {
       const { error } = await signIn(email, password);
       if (error) {
         if (import.meta.env.DEV) console.error("Login error:", error.message);
-        toast.error(t("invalidCredentials"));
+        if (error.message.includes("Invalid login credentials") || error.message.includes("Invalid")) {
+          toast.error("Invalid email or password. If you are new here, please create an account!", {
+            action: {
+              label: "Sign Up",
+              onClick: () => setMode("signup"),
+            },
+          });
+        } else {
+          toast.error(error.message || t("invalidCredentials"));
+        }
       } else {
         toast.success(t("welcomeBackToast"));
         onClose();

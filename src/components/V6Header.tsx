@@ -18,7 +18,7 @@ interface Props {
 const NAV = [
   { to: "/", label: "Home" },
   { to: "/dashboard", label: "Dashboard", auth: true },
-  { to: "/family", label: "Family", auth: true },
+  { to: "/family-connection", label: "Family Connection", auth: true },
   { to: "/medicines", label: "Medicines", auth: true },
   { to: "/assistant", label: "Assistant" },
   { to: "/roadmap", label: "Roadmap" },
